@@ -6,9 +6,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Scan from "./pages/Scan";
-import Avocado from "./pages/fruits/Avocado";
+import ProduceGuides from "./pages/ProduceGuides";
 import AboutUs from "./pages/AboutUs";
 import NotFound from "./pages/NotFound";
+
+// Fruit pages
+import Avocado from "./pages/fruits/Avocado";
+import Apple from "./pages/fruits/Apple";
+import Banana from "./pages/fruits/Banana";
+import Strawberry from "./pages/fruits/Strawberry";
+
+// Vegetable pages
+import Tomato from "./pages/vegetables/Tomato";
+import Carrot from "./pages/vegetables/Carrot";
+import Broccoli from "./pages/vegetables/Broccoli";
+import BellPepper from "./pages/vegetables/BellPepper";
 
 const queryClient = new QueryClient();
 
@@ -21,8 +33,21 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/scan" element={<Scan />} />
-          <Route path="/fruits/avocado" element={<Avocado />} />
+          <Route path="/guides" element={<ProduceGuides />} />
           <Route path="/about" element={<AboutUs />} />
+          
+          {/* Fruit routes */}
+          <Route path="/fruits/avocado" element={<Avocado />} />
+          <Route path="/fruits/apple" element={<Apple />} />
+          <Route path="/fruits/banana" element={<Banana />} />
+          <Route path="/fruits/strawberry" element={<Strawberry />} />
+          
+          {/* Vegetable routes */}
+          <Route path="/vegetables/tomato" element={<Tomato />} />
+          <Route path="/vegetables/carrot" element={<Carrot />} />
+          <Route path="/vegetables/broccoli" element={<Broccoli />} />
+          <Route path="/vegetables/bell-pepper" element={<BellPepper />} />
+          
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

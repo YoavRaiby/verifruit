@@ -1,20 +1,11 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import ScannerInterface from "@/components/ui/ScannerInterface";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-
-const fruits = [
-  "Apple", "Avocado", "Banana", "Blueberry", "Cherry", 
-  "Grape", "Kiwi", "Lemon", "Orange", "Peach", 
-  "Pear", "Pineapple", "Strawberry", "Watermelon"
-];
-
-const vegetables = [
-  "Broccoli", "Carrot", "Cucumber", "Eggplant", "Lettuce",
-  "Onion", "Pepper", "Potato", "Spinach", "Tomato"
-];
+import { allProduce } from "@/lib/produce-catalog";
 
 const Scan = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("fruits");
@@ -67,13 +58,14 @@ const Scan = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  {(selectedCategory === "fruits" ? fruits : vegetables).map((item) => (
-                    <button
-                      key={item}
-                      className="w-full text-left p-3 rounded-lg hover:bg-primary/5 transition-colors text-muted-foreground hover:text-foreground"
+                  {allProduce[selectedCategory === "fruits" ? "fruits" : "vegetables"].map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/${selectedCategory}/${item.id}`}
+                      className="block w-full text-left p-3 rounded-lg hover:bg-primary/5 transition-colors text-muted-foreground hover:text-foreground"
                     >
-                      {item}
-                    </button>
+                      {item.name}
+                    </Link>
                   ))}
                 </div>
                 
@@ -153,6 +145,14 @@ const Scan = () => {
                       Avoid shadows
                     </li>
                   </ul>
+                </div>
+                
+                <div className="mt-6">
+                  <Button asChild variant="outline" className="w-full">
+                    <Link to="/guides">
+                      View All Produce Guides
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>
