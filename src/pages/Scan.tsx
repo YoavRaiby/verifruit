@@ -59,13 +59,13 @@ const Scan = () => {
                 
                 <div className="space-y-2">
                   {allProduce[selectedCategory === "fruits" ? "fruits" : "vegetables"].map((item) => (
-                    <div
+                    <Link
                       key={item.id}
-                      className="block w-full text-left p-3 rounded-lg hover:bg-primary/5 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
-                      onClick={() => console.log(`Selected ${item.name}`)}
+                      to={`/${selectedCategory}/${item.id}`}
+                      className="block w-full text-left p-3 rounded-lg hover:bg-primary/5 transition-colors text-muted-foreground hover:text-foreground"
                     >
                       {item.name}
-                    </div>
+                    </Link>
                   ))}
                 </div>
                 

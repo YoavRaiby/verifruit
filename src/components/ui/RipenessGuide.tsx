@@ -11,16 +11,49 @@ type RipenessStage = {
   bgcolor: string;
 };
 
-interface RipenessGuideProps {
-  stages: RipenessStage[];
-  produceName: string;
-  defaultStage?: string;
-}
+const avocadoStages: RipenessStage[] = [
+  {
+    id: "unripe",
+    name: "Not Yet Ripe",
+    color: "#2D572C",
+    description: "Hard to the touch with bright green skin. Not ready to eat yet.",
+    usageIdeas: ["Wait 3-5 days", "Place in a paper bag to speed ripening", "Store at room temperature"],
+    storageTime: "5-7 days until ripe",
+    bgcolor: "bg-green-100"
+  },
+  {
+    id: "almost",
+    name: "Almost Ripe",
+    color: "#567D46",
+    description: "Slightly softer with some give when pressed. Still green but starting to darken.",
+    usageIdeas: ["Wait 1-2 days", "Can be used for cooking if needed", "Firmer texture in salads"],
+    storageTime: "1-2 days until ripe",
+    bgcolor: "bg-green-50"
+  },
+  {
+    id: "perfect",
+    name: "Perfectly Ripe",
+    color: "#2E4022",
+    description: "Yields to gentle pressure. Dark green to nearly black skin. Perfect creamy texture.",
+    usageIdeas: ["Guacamole", "Avocado toast", "Salads", "Eating fresh"],
+    storageTime: "1-2 days in refrigerator",
+    bgcolor: "bg-slate-50"
+  },
+  {
+    id: "overripe",
+    name: "Overripe",
+    color: "#1A1F17",
+    description: "Very soft with dents in the skin. May have brown spots inside.",
+    usageIdeas: ["Smoothies", "Face masks", "Baking recipes"],
+    storageTime: "Use immediately",
+    bgcolor: "bg-slate-100"
+  }
+];
 
-const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps) => {
-  const [selectedStage, setSelectedStage] = useState<string>(defaultStage || stages[0].id);
+const RipenessGuide = () => {
+  const [selectedStage, setSelectedStage] = useState<string>("perfect");
 
-  const currentStage = stages.find(stage => stage.id === selectedStage) || stages[0];
+  const currentStage = avocadoStages.find(stage => stage.id === selectedStage) || avocadoStages[2];
 
   return (
     <div className="w-full max-w-4xl mx-auto">
@@ -28,7 +61,7 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
         <div>
           <div className="rounded-2xl overflow-hidden">
             <div className="grid grid-cols-4 h-16">
-              {stages.map((stage) => (
+              {avocadoStages.map((stage) => (
                 <button
                   key={stage.id}
                   className={`h-full transition-all duration-300 ${
@@ -47,7 +80,7 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
           </div>
           
           <div className="mt-8 space-y-6">
-            {stages.map((stage) => (
+            {avocadoStages.map((stage) => (
               <button
                 key={stage.id}
                 className={`w-full text-left p-5 rounded-xl transition-all duration-300 ${
@@ -74,7 +107,7 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
             <span className="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">
               {currentStage.name}
             </span>
-            <h3 className="text-2xl font-semibold">{produceName} Ripeness Stage</h3>
+            <h3 className="text-2xl font-semibold">Avocado Ripeness Stage</h3>
           </div>
           
           <div className="space-y-6">
