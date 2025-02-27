@@ -15,6 +15,10 @@ import Avocado from "./pages/fruits/Avocado";
 import Apple from "./pages/fruits/Apple";
 import Banana from "./pages/fruits/Banana";
 import Strawberry from "./pages/fruits/Strawberry";
+import Mango from "./pages/fruits/Mango";
+import Pineapple from "./pages/fruits/Pineapple";
+import Kiwi from "./pages/fruits/Kiwi";
+import Grape from "./pages/fruits/Grape";
 
 // Vegetable pages
 import Tomato from "./pages/vegetables/Tomato";
@@ -41,6 +45,10 @@ const App = () => (
           <Route path="/fruits/apple" element={<Apple />} />
           <Route path="/fruits/banana" element={<Banana />} />
           <Route path="/fruits/strawberry" element={<Strawberry />} />
+          <Route path="/fruits/mango" element={<Mango />} />
+          <Route path="/fruits/pineapple" element={<Pineapple />} />
+          <Route path="/fruits/kiwi" element={<Kiwi />} />
+          <Route path="/fruits/grape" element={<Grape />} />
           
           {/* Vegetable routes */}
           <Route path="/vegetables/tomato" element={<Tomato />} />

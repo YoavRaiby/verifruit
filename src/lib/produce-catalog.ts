@@ -207,6 +207,35 @@ export const strawberryData: ProduceInfo = {
     "Refrigerate in a single layer on paper towels",
     "Remove moldy berries immediately to prevent spread",
     "For longer storage, freeze hulled strawberries on a tray, then transfer to container"
+  ],
+  ripeness: [
+    {
+      id: "underripe",
+      name: "Underripe",
+      color: "#F5B6BE",
+      description: "Mostly white or pale pink with green caps. Firm texture with minimal sweetness.",
+      usageIdeas: ["Wait 1-2 days", "Use in preserves", "Add to fruit drinks"],
+      storageTime: "Store at room temperature to ripen",
+      bgcolor: "bg-red-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfectly Ripe",
+      color: "#E30B17",
+      description: "Bright red color throughout with fresh green caps. Sweet aroma and juicy texture.",
+      usageIdeas: ["Eating fresh", "Fruit salads", "Dessert toppings", "Smoothies"],
+      storageTime: "2-3 days in refrigerator",
+      bgcolor: "bg-red-100"
+    },
+    {
+      id: "overripe",
+      name: "Overripe",
+      color: "#9A0D0D",
+      description: "Very dark red with possible soft spots. Strong aroma and very soft texture.",
+      usageIdeas: ["Jams and preserves", "Baking", "Blended into sauces"],
+      storageTime: "Use immediately",
+      bgcolor: "bg-red-200"
+    }
   ]
 };
 
@@ -297,6 +326,35 @@ export const carrotData: ProduceInfo = {
     "Store in a plastic bag in the refrigerator crisper drawer",
     "Keep away from fruits that produce ethylene gas (apples, pears)",
     "Properly stored carrots can last 3-4 weeks in the refrigerator"
+  ],
+  ripeness: [
+    {
+      id: "immature",
+      name: "Immature",
+      color: "#FFB067",
+      description: "Pale orange color, thinner shape, and less developed sweetness.",
+      usageIdeas: ["Juicing", "Cooking in soups", "Use in stock"],
+      storageTime: "3-4 weeks in refrigerator",
+      bgcolor: "bg-orange-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfectly Ripe",
+      color: "#FF7800",
+      description: "Bright orange color, firm and crisp texture with developed sweetness.",
+      usageIdeas: ["Raw eating", "Salads", "Roasting", "All purposes"],
+      storageTime: "3-4 weeks in refrigerator",
+      bgcolor: "bg-orange-100"
+    },
+    {
+      id: "storing",
+      name: "Storage Carrot",
+      color: "#E05900",
+      description: "Deep orange color, slightly less moisture, concentrated flavor.",
+      usageIdeas: ["Root cellaring", "Long-term storage", "Cooking applications"],
+      storageTime: "Up to 6 months in proper storage",
+      bgcolor: "bg-orange-200"
+    }
   ]
 };
 
@@ -323,6 +381,35 @@ export const broccoliData: ProduceInfo = {
     "For longest shelf life, wrap loosely in damp paper towels",
     "Use within 3-5 days for best quality",
     "Blanch and freeze for longer storage"
+  ],
+  ripeness: [
+    {
+      id: "perfect",
+      name: "Perfectly Fresh",
+      color: "#2E7D32",
+      description: "Deep green color with tightly closed florets. Firm stalks and crisp texture.",
+      usageIdeas: ["Raw in salads", "Steaming", "Stir-frying", "Roasting"],
+      storageTime: "3-5 days in refrigerator",
+      bgcolor: "bg-green-100"
+    },
+    {
+      id: "mature",
+      name: "Mature",
+      color: "#1B5E20",
+      description: "Slightly more open florets, still green but may show slight yellowing. Firm stalks.",
+      usageIdeas: ["Cooking thoroughly", "Soups", "Casseroles"],
+      storageTime: "1-2 days in refrigerator",
+      bgcolor: "bg-green-200"
+    },
+    {
+      id: "past",
+      name: "Past Prime",
+      color: "#9E9D24",
+      description: "Yellowing florets, less firm stalks. Potential strong odor.",
+      usageIdeas: ["Thoroughly cooked dishes", "Soups", "Consider composting"],
+      storageTime: "Use immediately",
+      bgcolor: "bg-yellow-100"
+    }
   ]
 };
 
@@ -349,6 +436,284 @@ export const bellPepperData: ProduceInfo = {
     "Keep peppers dry until ready to use",
     "Use within 1-2 weeks for best quality",
     "Store cut peppers in an airtight container for 2-3 days"
+  ],
+  ripeness: [
+    {
+      id: "green",
+      name: "Green",
+      color: "#2E7D32",
+      description: "Unripe stage with slightly bitter, grassy flavor. Firm texture and thick walls.",
+      usageIdeas: ["Cooking", "Stuffing", "Grilling", "Stir-fries"],
+      storageTime: "1-2 weeks in refrigerator",
+      bgcolor: "bg-green-100"
+    },
+    {
+      id: "yellow",
+      name: "Yellow/Orange",
+      color: "#FFA000",
+      description: "Sweeter flavor than green with bright color. Good balance of sweetness and crunch.",
+      usageIdeas: ["Raw in salads", "Roasting", "Snacking", "Colorful dishes"],
+      storageTime: "7-10 days in refrigerator",
+      bgcolor: "bg-yellow-100"
+    },
+    {
+      id: "red",
+      name: "Red",
+      color: "#D32F2F",
+      description: "Fully ripe with sweetest flavor. Higher vitamin content and softer texture.",
+      usageIdeas: ["Raw eating", "Salads", "Roasting for sweetness"],
+      storageTime: "5-7 days in refrigerator",
+      bgcolor: "bg-red-100"
+    }
+  ]
+};
+
+// NEW FRUITS ADDED BELOW
+
+// Mango data
+export const mangoData: ProduceInfo = {
+  name: "Mango",
+  category: "fruit",
+  image: "https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=1200&q=80",
+  heroDescription: "Discover the secrets to selecting perfectly ripe, sweet mangoes every time. Our guide covers identifying ripeness, proper storage techniques, and when to enjoy this tropical delight.",
+  nutritionFacts: [
+    { name: "Vitamin C", value: "67%", description: "Of daily needs" },
+    { name: "Vitamin A", value: "10%", description: "Of daily needs" },
+    { name: "Fiber", value: "3g", description: "12% of daily needs" },
+    { name: "Copper", value: "18%", description: "Of daily needs" },
+  ],
+  selectionTips: [
+    "Gently squeeze to check for slight give, which indicates ripeness",
+    "Sniff near the stem end - a sweet, fragrant aroma means it's ripe",
+    "Look for some reddish or yellow coloring (varies by variety)",
+    "Avoid mangoes with wrinkled or shriveled skin"
+  ],
+  storageTips: [
+    "Store unripe mangoes at room temperature",
+    "To speed ripening, place in a paper bag with a banana",
+    "Ripe mangoes can be refrigerated for up to 5 days",
+    "Cut mangoes should be refrigerated in an airtight container"
+  ],
+  ripeness: [
+    {
+      id: "unripe",
+      name: "Unripe",
+      color: "#4CA64C",
+      description: "Firm with predominantly green skin. Hard with no give when squeezed. No aroma.",
+      usageIdeas: ["Wait 2-7 days to ripen", "Green mango salads", "Pickled mango"],
+      storageTime: "Until ripe, at room temperature",
+      bgcolor: "bg-green-100"
+    },
+    {
+      id: "almost",
+      name: "Almost Ripe",
+      color: "#FFCC29",
+      description: "Skin changing from green to yellow/red. Slight give when pressed. Developing fragrance.",
+      usageIdeas: ["Wait 1-2 days", "Smoothies", "Cooking into chutneys"],
+      storageTime: "1-3 days at room temperature",
+      bgcolor: "bg-yellow-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfect",
+      color: "#FFA000",
+      description: "Mostly yellow/red (varies by variety). Gentle give when pressed. Strong, sweet aroma.",
+      usageIdeas: ["Fresh eating", "Desserts", "Smoothies", "Salsas"],
+      storageTime: "2-3 days in refrigerator",
+      bgcolor: "bg-amber-50"
+    },
+    {
+      id: "overripe",
+      name: "Overripe",
+      color: "#E65100",
+      description: "Very soft with wrinkled skin. Extremely fragrant, sometimes with fermented smell.",
+      usageIdeas: ["Smoothies", "Purees", "Baking", "Frozen desserts"],
+      storageTime: "Use immediately or freeze",
+      bgcolor: "bg-orange-100"
+    }
+  ]
+};
+
+// Pineapple data
+export const pineappleData: ProduceInfo = {
+  name: "Pineapple",
+  category: "fruit",
+  image: "https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=1200&q=80",
+  heroDescription: "Master the art of selecting the sweetest, juiciest pineapples. Our guide explains how to identify ripeness cues, properly store your pineapple, and know exactly when it's ready to eat.",
+  nutritionFacts: [
+    { name: "Vitamin C", value: "131%", description: "Of daily needs" },
+    { name: "Manganese", value: "76%", description: "Of daily needs" },
+    { name: "Vitamin B6", value: "9%", description: "Of daily needs" },
+    { name: "Copper", value: "9%", description: "Of daily needs" },
+  ],
+  selectionTips: [
+    "Choose pineapples with a sweet, fragrant smell at the base",
+    "The leaves should be fresh and green, not dried out or brown",
+    "A ripe pineapple feels firm but yields slightly to pressure",
+    "Look for yellowing skin - the more yellow-gold, the riper it is"
+  ],
+  storageTips: [
+    "Store whole, ripe pineapple in the refrigerator for up to 3-5 days",
+    "Cut pineapple should be stored in an airtight container in the refrigerator",
+    "To speed ripening, keep at room temperature for 1-2 days",
+    "Freeze cut pineapple for smoothies and later use"
+  ],
+  ripeness: [
+    {
+      id: "unripe",
+      name: "Unripe",
+      color: "#1B5E20",
+      description: "Predominantly green outer skin. Very firm with minimal aroma. Leaves are firmly attached.",
+      usageIdeas: ["Wait 2-3 days to ripen", "Grilling (less sweet)"],
+      storageTime: "Until ripe, at room temperature",
+      bgcolor: "bg-green-100"
+    },
+    {
+      id: "nearly",
+      name: "Nearly Ripe",
+      color: "#FFB300",
+      description: "Green-to-yellow color change beginning from the bottom. Moderate aroma. Some give when pressed.",
+      usageIdeas: ["Wait 1-2 days", "Cooking with added sweetener", "Grilling"],
+      storageTime: "1-2 days at room temperature",
+      bgcolor: "bg-amber-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfect",
+      color: "#FFA000",
+      description: "Golden-yellow color on much of the fruit. Strong, sweet aroma. Yields slightly to pressure.",
+      usageIdeas: ["Fresh eating", "Fruit salads", "Smoothies", "Desserts"],
+      storageTime: "3-5 days in refrigerator",
+      bgcolor: "bg-amber-100"
+    },
+    {
+      id: "overripe",
+      name: "Overripe",
+      color: "#E65100",
+      description: "Deep golden color with potential soft spots. Very strong, sometimes fermented smell. Soft texture.",
+      usageIdeas: ["Smoothies", "Baking", "Cooking applications"],
+      storageTime: "Use immediately or freeze",
+      bgcolor: "bg-orange-100"
+    }
+  ]
+};
+
+// Kiwi data
+export const kiwiData: ProduceInfo = {
+  name: "Kiwi",
+  category: "fruit",
+  image: "https://images.unsplash.com/photo-1585059895524-72359e06133a?auto=format&fit=crop&w=1200&q=80",
+  heroDescription: "Learn how to select and ripen kiwi fruit for the perfect balance of sweetness and tartness. Our guide helps you identify ripeness cues and store kiwis for maximum flavor and nutrition.",
+  nutritionFacts: [
+    { name: "Vitamin C", value: "273%", description: "Of daily needs" },
+    { name: "Vitamin K", value: "31%", description: "Of daily needs" },
+    { name: "Fiber", value: "5g", description: "21% of daily needs" },
+    { name: "Potassium", value: "15%", description: "Of daily needs" },
+  ],
+  selectionTips: [
+    "Gently press the kiwi - it should yield to slight pressure when ripe",
+    "A ripe kiwi will have a fragrant, sweet smell",
+    "Avoid kiwis with wrinkled skin, soft spots, or mold",
+    "Don't worry about the fuzzy texture - it's normal"
+  ],
+  storageTips: [
+    "Store unripe kiwis at room temperature until they soften",
+    "To speed ripening, place in a paper bag with an apple or banana",
+    "Ripe kiwis will keep in the refrigerator for 5-7 days",
+    "Peeled and sliced kiwi should be consumed within 1-2 days"
+  ],
+  ripeness: [
+    {
+      id: "unripe",
+      name: "Unripe",
+      color: "#33691E",
+      description: "Very firm with no give when pressed. Tart flavor with high acidity and less sweetness.",
+      usageIdeas: ["Wait 3-5 days to ripen", "Cooking with added sugar"],
+      storageTime: "Until ripe, at room temperature",
+      bgcolor: "bg-green-100"
+    },
+    {
+      id: "almost",
+      name: "Almost Ripe",
+      color: "#689F38",
+      description: "Slightly yielding to gentle pressure. Balanced sweetness and acidity developing.",
+      usageIdeas: ["Wait 1-2 days", "Smoothies", "Cooking"],
+      storageTime: "1-2 days at room temperature",
+      bgcolor: "bg-green-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfect",
+      color: "#8BC34A",
+      description: "Yields to gentle pressure. Sweet-tart flavor with juicy texture. Pleasant aroma.",
+      usageIdeas: ["Fresh eating", "Fruit salads", "Dessert toppings", "Smoothies"],
+      storageTime: "5-7 days in refrigerator",
+      bgcolor: "bg-lime-50"
+    },
+    {
+      id: "overripe",
+      name: "Overripe",
+      color: "#9E9D24",
+      description: "Very soft with potential wrinkled skin. Very sweet flavor with diminishing acidity.",
+      usageIdeas: ["Smoothies", "Baking", "Freezing for later use"],
+      storageTime: "Use immediately or freeze",
+      bgcolor: "bg-lime-100"
+    }
+  ]
+};
+
+// Grape data
+export const grapeData: ProduceInfo = {
+  name: "Grape",
+  category: "fruit",
+  image: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=1200&q=80",
+  heroDescription: "Discover how to select the freshest, sweetest grapes and keep them crisp for longer. Our guide covers optimal storage methods and how to identify the best grapes for different purposes.",
+  nutritionFacts: [
+    { name: "Vitamin K", value: "28%", description: "Of daily needs" },
+    { name: "Vitamin C", value: "4%", description: "Of daily needs" },
+    { name: "Copper", value: "10%", description: "Of daily needs" },
+    { name: "Antioxidants", value: "High", description: "Resveratrol & others" },
+  ],
+  selectionTips: [
+    "Look for plump, firm grapes that are firmly attached to green stems",
+    "Grapes should have uniform color (green, red, or black depending on variety)",
+    "A slight white powdery coating (bloom) is natural and indicates freshness",
+    "Avoid grapes with wrinkled skin, soft spots, or signs of mold"
+  ],
+  storageTips: [
+    "Store unwashed grapes in the refrigerator in their original container",
+    "For best results, remove any damaged or moldy grapes before storing",
+    "Properly stored grapes can last 1-2 weeks in the refrigerator",
+    "Freeze clean, dry grapes for a refreshing snack or to use in smoothies"
+  ],
+  ripeness: [
+    {
+      id: "underripe",
+      name: "Underripe",
+      color: "#A5D6A7",
+      description: "Firm texture with tart flavor. Green varieties may have slight yellowing, red grapes may appear pinkish.",
+      usageIdeas: ["Wait 1-2 days", "Cooking", "Jellies"],
+      storageTime: "1-2 weeks in refrigerator",
+      bgcolor: "bg-green-50"
+    },
+    {
+      id: "perfect",
+      name: "Perfectly Ripe",
+      color: "#8E24AA",
+      description: "Plump, firm with vibrant color. Sweet flavor with balanced acidity. Stems are green and pliable.",
+      usageIdeas: ["Fresh eating", "Fruit salads", "Wine making", "Freezing"],
+      storageTime: "1-2 weeks in refrigerator",
+      bgcolor: "bg-purple-50"
+    },
+    {
+      id: "overripe",
+      name: "Overripe",
+      color: "#4A148C",
+      description: "Softer texture with wrinkled skin. Very sweet flavor. Stems may be browning or brittle.",
+      usageIdeas: ["Juicing", "Jam making", "Cooking down into sauces"],
+      storageTime: "Use immediately",
+      bgcolor: "bg-purple-100"
+    }
   ]
 };
 
@@ -359,6 +724,10 @@ export const allProduce = {
     { id: "apple", name: "Apple", data: appleData },
     { id: "banana", name: "Banana", data: bananaData },
     { id: "strawberry", name: "Strawberry", data: strawberryData },
+    { id: "mango", name: "Mango", data: mangoData },
+    { id: "pineapple", name: "Pineapple", data: pineappleData },
+    { id: "kiwi", name: "Kiwi", data: kiwiData },
+    { id: "grape", name: "Grape", data: grapeData },
   ],
   vegetables: [
     { id: "tomato", name: "Tomato", data: tomatoData },

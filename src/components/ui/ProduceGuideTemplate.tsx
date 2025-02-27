@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import RipenessGuide from "@/components/ui/RipenessGuide";
 
 export type ProduceInfo = {
   name: string;
@@ -30,7 +31,7 @@ interface ProduceGuideTemplateProps {
   showRipenessGuide?: boolean;
 }
 
-const ProduceGuideTemplate = ({ produce, showRipenessGuide = false }: ProduceGuideTemplateProps) => {
+const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuideTemplateProps) => {
   const { 
     name, 
     image, 
@@ -133,7 +134,79 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = false }: ProduceGui
             </p>
           </div>
           
-          {/* Custom ripeness guide is inserted here by the parent component */}
+          <div className="w-full max-w-4xl mx-auto mb-16">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="rounded-2xl overflow-hidden">
+                  <div className="grid grid-cols-4 h-16">
+                    {ripeness.map((stage) => (
+                      <div
+                        key={stage.id}
+                        className="h-full transition-all duration-300 hover:scale-105"
+                        style={{ backgroundColor: stage.color }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="mt-8 space-y-6">
+                  {ripeness.map((stage) => (
+                    <div
+                      key={stage.id}
+                      className={`w-full text-left p-5 rounded-xl transition-all duration-300 ${stage.bgcolor} hover:shadow-sm border border-primary/10`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div 
+                          className="w-6 h-6 rounded-full shadow-inner"
+                          style={{ backgroundColor: stage.color }}
+                        ></div>
+                        <h3 className="font-medium">{stage.name}</h3>
+                      </div>
+                      
+                      <div className="mt-3 ml-10">
+                        <p className="text-sm text-muted-foreground">{stage.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="bg-secondary p-6 rounded-xl">
+                <h3 className="text-xl font-semibold mb-4">Ripeness Guidelines</h3>
+                <div className="space-y-6">
+                  {ripeness.map((stage) => (
+                    <div key={stage.id} className="border-b border-primary/10 pb-4 last:border-0 last:pb-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div 
+                          className="w-4 h-4 rounded-full"
+                          style={{ backgroundColor: stage.color }}
+                        ></div>
+                        <h4 className="font-medium">{stage.name}</h4>
+                      </div>
+                      
+                      <div className="ml-7 text-sm">
+                        <p className="mb-2">{stage.description}</p>
+                        
+                        <div className="mb-2">
+                          <span className="text-xs font-medium text-primary">BEST USED FOR:</span>
+                          <ul className="mt-1 space-y-1 list-disc list-inside text-muted-foreground">
+                            {stage.usageIdeas.map((idea, index) => (
+                              <li key={index}>{idea}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        
+                        <div>
+                          <span className="text-xs font-medium text-primary">STORAGE:</span>
+                          <p className="mt-1 text-muted-foreground">{stage.storageTime}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       )}
       
@@ -294,7 +367,7 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = false }: ProduceGui
                   <path d="M15 8h.01" />
                   <rect width="16" height="13" x="4" y="4" rx="2" />
                   <path d="m4 17 4-4a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 0 1.414 0l2.586-2.586 4 4" />
-                  <path d="m4 17 4-4a1 1 0 0 1 1.414 0l.586.586" />
+                  <path d="m4 17 4-4a1 1 0 0 1 1.414 0l .586.586" />
                 </svg>
                 Scan Now
               </Link>
