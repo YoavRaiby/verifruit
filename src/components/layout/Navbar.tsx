@@ -29,6 +29,7 @@ const Navbar = () => {
           <NavLink to="/" label="Home" pathname={location.pathname} />
           <NavLink to="/scan" label="Scan" pathname={location.pathname} />
           <NavLink to="/fruits/avocado" label="Avocado Guide" pathname={location.pathname} />
+          <NavLink to="/about" label="About Us" pathname={location.pathname} />
         </nav>
         
         <div className="flex items-center gap-4">

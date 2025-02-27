@@ -27,9 +27,9 @@ const Footer = () => {
           <div>
             <h3 className="font-medium text-base mb-4">Company</h3>
             <ul className="space-y-3">
-              <FooterLink to="/">About</FooterLink>
-              <FooterLink to="/">Careers</FooterLink>
-              <FooterLink to="/">Contact</FooterLink>
+              <FooterLink to="/about">About</FooterLink>
+              <FooterLink to="/about">Careers</FooterLink>
+              <FooterLink to="/about">Contact</FooterLink>
             </ul>
           </div>
           
