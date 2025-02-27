@@ -288,7 +288,7 @@ export const carrotData: ProduceInfo = {
   ],
   selectionTips: [
     "Choose carrots that are firm, smooth, and bright in color",
-    "Avoid carrots with cracks, soft spots, or excessive "hairiness"",
+    "Avoid carrots with cracks, soft spots, or excessive \"hairiness\"",
     "If tops are attached, they should be bright green and fresh",
     "Smaller carrots are generally sweeter and more tender"
   ],
