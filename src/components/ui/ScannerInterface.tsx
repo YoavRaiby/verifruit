@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const ScannerInterface = () => {
   const [isScanning, setIsScanning] = useState(false);
@@ -138,8 +139,11 @@ const ScannerInterface = () => {
               </Button>
               <Button 
                 className="flex-1 bg-primary hover:bg-primary/90"
+                asChild
               >
-                View Detailed Guide
+                <Link to="/fruits/avocado">
+                  View Detailed Guide
+                </Link>
               </Button>
             </div>
           </div>
