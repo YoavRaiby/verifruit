@@ -32,7 +32,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             setResults({
               name: produceData.name || "Unknown",
               freshness: "95%",
-              ripeness: produceData.bestRipeness || "Perfect for today",
+              ripeness: produceData.ripeness || "Perfect for today",
               estimate: `Will stay fresh for ${produceData.shelfLife || "2-3"} more days`,
               tips: produceData.storageTip || "Store properly for maximum freshness",
               slug: produceType
@@ -62,7 +62,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       setResults({
         name: produceData.name || "Unknown",
         freshness: "95%",
-        ripeness: produceData.bestRipeness || "Perfect for today",
+        ripeness: produceData.ripeness || "Perfect for today",
         estimate: `Will stay fresh for ${produceData.shelfLife || "2-3"} more days`,
         tips: produceData.storageTip || "Store properly for maximum freshness",
         slug: produceType
@@ -87,7 +87,25 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                      ? "vegetables" : "fruits";
                      
     const produce = allProduce[category].find(p => p.id === slug);
-    return produce || { name: "Unknown", bestRipeness: "Unknown", shelfLife: "Unknown", storageTip: "Unknown" };
+    
+    if (produce) {
+      // Extract ripeness information for the scanner results
+      const perfectRipeness = produce.data.ripeness.find(r => r.id === "perfect" || r.id === "ripe")?.name || "Perfectly ripe";
+      
+      return {
+        name: produce.name,
+        ripeness: perfectRipeness,
+        shelfLife: category === "fruits" ? "3-5" : "4-7", // Simplified shelf life estimate
+        storageTip: produce.data.storageTips?.[0] || "Store properly for maximum freshness"
+      };
+    }
+    
+    return { 
+      name: "Unknown", 
+      ripeness: "Perfect for today", 
+      shelfLife: "2-3", 
+      storageTip: "Store properly for maximum freshness" 
+    };
   };
   
   // Helper function to get produce image based on slug
