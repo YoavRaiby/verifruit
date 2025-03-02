@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import RipenessGuide from "@/components/ui/RipenessGuide";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { avocadoData } from "@/lib/produce-catalog";
 
 const Avocado = () => {
   return (
@@ -102,7 +103,11 @@ const Avocado = () => {
               </p>
             </div>
             
-            <RipenessGuide />
+            <RipenessGuide 
+              stages={avocadoData.ripeness || []} 
+              produceName="Avocado" 
+              defaultStage="perfect"
+            />
           </section>
           
           {/* Tips Section */}
@@ -371,7 +376,7 @@ const Avocado = () => {
                       <path d="M15 8h.01" />
                       <rect width="16" height="13" x="4" y="4" rx="2" />
                       <path d="m4 17 4-4a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 0 1.414 0l2.586-2.586 4 4" />
-                      <path d="m4 17 4-4a1 1 0 0 1 1.414 0l.586.586" />
+                      <path d="m4 17 4-4a1 1 0 0 1 1.414 0l .586.586" />
                     </svg>
                     Scan Now
                   </Link>
