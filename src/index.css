@@ -53,14 +53,37 @@
 }
 
 @layer utilities {
+  /* Glass effects */
   .glass {
     @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-sm;
   }
+  
+  .glass-dark {
+    @apply bg-black/10 backdrop-blur-md border border-white/10 shadow-sm;
+  }
+  
+  .frosted-glass {
+    @apply backdrop-blur-md bg-white/80 border border-white/40 shadow-lg;
+  }
+  
+  .neomorphism {
+    @apply bg-white rounded-xl shadow-[6px_6px_12px_#d9d9d9,-6px_-6px_12px_#ffffff];
+  }
+  
+  .neomorphism-inset {
+    @apply bg-white rounded-xl shadow-[inset_6px_6px_12px_#d9d9d9,inset_-6px_-6px_12px_#ffffff];
+  }
 
+  /* Text styles */
   .text-balance {
     text-wrap: balance;
   }
   
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-primary-foreground bg-clip-text text-transparent;
+  }
+  
+  /* Scrollbar styles */
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
@@ -79,10 +102,7 @@
     border-radius: 10px;
   }
   
-  .frosted-glass {
-    @apply backdrop-blur-md bg-white/80 border border-white/40 shadow-lg;
-  }
-  
+  /* Card effects */
   .produce-card {
     @apply relative overflow-hidden rounded-xl transition-all duration-300;
     box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.1);
@@ -109,8 +129,43 @@
     transform: translateY(-5px);
     box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
   }
+  
+  /* 3D Effects */
+  .depth-effect {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+  
+  .depth-card {
+    @apply rounded-xl bg-white overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300;
+    transform: translateZ(0);
+    transition: transform 0.3s ease;
+  }
+  
+  .depth-card:hover {
+    transform: translateZ(20px) rotateX(2deg) rotateY(2deg);
+  }
+  
+  /* Spotlight effect */
+  .spotlight {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background-image: radial-gradient(
+      circle at var(--x, 50%) var(--y, 50%),
+      rgba(255, 255, 255, 0.12) 5%,
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .spotlight-container:hover .spotlight {
+    opacity: 1;
+  }
 }
 
+/* Animations */
 @keyframes float {
   0% {
     transform: translateY(0px) rotate(0deg);
@@ -145,6 +200,28 @@
   }
 }
 
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
@@ -155,6 +232,14 @@
 
 .animate-slide-in {
   animation: slideIn 0.8s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.5s ease-out forwards;
+}
+
+.animate-pulse-subtle {
+  animation: pulse 3s ease-in-out infinite;
 }
 
 .animation-delay-100 {
@@ -177,6 +262,7 @@
   animation-delay: 500ms;
 }
 
+/* Layout utilities */
 .section-padding {
   @apply py-20 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20;
 }
@@ -215,27 +301,4 @@
   height: 100%;
   background-color: white;
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
-}
-
-/* Gradient Text */
-.gradient-text {
-  @apply bg-gradient-to-r from-primary to-primary-foreground bg-clip-text text-transparent;
-}
-
-/* Spotlight Effect */
-.spotlight {
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  background-image: radial-gradient(
-    circle at var(--x, 50%) var(--y, 50%),
-    rgba(255, 255, 255, 0.12) 5%,
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.spotlight-container:hover .spotlight {
-  opacity: 1;
 }
