@@ -40,13 +40,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
   const signUp = async (email: string, password: string, displayName?: string) => {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       if (displayName && userCredential.user) {
         await updateProfile(userCredential.user, { displayName });
       }
+      toast({
+        title: "Account Created",
+        description: "Your account has been successfully created",
+      });
     } catch (error: any) {
+      console.error("Sign up error:", error);
       const errorMessage = error.message || "Failed to create account";
       toast({
         title: "Registration Failed",
@@ -60,7 +74,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signIn = async (email: string, password: string) => {
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Signed In",
+        description: "You have successfully signed in",
+      });
     } catch (error: any) {
+      console.error("Sign in error:", error);
       const errorMessage = error.message || "Failed to sign in";
       toast({
         title: "Sign In Failed",
@@ -74,8 +93,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithGoogle = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
+      toast({
+        title: "Signed In",
+        description: "You have successfully signed in with Google",
+      });
     } catch (error: any) {
-      const errorMessage = error.message || "Failed to sign in with Google";
+      console.error("Google sign in error:", error);
+      let errorMessage = error.message || "Failed to sign in with Google";
+      
+      // Handle the common unauthorized domain error
+      if (error.code === "auth/unauthorized-domain") {
+        errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
+      }
+      
       toast({
         title: "Google Sign In Failed",
         description: errorMessage,
@@ -93,6 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: "You have been successfully signed out.",
       });
     } catch (error: any) {
+      console.error("Sign out error:", error);
       const errorMessage = error.message || "Failed to sign out";
       toast({
         title: "Sign Out Failed",
@@ -111,6 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: "Check your inbox for further instructions",
       });
     } catch (error: any) {
+      console.error("Reset password error:", error);
       const errorMessage = error.message || "Failed to send password reset email";
       toast({
         title: "Password Reset Failed",
@@ -138,6 +170,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: "Your profile has been successfully updated",
       });
     } catch (error: any) {
+      console.error("Profile update error:", error);
       const errorMessage = error.message || "Failed to update profile";
       toast({
         title: "Profile Update Failed",
@@ -147,15 +180,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw error;
     }
   };
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setLoading(false);
-    });
-
-    return unsubscribe;
-  }, []);
 
   const value = {
     currentUser,

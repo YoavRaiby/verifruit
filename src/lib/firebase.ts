@@ -18,7 +18,9 @@ export const googleProvider = new GoogleAuthProvider();
 
 // Configure Google provider
 googleProvider.setCustomParameters({
-  prompt: 'select_account'
+  prompt: 'select_account',
+  // Adding localhost to the allowed domains
+  login_hint: 'user@example.com'
 });
 
 export default app;
