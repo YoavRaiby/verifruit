@@ -52,7 +52,7 @@ const Profile = () => {
   };
 
   return (
-    <ProducePageLayout title="My Profile" category="account">
+    <ProducePageLayout title="My Profile" category="fruits">
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* User Profile Card */}

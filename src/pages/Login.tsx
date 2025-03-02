@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
@@ -7,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { FruitAnimation } from "@/components/ui/FruitAnimation";
+import FruitAnimation from "@/components/ui/FruitAnimation";
 
 const Login = () => {
   const [email, setEmail] = useState("");
