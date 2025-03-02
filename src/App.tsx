@@ -3,12 +3,20 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import PrivateRoute from "@/components/auth/PrivateRoute";
+
+// Pages
 import Index from "./pages/Index";
 import Scan from "./pages/Scan";
 import ProduceGuides from "./pages/ProduceGuides";
 import AboutUs from "./pages/AboutUs";
 import NotFound from "./pages/NotFound";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import Profile from "./pages/Profile";
 
 // Fruit pages
 import Avocado from "./pages/fruits/Avocado";
@@ -31,34 +39,155 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/scan" element={<Scan />} />
-          <Route path="/guides" element={<ProduceGuides />} />
-          <Route path="/about" element={<AboutUs />} />
-          
-          {/* Fruit routes */}
-          <Route path="/fruits/avocado" element={<Avocado />} />
-          <Route path="/fruits/apple" element={<Apple />} />
-          <Route path="/fruits/banana" element={<Banana />} />
-          <Route path="/fruits/strawberry" element={<Strawberry />} />
-          <Route path="/fruits/mango" element={<Mango />} />
-          <Route path="/fruits/pineapple" element={<Pineapple />} />
-          <Route path="/fruits/kiwi" element={<Kiwi />} />
-          <Route path="/fruits/grape" element={<Grape />} />
-          
-          {/* Vegetable routes */}
-          <Route path="/vegetables/tomato" element={<Tomato />} />
-          <Route path="/vegetables/carrot" element={<Carrot />} />
-          <Route path="/vegetables/broccoli" element={<Broccoli />} />
-          <Route path="/vegetables/bell-pepper" element={<BellPepper />} />
-          
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/about" element={<AboutUs />} />
+            
+            {/* Protected routes */}
+            <Route 
+              path="/" 
+              element={
+                <PrivateRoute>
+                  <Index />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/scan" 
+              element={
+                <PrivateRoute>
+                  <Scan />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/guides" 
+              element={
+                <PrivateRoute>
+                  <ProduceGuides />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/profile" 
+              element={
+                <PrivateRoute>
+                  <Profile />
+                </PrivateRoute>
+              } 
+            />
+            
+            {/* Fruit routes */}
+            <Route 
+              path="/fruits/avocado" 
+              element={
+                <PrivateRoute>
+                  <Avocado />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/apple" 
+              element={
+                <PrivateRoute>
+                  <Apple />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/banana" 
+              element={
+                <PrivateRoute>
+                  <Banana />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/strawberry" 
+              element={
+                <PrivateRoute>
+                  <Strawberry />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/mango" 
+              element={
+                <PrivateRoute>
+                  <Mango />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/pineapple" 
+              element={
+                <PrivateRoute>
+                  <Pineapple />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/kiwi" 
+              element={
+                <PrivateRoute>
+                  <Kiwi />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/fruits/grape" 
+              element={
+                <PrivateRoute>
+                  <Grape />
+                </PrivateRoute>
+              } 
+            />
+            
+            {/* Vegetable routes */}
+            <Route 
+              path="/vegetables/tomato" 
+              element={
+                <PrivateRoute>
+                  <Tomato />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/vegetables/carrot" 
+              element={
+                <PrivateRoute>
+                  <Carrot />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/vegetables/broccoli" 
+              element={
+                <PrivateRoute>
+                  <Broccoli />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/vegetables/bell-pepper" 
+              element={
+                <PrivateRoute>
+                  <BellPepper />
+                </PrivateRoute>
+              } 
+            />
+            
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
