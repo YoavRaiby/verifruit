@@ -1,20 +1,13 @@
 
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
+import ProducePageLayout from "@/components/layout/ProducePageLayout";
 import ProduceGuideTemplate from "@/components/ui/ProduceGuideTemplate";
 import { appleData } from "@/lib/produce-catalog";
 
 const Apple = () => {
   return (
-    <>
-      <Navbar />
-      
-      <main className="pt-32 pb-20">
-        <ProduceGuideTemplate produce={appleData} />
-      </main>
-      
-      <Footer />
-    </>
+    <ProducePageLayout title="Apple" category="fruits">
+      <ProduceGuideTemplate produce={appleData} />
+    </ProducePageLayout>
   );
 };
 

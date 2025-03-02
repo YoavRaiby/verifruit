@@ -60,6 +60,55 @@
   .text-balance {
     text-wrap: balance;
   }
+  
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+  
+  .frosted-glass {
+    @apply backdrop-blur-md bg-white/80 border border-white/40 shadow-lg;
+  }
+  
+  .produce-card {
+    @apply relative overflow-hidden rounded-xl transition-all duration-300;
+    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.1);
+  }
+  
+  .produce-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.7) 100%);
+    z-index: 1;
+    transition: all 0.3s ease;
+    opacity: 0.8;
+  }
+  
+  .produce-card:hover::before {
+    opacity: 0.9;
+  }
+  
+  .produce-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
+  }
 }
 
 @keyframes float {
@@ -134,4 +183,59 @@
 
 .ripeness-card {
   @apply rounded-xl p-6 transition-all duration-300 hover:shadow-md;
+}
+
+/* 3D Button Effect */
+.btn-3d {
+  @apply relative overflow-hidden transition-all shadow-md active:shadow-inner active:translate-y-0.5;
+}
+
+.btn-3d::before {
+  content: '';
+  @apply absolute inset-0 opacity-0 transition-opacity bg-white;
+}
+
+.btn-3d:hover::before {
+  @apply opacity-10;
+}
+
+/* Curved Divider */
+.curved-divider {
+  position: relative;
+  height: 100px;
+  overflow: hidden;
+}
+
+.curved-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: white;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+/* Gradient Text */
+.gradient-text {
+  @apply bg-gradient-to-r from-primary to-primary-foreground bg-clip-text text-transparent;
+}
+
+/* Spotlight Effect */
+.spotlight {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  background-image: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    rgba(255, 255, 255, 0.12) 5%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.spotlight-container:hover .spotlight {
+  opacity: 1;
 }
