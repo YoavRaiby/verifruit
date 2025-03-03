@@ -3,20 +3,20 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer className="bg-secondary py-16">
+    <footer className="bg-gradient-to-r from-indigo-900 to-purple-800 py-16 text-white">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2">
-              <span className="text-primary font-semibold text-2xl">VeriFruit</span>
+              <span className="text-amber-300 font-semibold text-2xl">VeriFruit</span>
             </Link>
-            <p className="mt-4 text-muted-foreground text-sm">
+            <p className="mt-4 text-indigo-200 text-sm">
               AI-powered freshness detection for fruits and vegetables.
             </p>
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4">Product</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Product</h3>
             <ul className="space-y-3">
               <FooterLink to="/scan">Scan Now</FooterLink>
               <FooterLink to="/fruits/avocado">Fruit Guides</FooterLink>
@@ -25,7 +25,7 @@ const Footer = () => {
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4">Company</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Company</h3>
             <ul className="space-y-3">
               <FooterLink to="/about">About</FooterLink>
               <FooterLink to="/about">Careers</FooterLink>
@@ -34,7 +34,7 @@ const Footer = () => {
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4">Legal</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Legal</h3>
             <ul className="space-y-3">
               <FooterLink to="/">Privacy</FooterLink>
               <FooterLink to="/">Terms</FooterLink>
@@ -43,19 +43,19 @@ const Footer = () => {
           </div>
         </div>
         
-        <div className="mt-16 pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-muted-foreground">
+        <div className="mt-16 pt-8 border-t border-indigo-700/40 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-indigo-200">
             © {new Date().getFullYear()} VeriFruit. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6">
-            <Link to="/" className="text-foreground/70 hover:text-foreground transition-colors">
+            <Link to="/" className="text-indigo-200 hover:text-amber-300 transition-colors">
               Twitter
             </Link>
-            <Link to="/" className="text-foreground/70 hover:text-foreground transition-colors">
+            <Link to="/" className="text-indigo-200 hover:text-amber-300 transition-colors">
               Instagram
             </Link>
-            <Link to="/" className="text-foreground/70 hover:text-foreground transition-colors">
+            <Link to="/" className="text-indigo-200 hover:text-amber-300 transition-colors">
               LinkedIn
             </Link>
           </div>
@@ -69,7 +69,7 @@ const FooterLink = ({ to, children }: { to: string; children: React.ReactNode })
   <li>
     <Link 
       to={to}
-      className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+      className="text-indigo-200 hover:text-amber-300 transition-colors duration-200"
     >
       {children}
     </Link>

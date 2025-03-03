@@ -2,9 +2,11 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
+import { v4 as uuidv4 } from 'uuid';
+import type { ScanRecord } from "./RecentScans";
 
 const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) => {
   const [isScanning, setIsScanning] = useState(false);
@@ -12,7 +14,10 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   const [results, setResults] = useState<any | null>(null);
   const [selectedProduce, setSelectedProduce] = useState<string | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
+  const [cameraActive, setCameraActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -48,6 +53,13 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     }
   }, [scanProgress]);
 
+  useEffect(() => {
+    // Stop camera when component unmounts
+    return () => {
+      stopCamera();
+    };
+  }, []);
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
@@ -82,14 +94,43 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     const produceType = selectedProduce || "avocado";
     const produceData = getProduceData(produceType);
     
-    setResults({
+    const resultData = {
       name: produceData.name || "Unknown",
       freshness: "95%",
       ripeness: produceData.ripeness || "Perfect for today",
       estimate: `Will stay fresh for ${produceData.shelfLife || "2-3"} more days`,
       tips: produceData.storageTip || "Store properly for maximum freshness",
       slug: produceType
-    });
+    };
+    
+    setResults(resultData);
+    
+    // Save scan to local storage
+    if (imagePreview) {
+      const scanRecord: ScanRecord = {
+        id: uuidv4(),
+        imageUrl: imagePreview,
+        produceType: produceType,
+        name: produceData.name,
+        timestamp: Date.now(),
+        freshness: resultData.freshness
+      };
+      
+      try {
+        const savedScans = localStorage.getItem('recentScans');
+        let scans: ScanRecord[] = [];
+        
+        if (savedScans) {
+          scans = JSON.parse(savedScans);
+        }
+        
+        // Add new scan to the beginning and limit to 12 scans
+        scans = [scanRecord, ...scans].slice(0, 12);
+        localStorage.setItem('recentScans', JSON.stringify(scans));
+      } catch (error) {
+        console.error('Failed to save scan:', error);
+      }
+    }
     
     toast({
       title: "Analysis Complete",
@@ -98,8 +139,80 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     });
   };
   
+  const startCamera = async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera access not supported by your browser');
+      }
+      
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      });
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        setCameraActive(true);
+        
+        toast({
+          title: "Camera activated",
+          description: "Position your produce clearly in frame",
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      toast({
+        title: "Camera error",
+        description: "Could not access your camera. Please check permissions.",
+        variant: "destructive",
+        duration: 5000,
+      });
+      
+      // Fallback to demo mode
+      handleActivateCamera();
+    }
+  };
+  
+  const stopCamera = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      const tracks = stream.getTracks();
+      
+      tracks.forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    
+    setCameraActive(false);
+  };
+  
+  const captureImage = () => {
+    if (cameraActive && videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageDataUrl = canvas.toDataURL('image/jpeg');
+        setImagePreview(imageDataUrl);
+        startScanning();
+        stopCamera();
+        
+        toast({
+          title: "Photo captured",
+          description: "Beginning analysis of your produce",
+          duration: 3000,
+        });
+      }
+    }
+  };
+  
   const handleActivateCamera = () => {
-    // In a real application, we would activate the camera here
+    // In a real application, we would activate the camera
+    // This is a fallback for demo mode
     const produceType = selectedProduce || "avocado";
     const produceImage = getProduceImage(produceType);
     
@@ -107,8 +220,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     startScanning();
     
     toast({
-      title: "Camera activated",
-      description: "Taking photo of your produce",
+      title: "Demo mode",
+      description: "Using sample image for demonstration",
       duration: 3000,
     });
   };
@@ -119,6 +232,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    stopCamera();
     
     toast({
       title: "Scanner reset",
@@ -178,17 +292,47 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
 
   return (
     <div className="w-full max-w-xl mx-auto">
-      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-white to-secondary/30 p-1.5 shadow-lg">
-        <div className="aspect-[4/3] relative rounded-xl overflow-hidden bg-black/5 flex items-center justify-center">
-          {!imagePreview ? (
-            <div className="text-center p-8 animate-fade-in">
-              <div className="rounded-full bg-gradient-to-r from-primary/20 to-primary/10 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-                <Camera className="size-12 text-primary animate-pulse-subtle" />
+      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1.5 shadow-lg">
+        <div className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
+          {cameraActive && !imagePreview && (
+            <>
+              <video 
+                ref={videoRef}
+                autoPlay
+                playsInline
+                className="w-full h-full object-cover"
+              />
+              <canvas ref={canvasRef} className="hidden" />
+              
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+                <Button 
+                  onClick={captureImage}
+                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-16 w-16 flex items-center justify-center"
+                >
+                  <Camera className="h-8 w-8" />
+                </Button>
               </div>
-              <h3 className="text-xl font-medium mb-3">Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}</h3>
-              <p className="text-muted-foreground mb-4 max-w-xs mx-auto">Take a clear photo to analyze freshness and ripeness instantly</p>
+              
+              <Button 
+                onClick={stopCamera}
+                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-10 w-10 p-0"
+              >
+                <CameraOff className="h-5 w-5" />
+              </Button>
+            </>
+          )}
+          
+          {!imagePreview && !cameraActive && (
+            <div className="text-center p-8 animate-fade-in">
+              <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+                <Camera className="size-12 text-indigo-600 animate-pulse-subtle" />
+              </div>
+              <h3 className="text-xl font-medium mb-3 text-white">Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}</h3>
+              <p className="text-slate-300 mb-4 max-w-xs mx-auto">Take a clear photo to analyze freshness and ripeness instantly</p>
             </div>
-          ) : (
+          )}
+          
+          {imagePreview && !cameraActive && (
             <img 
               src={imagePreview} 
               alt="Produce preview" 
@@ -197,16 +341,16 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
           )}
           
           {isScanning && (
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center">
+            <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center">
               <div className="w-32 h-32 relative">
-                <div className="absolute inset-0 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
+                <div className="absolute inset-0 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
                 <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-xl">
                   {scanProgress}%
                 </div>
               </div>
               <div className="w-64 h-2 bg-white/20 rounded-full mt-8 overflow-hidden">
                 <div 
-                  className="h-full bg-primary rounded-full transition-all duration-100 ease-out"
+                  className="h-full bg-amber-400 rounded-full transition-all duration-100 ease-out"
                   style={{ width: `${scanProgress}%` }}
                 ></div>
               </div>
@@ -227,8 +371,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             
             <div className="space-y-4 mb-6">
               <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-primary/10 p-2 rounded-full mr-3">
-                  <Thermometer className="h-5 w-5 text-primary" />
+                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
+                  <Thermometer className="h-5 w-5 text-indigo-600" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Ripeness</p>
@@ -237,8 +381,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               </div>
               
               <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-primary/10 p-2 rounded-full mr-3">
-                  <Clock className="h-5 w-5 text-primary" />
+                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
+                  <Clock className="h-5 w-5 text-indigo-600" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Freshness Estimate</p>
@@ -247,8 +391,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               </div>
               
               <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-primary/10 p-2 rounded-full mr-3">
-                  <Archive className="h-5 w-5 text-primary" />
+                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
+                  <Archive className="h-5 w-5 text-indigo-600" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Storage Tip</p>
@@ -260,14 +404,14 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             <div className="flex gap-3">
               <Button 
                 variant="outline" 
-                className="flex-1 border-primary/20 hover:bg-primary/5"
+                className="flex-1 border-indigo-600/20 hover:bg-indigo-600/5"
                 onClick={handleReset}
               >
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Scan Again
               </Button>
               <Button 
-                className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md"
+                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 asChild
               >
                 <Link to={`/${selectedCategory === "fruits" ? "fruits" : "vegetables"}/${results.slug}`}>
@@ -281,7 +425,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             <div className="flex gap-3">
               <Button 
                 variant="outline" 
-                className="flex-1 relative overflow-hidden border-primary/20 hover:bg-primary/5 shadow-sm group"
+                className="flex-1 relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
               >
                 <input
                   ref={fileInputRef}
@@ -294,8 +438,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                 Upload Photo
               </Button>
               <Button 
-                className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md"
-                onClick={handleActivateCamera}
+                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                onClick={startCamera}
               >
                 <Camera className="mr-2 h-4 w-4" />
                 Take Photo
