@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -102,57 +103,71 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     setResults(resultData);
     
     if (imagePreview) {
+      saveScanToHistory(produceType, produceData.name, resultData.freshness);
+    }
+  };
+  
+  const saveScanToHistory = (produceType: string, produceName: string, freshness: string) => {
+    try {
       const scanRecord: ScanRecord = {
         id: uuidv4(),
-        imageUrl: imagePreview,
+        imageUrl: imagePreview || '',
         produceType: produceType,
-        name: produceData.name,
+        name: produceName,
         timestamp: Date.now(),
-        freshness: resultData.freshness
+        freshness: freshness
       };
       
-      try {
-        const savedScans = localStorage.getItem('recentScans');
-        let scans: ScanRecord[] = [];
-        
-        if (savedScans) {
-          scans = JSON.parse(savedScans);
-        }
-        
-        scans = [scanRecord, ...scans].slice(0, 12);
-        localStorage.setItem('recentScans', JSON.stringify(scans));
-      } catch (error) {
-        console.error('Failed to save scan:', error);
+      // Get existing scans from localStorage
+      const savedScans = localStorage.getItem('recentScans');
+      let scans: ScanRecord[] = [];
+      
+      if (savedScans) {
+        scans = JSON.parse(savedScans);
       }
+      
+      // Add new scan to the beginning of the array and limit to 12 items
+      scans = [scanRecord, ...scans].slice(0, 12);
+      
+      // Save updated scans back to localStorage
+      localStorage.setItem('recentScans', JSON.stringify(scans));
+      
+      // Force a reload of the RecentScans component by triggering a custom event
+      window.dispatchEvent(new CustomEvent('scanAdded'));
+      
+    } catch (error) {
+      console.error('Failed to save scan:', error);
     }
-    
-    toast({
-      title: "Analysis Complete",
-      description: `Your ${produceData.name} is ${produceData.ripeness}`,
-      duration: 5000,
-    });
   };
   
   const startCamera = async () => {
     try {
+      // First stop any active camera stream
       stopCamera();
       
+      // Check if browser supports getUserMedia
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Camera access not supported by your browser');
       }
       
+      // Request camera access with constraints
       const constraints = {
         video: {
-          facingMode: 'environment',
+          facingMode: 'environment', // Use back camera on mobile if available
           width: { ideal: 1280 },
           height: { ideal: 720 }
         }
       };
       
+      console.log('Requesting camera access...');
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      console.log('Camera access granted', stream);
       
+      // Set the stream as the video element's source
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        
+        // Start playing the video when metadata is loaded
         videoRef.current.onloadedmetadata = () => {
           if (videoRef.current) {
             videoRef.current.play()
@@ -180,6 +195,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         duration: 5000,
       });
       
+      // Fallback to demo mode if camera access fails
       handleActivateDemoMode();
     }
   };
@@ -202,15 +218,19 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         const video = videoRef.current;
         const canvas = canvasRef.current;
         
+        // Set canvas dimensions to match video
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const ctx = canvas.getContext('2d');
         
         if (ctx) {
+          // Draw the current video frame onto the canvas
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
           
+          // Convert canvas to data URL (JPEG format)
           const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
           
+          // Update the state with the captured image
           setImagePreview(imageDataUrl);
           startScanning();
           stopCamera();
@@ -239,6 +259,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   };
   
   const handleActivateCamera = () => {
+    console.log('Activating camera...');
     startCamera();
   };
   

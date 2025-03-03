@@ -15,14 +15,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(79, 70, 229, 0.3);
+  background-color: rgba(245, 158, 11, 0.4);
   border-radius: 10px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(79, 70, 229, 0.5);
+  background-color: rgba(245, 158, 11, 0.6);
 }
 
 /* Page transitions */
@@ -236,10 +236,21 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(245, 158, 11, 0.2);
+  background-color: rgba(245, 158, 11, 0.3);
   border-radius: 20px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(245, 158, 11, 0.4);
+  background-color: rgba(245, 158, 11, 0.5);
+}
+
+/* Depth card effect - for the scan history items */
+.depth-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.1);
+}
+
+.depth-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.2);
 }

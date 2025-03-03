@@ -18,23 +18,35 @@ const RecentScans = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   
+  const loadSavedScans = () => {
+    setIsLoading(true);
+    try {
+      const savedScans = localStorage.getItem('recentScans');
+      if (savedScans) {
+        setRecentScans(JSON.parse(savedScans));
+      }
+    } catch (error) {
+      console.error('Failed to load recent scans:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
   useEffect(() => {
     // Load saved scans from localStorage
-    const loadSavedScans = () => {
-      setIsLoading(true);
-      try {
-        const savedScans = localStorage.getItem('recentScans');
-        if (savedScans) {
-          setRecentScans(JSON.parse(savedScans));
-        }
-      } catch (error) {
-        console.error('Failed to load recent scans:', error);
-      } finally {
-        setIsLoading(false);
-      }
+    loadSavedScans();
+    
+    // Add event listener for when a new scan is added
+    const handleScanAdded = () => {
+      console.log('Scan added event received');
+      loadSavedScans();
     };
     
-    loadSavedScans();
+    window.addEventListener('scanAdded', handleScanAdded);
+    
+    return () => {
+      window.removeEventListener('scanAdded', handleScanAdded);
+    };
   }, []);
   
   const handleDeleteScan = (id: string) => {
