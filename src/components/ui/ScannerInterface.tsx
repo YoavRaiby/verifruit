@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -21,7 +20,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   const { toast } = useToast();
 
   useEffect(() => {
-    // Reset state when category changes
     setImagePreview(null);
     setResults(null);
   }, [selectedCategory]);
@@ -54,7 +52,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   }, [scanProgress]);
 
   useEffect(() => {
-    // Stop camera when component unmounts
     return () => {
       stopCamera();
     };
@@ -90,7 +87,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   const completeScanning = () => {
     setIsScanning(false);
     
-    // Use the selected produce if available, otherwise default to Avocado
     const produceType = selectedProduce || "avocado";
     const produceData = getProduceData(produceType);
     
@@ -105,7 +101,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     
     setResults(resultData);
     
-    // Save scan to local storage
     if (imagePreview) {
       const scanRecord: ScanRecord = {
         id: uuidv4(),
@@ -124,7 +119,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
           scans = JSON.parse(savedScans);
         }
         
-        // Add new scan to the beginning and limit to 12 scans
         scans = [scanRecord, ...scans].slice(0, 12);
         localStorage.setItem('recentScans', JSON.stringify(scans));
       } catch (error) {
@@ -141,23 +135,41 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   
   const startCamera = async () => {
     try {
+      stopCamera();
+      
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Camera access not supported by your browser');
       }
       
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
+      const constraints = {
+        video: {
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      };
+      
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        setCameraActive(true);
-        
-        toast({
-          title: "Camera activated",
-          description: "Position your produce clearly in frame",
-          duration: 3000,
-        });
+        videoRef.current.onloadedmetadata = () => {
+          if (videoRef.current) {
+            videoRef.current.play()
+              .then(() => {
+                setCameraActive(true);
+                toast({
+                  title: "Camera activated",
+                  description: "Position your produce clearly in frame",
+                  duration: 3000,
+                });
+              })
+              .catch(error => {
+                console.error('Error playing video:', error);
+                handleActivateDemoMode();
+              });
+          }
+        };
       }
     } catch (error) {
       console.error('Error accessing camera:', error);
@@ -168,8 +180,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         duration: 5000,
       });
       
-      // Fallback to demo mode
-      handleActivateCamera();
+      handleActivateDemoMode();
     }
   };
   
@@ -187,32 +198,51 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   
   const captureImage = () => {
     if (cameraActive && videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      
-      if (ctx) {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const imageDataUrl = canvas.toDataURL('image/jpeg');
-        setImagePreview(imageDataUrl);
-        startScanning();
-        stopCamera();
+      try {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
         
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          
+          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          
+          setImagePreview(imageDataUrl);
+          startScanning();
+          stopCamera();
+          
+          toast({
+            title: "Photo captured",
+            description: "Beginning analysis of your produce",
+            duration: 3000,
+          });
+        }
+      } catch (error) {
+        console.error('Error capturing image:', error);
         toast({
-          title: "Photo captured",
-          description: "Beginning analysis of your produce",
+          title: "Capture failed",
+          description: "Could not capture image. Trying demo mode.",
+          variant: "destructive",
           duration: 3000,
         });
+        
+        handleActivateDemoMode();
       }
+    } else {
+      console.warn('Camera not active or refs not available');
+      handleActivateDemoMode();
     }
   };
   
   const handleActivateCamera = () => {
-    // In a real application, we would activate the camera
-    // This is a fallback for demo mode
+    startCamera();
+  };
+  
+  const handleActivateDemoMode = () => {
     const produceType = selectedProduce || "avocado";
     const produceImage = getProduceImage(produceType);
     
@@ -246,7 +276,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     console.log(`Selected produce: ${slug}`);
   };
   
-  // Helper function to get produce data based on slug
   const getProduceData = (slug: string) => {
     const category = slug.includes("tomato") || slug.includes("carrot") || 
                      slug.includes("broccoli") || slug.includes("bell-pepper") 
@@ -255,13 +284,12 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     const produce = allProduce[category].find(p => p.id === slug);
     
     if (produce) {
-      // Extract ripeness information for the scanner results
       const perfectRipeness = produce.data.ripeness.find(r => r.id === "perfect" || r.id === "ripe")?.name || "Perfectly ripe";
       
       return {
         name: produce.name,
         ripeness: perfectRipeness,
-        shelfLife: category === "fruits" ? "3-5" : "4-7", // Simplified shelf life estimate
+        shelfLife: category === "fruits" ? "3-5" : "4-7",
         storageTip: produce.data.storageTips?.[0] || "Store properly for maximum freshness"
       };
     }
@@ -274,10 +302,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     };
   };
   
-  // Helper function to get produce image based on slug
   const getProduceImage = (slug: string) => {
-    // In a real app, we would get the actual image of the produce
-    // For now, we'll use a placeholder
     const imageMap: Record<string, string> = {
       avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
       apple: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=600&q=80",
@@ -300,6 +325,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                 ref={videoRef}
                 autoPlay
                 playsInline
+                muted
                 className="w-full h-full object-cover"
               />
               <canvas ref={canvasRef} className="hidden" />
@@ -439,7 +465,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               </Button>
               <Button 
                 className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
-                onClick={startCamera}
+                onClick={handleActivateCamera}
               >
                 <Camera className="mr-2 h-4 w-4" />
                 Take Photo
