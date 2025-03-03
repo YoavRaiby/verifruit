@@ -158,6 +158,9 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.style.display = 'block';
+        videoRef.current.style.width = '100%';
+        videoRef.current.style.height = '100%';
+        videoRef.current.style.objectFit = 'cover';
         
         videoRef.current.onloadedmetadata = () => {
           if (videoRef.current) {
@@ -348,7 +351,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                 autoPlay
                 playsInline
                 muted
-                className="absolute inset-0 w-full h-full object-cover z-10"
+                className="absolute inset-0 w-full h-full object-cover"
               />
               <canvas ref={canvasRef} className="hidden" />
               
