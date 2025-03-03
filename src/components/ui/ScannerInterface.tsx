@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -118,7 +117,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         freshness: freshness
       };
       
-      // Get existing scans from localStorage
       const savedScans = localStorage.getItem('recentScans');
       let scans: ScanRecord[] = [];
       
@@ -126,13 +124,10 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         scans = JSON.parse(savedScans);
       }
       
-      // Add new scan to the beginning of the array and limit to 12 items
       scans = [scanRecord, ...scans].slice(0, 12);
       
-      // Save updated scans back to localStorage
       localStorage.setItem('recentScans', JSON.stringify(scans));
       
-      // Force a reload of the RecentScans component by triggering a custom event
       window.dispatchEvent(new CustomEvent('scanAdded'));
       
     } catch (error) {
@@ -142,18 +137,15 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   
   const startCamera = async () => {
     try {
-      // First stop any active camera stream
       stopCamera();
       
-      // Check if browser supports getUserMedia
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Camera access not supported by your browser');
       }
       
-      // Request camera access with constraints
       const constraints = {
         video: {
-          facingMode: 'environment', // Use back camera on mobile if available
+          facingMode: 'environment',
           width: { ideal: 1280 },
           height: { ideal: 720 }
         }
@@ -163,11 +155,10 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       console.log('Camera access granted', stream);
       
-      // Set the stream as the video element's source
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        videoRef.current.style.display = 'block';
         
-        // Start playing the video when metadata is loaded
         videoRef.current.onloadedmetadata = () => {
           if (videoRef.current) {
             videoRef.current.play()
@@ -195,7 +186,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         duration: 5000,
       });
       
-      // Fallback to demo mode if camera access fails
       handleActivateDemoMode();
     }
   };
@@ -218,19 +208,14 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         const video = videoRef.current;
         const canvas = canvasRef.current;
         
-        // Set canvas dimensions to match video
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const ctx = canvas.getContext('2d');
         
         if (ctx) {
-          // Draw the current video frame onto the canvas
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          
-          // Convert canvas to data URL (JPEG format)
           const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
           
-          // Update the state with the captured image
           setImagePreview(imageDataUrl);
           startScanning();
           stopCamera();
@@ -260,7 +245,13 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   
   const handleActivateCamera = () => {
     console.log('Activating camera...');
-    startCamera();
+    setImagePreview(null);
+    setResults(null);
+    setCameraActive(false);
+    
+    setTimeout(() => {
+      startCamera();
+    }, 100);
   };
   
   const handleActivateDemoMode = () => {
@@ -340,35 +331,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     <div className="w-full max-w-xl mx-auto">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1.5 shadow-lg">
         <div className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
-          {cameraActive && !imagePreview && (
-            <>
-              <video 
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-              <canvas ref={canvasRef} className="hidden" />
-              
-              <div className="absolute bottom-4 left-0 right-0 flex justify-center">
-                <Button 
-                  onClick={captureImage}
-                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-16 w-16 flex items-center justify-center"
-                >
-                  <Camera className="h-8 w-8" />
-                </Button>
-              </div>
-              
-              <Button 
-                onClick={stopCamera}
-                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-10 w-10 p-0"
-              >
-                <CameraOff className="h-5 w-5" />
-              </Button>
-            </>
-          )}
-          
           {!imagePreview && !cameraActive && (
             <div className="text-center p-8 animate-fade-in">
               <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
@@ -377,6 +339,35 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               <h3 className="text-xl font-medium mb-3 text-white">Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}</h3>
               <p className="text-slate-300 mb-4 max-w-xs mx-auto">Take a clear photo to analyze freshness and ripeness instantly</p>
             </div>
+          )}
+          
+          {cameraActive && !imagePreview && (
+            <>
+              <video 
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="absolute inset-0 w-full h-full object-cover z-10"
+              />
+              <canvas ref={canvasRef} className="hidden" />
+              
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
+                <Button 
+                  onClick={captureImage}
+                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-16 w-16 flex items-center justify-center shadow-lg"
+                >
+                  <Camera className="h-8 w-8" />
+                </Button>
+              </div>
+              
+              <Button 
+                onClick={stopCamera}
+                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-10 w-10 p-0 z-20"
+              >
+                <CameraOff className="h-5 w-5" />
+              </Button>
+            </>
           )}
           
           {imagePreview && !cameraActive && (
@@ -388,7 +379,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
           )}
           
           {isScanning && (
-            <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center">
+            <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center z-30">
               <div className="w-32 h-32 relative">
                 <div className="absolute inset-0 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
                 <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-xl">
