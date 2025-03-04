@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -112,6 +113,11 @@ export default {
       },
       screens: {
         xs: "480px",
+      },
+      aspectRatio: {
+        'square': '1 / 1',
+        'portrait': '3 / 4',
+        'landscape': '4 / 3',
       },
     },
   },

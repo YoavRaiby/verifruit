@@ -3,6 +3,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 
 const AboutUs = () => {
   return (
@@ -159,21 +160,21 @@ const AboutUs = () => {
                 {
                   name: "Alex Morgan",
                   role: "Founder & CEO",
-                  image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=400&q=80"
+                  image: "/lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png"
                 },
                 {
                   name: "Jamie Chen",
                   role: "Chief Technology Officer",
-                  image: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=400&q=80"
+                  image: "/lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png"
                 },
                 {
                   name: "Taylor Reed",
                   role: "Head of Food Science",
-                  image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80"
+                  image: "/lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png"
                 }
               ].map((person, i) => (
                 <div key={i} className="group">
-                  <div className="rounded-xl overflow-hidden mb-4 aspect-square">
+                  <div className="rounded-xl overflow-hidden mb-4 aspect-square bg-secondary">
                     <img 
                       src={person.image} 
                       alt={person.name} 
