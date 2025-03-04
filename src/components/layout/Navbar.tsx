@@ -1,10 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import LanguageSelector from "./LanguageSelector";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Camera, Languages, Leaf, LogOut, Menu, User, X } from "lucide-react";
+import { Camera, Leaf, LogOut, Menu, User, X } from "lucide-react";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -20,8 +19,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
-  const { t, language, setLanguage } = useLanguage();
-
+  
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -49,7 +47,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
           <span className="text-primary font-semibold text-2xl flex items-center">
-            <Leaf className={`h-5 w-5 ${language === 'he' ? 'ml-1' : 'mr-1'} group-hover:rotate-12 transition-transform duration-300`} />
+            <Leaf className="h-5 w-5 mr-1 group-hover:rotate-12 transition-transform duration-300" />
             VeriFruit
           </span>
         </Link>
@@ -73,47 +71,27 @@ const Navbar = () => {
         }`}>
           <div className="pt-20 p-6 h-full">
             <div className="flex flex-col space-y-4">
-              {/* Language toggle for mobile */}
-              <div className="flex items-center gap-2 mb-4 pb-4 border-b border-gray-100">
-                <Button 
-                  variant={language === 'en' ? "default" : "outline"} 
-                  size="sm" 
-                  onClick={() => setLanguage('en')}
-                  className="flex-1"
-                >
-                  English
-                </Button>
-                <Button 
-                  variant={language === 'he' ? "default" : "outline"} 
-                  size="sm" 
-                  onClick={() => setLanguage('he')}
-                  className="flex-1"
-                >
-                  עברית
-                </Button>
-              </div>
-              
               <MobileNavLink 
                 to="/" 
-                label={t('nav.home')} 
+                label="Home" 
                 pathname={location.pathname} 
                 onClick={() => setIsMobileMenuOpen(false)}
               />
               <MobileNavLink 
                 to="/scan" 
-                label={t('nav.scan')} 
+                label="Scan" 
                 pathname={location.pathname} 
                 onClick={() => setIsMobileMenuOpen(false)}
               />
               <MobileNavLink 
                 to="/guides" 
-                label={t('nav.guides')} 
+                label="Produce Guides" 
                 pathname={location.pathname} 
                 onClick={() => setIsMobileMenuOpen(false)}
               />
               <MobileNavLink 
                 to="/about" 
-                label={t('nav.about')} 
+                label="About Us" 
                 pathname={location.pathname} 
                 onClick={() => setIsMobileMenuOpen(false)}
               />
@@ -121,7 +99,7 @@ const Navbar = () => {
               <div className="pt-4 border-t border-gray-100">
                 {currentUser ? (
                   <div className="flex flex-col space-y-3">
-                    <div className="flex items-center gap-3 px-1">
+                    <div className="flex items-center space-x-3 px-1">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={currentUser.photoURL || ""} alt={currentUser.displayName || "User"} />
                         <AvatarFallback>
@@ -143,8 +121,8 @@ const Navbar = () => {
                         navigate("/profile");
                       }}
                     >
-                      <User className={`${language === 'he' ? 'ml-2' : 'mr-2'} h-4 w-4`} />
-                      <span>{t('nav.profile')}</span>
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
                     </Button>
                     
                     <Button 
@@ -155,8 +133,8 @@ const Navbar = () => {
                         setIsMobileMenuOpen(false);
                       }}
                     >
-                      <LogOut className={`${language === 'he' ? 'ml-2' : 'mr-2'} h-4 w-4`} />
-                      <span>{t('nav.logout')}</span>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
                     </Button>
                   </div>
                 ) : (
@@ -169,7 +147,7 @@ const Navbar = () => {
                         navigate("/login");
                       }}
                     >
-                      {t('nav.signin')}
+                      Sign In
                     </Button>
                     
                     <Button
@@ -179,7 +157,7 @@ const Navbar = () => {
                         navigate("/register");
                       }}
                     >
-                      {t('nav.signup')}
+                      Get Started
                     </Button>
                   </div>
                 )}
@@ -190,16 +168,13 @@ const Navbar = () => {
         
         {/* Desktop navigation */}
         <nav className="hidden md:flex items-center gap-8">
-          <NavLink to="/" label={t('nav.home')} pathname={location.pathname} />
-          <NavLink to="/scan" label={t('nav.scan')} pathname={location.pathname} />
-          <NavLink to="/guides" label={t('nav.guides')} pathname={location.pathname} />
-          <NavLink to="/about" label={t('nav.about')} pathname={location.pathname} />
+          <NavLink to="/" label="Home" pathname={location.pathname} />
+          <NavLink to="/scan" label="Scan" pathname={location.pathname} />
+          <NavLink to="/guides" label="Produce Guides" pathname={location.pathname} />
+          <NavLink to="/about" label="About Us" pathname={location.pathname} />
         </nav>
         
         <div className="hidden md:flex items-center gap-4">
-          {/* Language Selector */}
-          <LanguageSelector />
-          
           {currentUser ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -231,17 +206,17 @@ const Navbar = () => {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer">
-                  <User className={`${language === 'he' ? 'ml-2' : 'mr-2'} h-4 w-4`} />
-                  <span>{t('nav.profile')}</span>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/scan")} className="cursor-pointer">
-                  <Camera className={`${language === 'he' ? 'ml-2' : 'mr-2'} h-4 w-4`} />
-                  <span>{t('nav.scan')}</span>
+                  <Camera className="mr-2 h-4 w-4" />
+                  <span>Scan</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
-                  <LogOut className={`${language === 'he' ? 'ml-2' : 'mr-2'} h-4 w-4`} />
-                  <span>{t('nav.logout')}</span>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -253,7 +228,7 @@ const Navbar = () => {
                 className="hover:bg-primary/10 hover:text-primary"
                 onClick={() => navigate("/login")}
               >
-                {t('nav.signin')}
+                Sign In
               </Button>
               
               <Button
@@ -261,7 +236,7 @@ const Navbar = () => {
                 className="bg-primary text-white hover:bg-primary/90 shadow-sm"
                 onClick={() => navigate("/register")}
               >
-                {t('nav.signup')}
+                Get Started
               </Button>
             </>
           )}

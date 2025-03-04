@@ -4,46 +4,48 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { useLanguage } from "@/contexts/LanguageContext";
 
 const AboutUs = () => {
-  const { t, language } = useLanguage();
-  
   return (
     <>
       <Navbar />
       
-      <main className={`pt-32 pb-20 ${language === 'he' ? 'text-right' : ''}`}>
+      <main className="pt-32 pb-20">
         <div className="container mx-auto px-4">
           {/* Hero Section */}
           <div className="max-w-4xl mx-auto text-center mb-16">
             <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-medium text-sm mb-6">
-              {t('about.hero.subtitle')}
+              About VeriFruit
             </span>
             
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              {t('about.hero.title').split(' ').slice(0, -1).join(' ')}{' '}
-              <span className="text-primary">{t('about.hero.title').split(' ').slice(-1)}</span>
+              We're Making Produce Quality 
+              <span className="text-primary"> Transparent</span>
             </h1>
             
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {t('about.hero.description')}
+              VeriFruit is on a mission to reduce food waste and help people make better decisions
+              about the produce they buy and consume.
             </p>
           </div>
           
           {/* Our Story */}
           <section className="max-w-4xl mx-auto mb-20">
-            <div className={`grid grid-cols-1 md:grid-cols-2 gap-12 items-center ${language === 'he' ? 'flex-row-reverse' : ''}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="text-3xl font-bold mb-4">{t('about.story.title')}</h2>
+                <h2 className="text-3xl font-bold mb-4">Our Story</h2>
                 <p className="text-muted-foreground mb-4">
-                  {t('about.story.p1')}
+                  VeriFruit began when our founder, frustrated by constantly purchasing unripe or 
+                  overripe produce, wondered: "Why isn't there a better way to know if this fruit is ready to eat?"
                 </p>
                 <p className="text-muted-foreground mb-4">
-                  {t('about.story.p2')}
+                  After learning that nearly 30% of fruits and vegetables are wasted due to improper 
+                  ripeness assessment, we set out to create a solution that combines advanced AI technology 
+                  with practical knowledge about produce.
                 </p>
                 <p className="text-muted-foreground">
-                  {t('about.story.p3')}
+                  Today, VeriFruit helps thousands of people reduce food waste, save money, 
+                  and enjoy their produce at the perfect moment of ripeness.
                 </p>
               </div>
               
@@ -60,9 +62,10 @@ const AboutUs = () => {
           {/* Our Mission */}
           <section className="max-w-4xl mx-auto mb-20 bg-secondary rounded-2xl p-8 md:p-12">
             <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold mb-4">{t('about.mission.title')}</h2>
+              <h2 className="text-3xl font-bold mb-4">Our Mission</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                {t('about.mission.description')}
+                We believe in a world where people can confidently select, store, and consume 
+                produce at its peak freshness, reducing waste and enhancing nutrition.
               </p>
             </div>
             
@@ -86,8 +89,8 @@ const AboutUs = () => {
                       <path d="m7 10 3 3 7-7" />
                     </svg>
                   ),
-                  title: t('about.mission.reduce'),
-                  description: t('about.mission.reduce.desc')
+                  title: "Reduce Food Waste",
+                  description: "Help consumers and businesses reduce the amount of food wasted due to improper ripeness assessment."
                 },
                 {
                   icon: (
@@ -107,8 +110,8 @@ const AboutUs = () => {
                       <line x1="4" x2="4" y1="22" y2="15" />
                     </svg>
                   ),
-                  title: t('about.mission.educate'),
-                  description: t('about.mission.educate.desc')
+                  title: "Educate Consumers",
+                  description: "Provide accessible knowledge about produce selection, storage, and optimal usage timing."
                 },
                 {
                   icon: (
@@ -127,8 +130,8 @@ const AboutUs = () => {
                       <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                     </svg>
                   ),
-                  title: t('about.mission.promote'),
-                  description: t('about.mission.promote.desc')
+                  title: "Promote Healthy Eating",
+                  description: "Encourage consumption of fresh fruits and vegetables at their nutritional peak."
                 }
               ].map((item, i) => (
                 <div key={i} className="bg-white rounded-xl p-6 text-center">
@@ -145,9 +148,10 @@ const AboutUs = () => {
           {/* Team Section */}
           <section className="max-w-4xl mx-auto mb-20">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">{t('about.team.title')}</h2>
+              <h2 className="text-3xl font-bold mb-4">Our Team</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                {t('about.team.description')}
+                We're a diverse team of technologists, food scientists, and sustainability advocates
+                working together to revolutionize how people interact with produce.
               </p>
             </div>
             
@@ -186,7 +190,7 @@ const AboutUs = () => {
           
           {/* Values Section */}
           <section className="max-w-4xl mx-auto mb-20">
-            <div className={`grid grid-cols-1 md:grid-cols-2 gap-8 items-center ${language === 'he' ? 'md:flex-row-reverse' : ''}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               <div className="rounded-2xl overflow-hidden">
                 <img 
                   src="https://images.unsplash.com/photo-1581090464777-f3220bbe1b8b?auto=format&fit=crop&w=800&q=80"
@@ -196,34 +200,34 @@ const AboutUs = () => {
               </div>
               
               <div>
-                <h2 className="text-3xl font-bold mb-4">{t('about.values.title')}</h2>
+                <h2 className="text-3xl font-bold mb-4">Our Values</h2>
                 
                 <div className="space-y-4">
                   <div className="bg-secondary p-4 rounded-lg">
-                    <h3 className="font-semibold mb-1">{t('about.values.innovation')}</h3>
+                    <h3 className="font-semibold mb-1">Innovation</h3>
                     <p className="text-muted-foreground text-sm">
-                      {t('about.values.innovation.desc')}
+                      We continuously explore new technologies and methodologies to improve our product's accuracy and usefulness.
                     </p>
                   </div>
                   
                   <div className="bg-secondary p-4 rounded-lg">
-                    <h3 className="font-semibold mb-1">{t('about.values.sustainability')}</h3>
+                    <h3 className="font-semibold mb-1">Sustainability</h3>
                     <p className="text-muted-foreground text-sm">
-                      {t('about.values.sustainability.desc')}
+                      We're committed to environmental responsibility in everything we do, from our office practices to our product development.
                     </p>
                   </div>
                   
                   <div className="bg-secondary p-4 rounded-lg">
-                    <h3 className="font-semibold mb-1">{t('about.values.accessibility')}</h3>
+                    <h3 className="font-semibold mb-1">Accessibility</h3>
                     <p className="text-muted-foreground text-sm">
-                      {t('about.values.accessibility.desc')}
+                      We believe everyone should have access to tools that help them make better food choices and reduce waste.
                     </p>
                   </div>
                   
                   <div className="bg-secondary p-4 rounded-lg">
-                    <h3 className="font-semibold mb-1">{t('about.values.quality')}</h3>
+                    <h3 className="font-semibold mb-1">Quality</h3>
                     <p className="text-muted-foreground text-sm">
-                      {t('about.values.quality.desc')}
+                      We're dedicated to providing the most accurate and reliable produce assessments and information.
                     </p>
                   </div>
                 </div>
@@ -238,11 +242,11 @@ const AboutUs = () => {
               
               <div className="relative z-10">
                 <h2 className="text-2xl md:text-3xl font-bold mb-4">
-                  {t('about.cta.title')}
+                  Join Our Mission
                 </h2>
                 
                 <p className="text-primary-foreground/80 text-lg mb-8 max-w-2xl mx-auto">
-                  {t('about.cta.description')}
+                  Whether you're a consumer, retailer, or technology partner, we'd love to hear from you.
                 </p>
                 
                 <div className="flex flex-wrap justify-center gap-4">
@@ -250,7 +254,7 @@ const AboutUs = () => {
                     size="lg" 
                     className="rounded-full bg-white text-primary hover:bg-white/90 px-8"
                   >
-                    {t('about.cta.contact')}
+                    Contact Us
                   </Button>
                   
                   <Button 
@@ -260,7 +264,7 @@ const AboutUs = () => {
                     className="rounded-full border-white text-white hover:bg-white/10 px-8"
                   >
                     <Link to="/scan">
-                      {t('about.cta.try')}
+                      Try VeriFruit Now
                     </Link>
                   </Button>
                 </div>

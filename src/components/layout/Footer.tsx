@@ -1,10 +1,7 @@
 
 import { Link } from "react-router-dom";
-import { useLanguage } from "@/contexts/LanguageContext";
 
 const Footer = () => {
-  const { t } = useLanguage();
-  
   return (
     <footer className="bg-gradient-to-r from-indigo-900 to-purple-800 py-16 text-white">
       <div className="container mx-auto px-4">
@@ -19,36 +16,36 @@ const Footer = () => {
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4 text-amber-200">{t('footer.product')}</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Product</h3>
             <ul className="space-y-3">
-              <FooterLink to="/scan">{t('footer.scanNow')}</FooterLink>
-              <FooterLink to="/fruits/avocado">{t('footer.fruitGuides')}</FooterLink>
-              <FooterLink to="/">{t('footer.features')}</FooterLink>
+              <FooterLink to="/scan">Scan Now</FooterLink>
+              <FooterLink to="/fruits/avocado">Fruit Guides</FooterLink>
+              <FooterLink to="/">Features</FooterLink>
             </ul>
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4 text-amber-200">{t('footer.company')}</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Company</h3>
             <ul className="space-y-3">
-              <FooterLink to="/about">{t('footer.about')}</FooterLink>
-              <FooterLink to="/about">{t('footer.careers')}</FooterLink>
-              <FooterLink to="/about">{t('footer.contact')}</FooterLink>
+              <FooterLink to="/about">About</FooterLink>
+              <FooterLink to="/about">Careers</FooterLink>
+              <FooterLink to="/about">Contact</FooterLink>
             </ul>
           </div>
           
           <div>
-            <h3 className="font-medium text-base mb-4 text-amber-200">{t('footer.legal')}</h3>
+            <h3 className="font-medium text-base mb-4 text-amber-200">Legal</h3>
             <ul className="space-y-3">
-              <FooterLink to="/">{t('footer.privacy')}</FooterLink>
-              <FooterLink to="/">{t('footer.terms')}</FooterLink>
-              <FooterLink to="/">{t('footer.cookies')}</FooterLink>
+              <FooterLink to="/">Privacy</FooterLink>
+              <FooterLink to="/">Terms</FooterLink>
+              <FooterLink to="/">Cookies</FooterLink>
             </ul>
           </div>
         </div>
         
         <div className="mt-16 pt-8 border-t border-indigo-700/40 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-indigo-200">
-            © {new Date().getFullYear()} VeriFruit. {t('footer.rights')}
+            © {new Date().getFullYear()} VeriFruit. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6">
