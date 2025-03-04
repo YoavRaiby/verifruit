@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -17,6 +18,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -157,10 +159,15 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        
+        // Ensure the video element is visible and sized properly
         videoRef.current.style.display = 'block';
         videoRef.current.style.width = '100%';
         videoRef.current.style.height = '100%';
         videoRef.current.style.objectFit = 'cover';
+        videoRef.current.style.position = 'absolute';
+        videoRef.current.style.inset = '0';
+        videoRef.current.style.zIndex = '10';
         
         videoRef.current.onloadedmetadata = () => {
           if (videoRef.current) {
@@ -200,6 +207,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       
       tracks.forEach(track => track.stop());
       videoRef.current.srcObject = null;
+      videoRef.current.style.display = 'none';
     }
     
     setCameraActive(false);
@@ -252,6 +260,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     setResults(null);
     setCameraActive(false);
     
+    // Add a small delay before starting the camera to ensure DOM is updated
     setTimeout(() => {
       startCamera();
     }, 100);
@@ -333,9 +342,9 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   return (
     <div className="w-full max-w-xl mx-auto">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1.5 shadow-lg">
-        <div className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
+        <div ref={videoContainerRef} className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
           {!imagePreview && !cameraActive && (
-            <div className="text-center p-8 animate-fade-in">
+            <div className="text-center p-8 animate-fade-in z-0">
               <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
                 <Camera className="size-12 text-indigo-600 animate-pulse-subtle" />
               </div>
@@ -344,17 +353,19 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             </div>
           )}
           
+          {/* Camera View - Make sure it's visible and on top */}
+          <video 
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="absolute inset-0 w-full h-full object-cover z-10"
+          />
+          <canvas ref={canvasRef} className="hidden" />
+          
           {cameraActive && !imagePreview && (
             <>
-              <video 
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <canvas ref={canvasRef} className="hidden" />
-              
+              {/* Camera Controls */}
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
                 <Button 
                   onClick={captureImage}
@@ -377,7 +388,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             <img 
               src={imagePreview} 
               alt="Produce preview" 
-              className="w-full h-full object-cover animate-scale-in"
+              className="w-full h-full object-cover animate-scale-in z-10"
             />
           )}
           
