@@ -254,3 +254,42 @@
   transform: translateY(-4px) scale(1.02);
   box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.2);
 }
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .frosted-glass {
+    border-radius: 0.875rem;
+  }
+  
+  .depth-effect {
+    box-shadow: 
+      0 8px 12px -3px rgba(0, 0, 0, 0.08),
+      0 3px 5px -2px rgba(0, 0, 0, 0.04);
+  }
+  
+  .glass {
+    border-radius: 0.75rem;
+  }
+  
+  .spotlight {
+    background: radial-gradient(
+      300px circle at var(--x) var(--y),
+      rgba(245, 158, 11, 0.1),
+      transparent 40%
+    );
+  }
+}
+
+/* Safe area insets for mobile devices with notches */
+@supports (padding: max(0px)) {
+  .safe-area-padding {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  }
+}

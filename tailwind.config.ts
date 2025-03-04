@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -13,8 +12,16 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1.5rem",
+        md: "2rem",
+      },
       screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
         "2xl": "1400px",
       },
     },
@@ -98,6 +105,13 @@ export default {
           "Arial",
           "sans-serif",
         ],
+      },
+      spacing: {
+        '4.5': '1.125rem',
+        '13': '3.25rem',
+      },
+      screens: {
+        xs: "480px",
       },
     },
   },

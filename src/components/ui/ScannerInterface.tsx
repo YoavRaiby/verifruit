@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -148,8 +147,8 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       const constraints = {
         video: {
           facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
         }
       };
       
@@ -340,16 +339,23 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto">
-      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1.5 shadow-lg">
-        <div ref={videoContainerRef} className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
+    <div className="w-full max-w-xl mx-auto px-2 sm:px-0">
+      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1 sm:p-1.5 shadow-lg">
+        <div 
+          ref={videoContainerRef} 
+          className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center"
+        >
           {!imagePreview && !cameraActive && (
-            <div className="text-center p-8 animate-fade-in z-0">
-              <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-                <Camera className="size-12 text-indigo-600 animate-pulse-subtle" />
+            <div className="text-center px-4 py-6 sm:p-8 animate-fade-in z-0">
+              <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                <Camera className="w-10 h-10 sm:size-12 text-indigo-600 animate-pulse-subtle" />
               </div>
-              <h3 className="text-xl font-medium mb-3 text-white">Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}</h3>
-              <p className="text-slate-300 mb-4 max-w-xs mx-auto">Take a clear photo to analyze freshness and ripeness instantly</p>
+              <h3 className="text-lg sm:text-xl font-medium mb-2 sm:mb-3 text-white">
+                Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}
+              </h3>
+              <p className="text-slate-300 mb-2 sm:mb-4 max-w-xs mx-auto text-sm sm:text-base">
+                Take a clear photo to analyze freshness and ripeness instantly
+              </p>
             </div>
           )}
           
@@ -369,17 +375,17 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
                 <Button 
                   onClick={captureImage}
-                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-16 w-16 flex items-center justify-center shadow-lg"
+                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-14 w-14 sm:h-16 sm:w-16 flex items-center justify-center shadow-lg"
                 >
-                  <Camera className="h-8 w-8" />
+                  <Camera className="h-7 w-7 sm:h-8 sm:w-8" />
                 </Button>
               </div>
               
               <Button 
                 onClick={stopCamera}
-                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-10 w-10 p-0 z-20"
+                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-9 w-9 sm:h-10 sm:w-10 p-0 z-20"
               >
-                <CameraOff className="h-5 w-5" />
+                <CameraOff className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
             </>
           )}
@@ -394,76 +400,76 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
           
           {isScanning && (
             <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center z-30">
-              <div className="w-32 h-32 relative">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 relative">
                 <div className="absolute inset-0 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
                 <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-xl">
                   {scanProgress}%
                 </div>
               </div>
-              <div className="w-64 h-2 bg-white/20 rounded-full mt-8 overflow-hidden">
+              <div className="w-48 sm:w-64 h-2 bg-white/20 rounded-full mt-6 sm:mt-8 overflow-hidden">
                 <div 
                   className="h-full bg-amber-400 rounded-full transition-all duration-100 ease-out"
                   style={{ width: `${scanProgress}%` }}
                 ></div>
               </div>
-              <p className="text-white mt-4 font-medium">Analyzing image...</p>
+              <p className="text-white mt-4 font-medium text-sm sm:text-base">Analyzing image...</p>
             </div>
           )}
         </div>
         
         {results ? (
-          <div className="p-6 animate-fade-in">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-semibold">{results.name}</h3>
-              <span className="text-green-600 font-medium bg-green-50 px-3 py-1.5 rounded-full text-sm flex items-center">
-                <Check className="mr-1 h-4 w-4" />
+          <div className="p-4 sm:p-6 animate-fade-in">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h3 className="text-xl sm:text-2xl font-semibold">{results.name}</h3>
+              <span className="text-green-600 font-medium bg-green-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
+                <Check className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
                 {results.freshness} Fresh
               </span>
             </div>
             
-            <div className="space-y-4 mb-6">
-              <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
-                  <Thermometer className="h-5 w-5 text-indigo-600" />
+            <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                  <Thermometer className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Ripeness</p>
-                  <p className="text-foreground font-medium">{results.ripeness}</p>
+                  <p className="text-xs sm:text-sm font-medium text-gray-500">Ripeness</p>
+                  <p className="text-foreground font-medium text-sm sm:text-base">{results.ripeness}</p>
                 </div>
               </div>
               
-              <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
-                  <Clock className="h-5 w-5 text-indigo-600" />
+              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                  <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Freshness Estimate</p>
-                  <p className="text-foreground font-medium">{results.estimate}</p>
+                  <p className="text-xs sm:text-sm font-medium text-gray-500">Freshness Estimate</p>
+                  <p className="text-foreground font-medium text-sm sm:text-base">{results.estimate}</p>
                 </div>
               </div>
               
-              <div className="glass rounded-xl p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-2 rounded-full mr-3">
-                  <Archive className="h-5 w-5 text-indigo-600" />
+              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                  <Archive className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Storage Tip</p>
-                  <p className="text-foreground font-medium">{results.tips}</p>
+                  <p className="text-xs sm:text-sm font-medium text-gray-500">Storage Tip</p>
+                  <p className="text-foreground font-medium text-sm sm:text-base">{results.tips}</p>
                 </div>
               </div>
             </div>
             
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3">
               <Button 
                 variant="outline" 
-                className="flex-1 border-indigo-600/20 hover:bg-indigo-600/5"
+                className="flex-1 text-xs sm:text-sm border-indigo-600/20 hover:bg-indigo-600/5"
                 onClick={handleReset}
               >
-                <RefreshCw className="mr-2 h-4 w-4" />
+                <RefreshCw className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Scan Again
               </Button>
               <Button 
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 asChild
               >
                 <Link to={`/${selectedCategory === "fruits" ? "fruits" : "vegetables"}/${results.slug}`}>
@@ -473,11 +479,11 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             </div>
           </div>
         ) : (
-          <div className="p-6">
-            <div className="flex gap-3">
+          <div className="p-4 sm:p-6">
+            <div className="flex gap-2 sm:gap-3">
               <Button 
                 variant="outline" 
-                className="flex-1 relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
+                className="flex-1 text-xs sm:text-sm relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
               >
                 <input
                   ref={fileInputRef}
@@ -486,21 +492,21 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                   onChange={handleFileSelect}
                   className="absolute inset-0 opacity-0 cursor-pointer"
                 />
-                <Upload className="mr-2 h-4 w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
+                <Upload className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
                 Upload Photo
               </Button>
               <Button 
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 onClick={handleActivateCamera}
               >
-                <Camera className="mr-2 h-4 w-4" />
+                <Camera className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Take Photo
               </Button>
             </div>
             
-            <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Info className="h-4 w-4" />
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>Select a produce type first for best results</span>
               </div>
             </div>
