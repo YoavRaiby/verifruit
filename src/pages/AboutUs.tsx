@@ -158,18 +158,18 @@ const AboutUs = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
               {[
                 {
-                  name: "Alex Morgan",
-                  role: "Founder & CEO",
+                  name: "Orel Yosef",
+                  role: "Chief Product Officer",
                   image: "/lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png"
                 },
                 {
-                  name: "Jamie Chen",
-                  role: "Chief Technology Officer",
+                  name: "Einav Alex",
+                  role: "Co-founder & CEO",
                   image: "/lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png"
                 },
                 {
-                  name: "Taylor Reed",
-                  role: "Head of Food Science",
+                  name: "Yoav Raiby",
+                  role: "Co-founder & CEO",
                   image: "/lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png"
                 }
               ].map((person, i) => (
