@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
@@ -106,17 +106,28 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           estimate: qualityResult.estimate,
           tips: qualityResult.tips,
           slug: produceType,
-          details: qualityResult.details
+          details: qualityResult.details,
+          isCorrectProduce: qualityResult.isCorrectProduce
         };
         
         setResults(resultData);
-        saveScanToHistory(produceType, resultData.name, resultData.freshness);
         
-        toast({
-          title: "Analysis complete",
-          description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
-          duration: 3000,
-        });
+        if (qualityResult.isCorrectProduce) {
+          saveScanToHistory(produceType, resultData.name, resultData.freshness);
+          
+          toast({
+            title: "Analysis complete",
+            description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
+            duration: 3000,
+          });
+        } else {
+          toast({
+            title: "Incorrect produce detected",
+            description: `This doesn't appear to be a ${resultData.name}. Please try again.`,
+            variant: "destructive",
+            duration: 4000,
+          });
+        }
       }
     } catch (error) {
       console.error("Error analyzing produce:", error);
@@ -431,43 +442,68 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           <div className="p-4 sm:p-6 animate-fade-in">
             <div className="flex items-center justify-between mb-4 sm:mb-6">
               <h3 className="text-xl sm:text-2xl font-semibold">{results.name}</h3>
-              <span className="text-green-600 font-medium bg-green-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
-                <Check className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
-                {results.freshness} Fresh
-              </span>
+              
+              {results.isCorrectProduce ? (
+                <span className="text-green-600 font-medium bg-green-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
+                  <Check className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
+                  {results.freshness} Fresh
+                </span>
+              ) : (
+                <span className="text-red-600 font-medium bg-red-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
+                  <AlertCircle className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
+                  Incorrect Produce
+                </span>
+              )}
             </div>
             
-            <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
-              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
-                  <Thermometer className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+            {results.isCorrectProduce ? (
+              <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Thermometer className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Ripeness</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.ripeness}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-500">Ripeness</p>
-                  <p className="text-foreground font-medium text-sm sm:text-base">{results.ripeness}</p>
+                
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Freshness Estimate</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.estimate}</p>
+                  </div>
+                </div>
+                
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Archive className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Storage Tip</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.tips}</p>
+                  </div>
                 </div>
               </div>
-              
-              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
-                  <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-500">Freshness Estimate</p>
-                  <p className="text-foreground font-medium text-sm sm:text-base">{results.estimate}</p>
-                </div>
-              </div>
-              
-              <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
-                <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
-                  <Archive className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
-                </div>
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-500">Storage Tip</p>
-                  <p className="text-foreground font-medium text-sm sm:text-base">{results.tips}</p>
+            ) : (
+              <div className="glass rounded-lg sm:rounded-xl p-4 sm:p-5 mb-4 sm:mb-6 border border-red-200 bg-red-50/50">
+                <div className="flex items-start gap-3">
+                  <div className="bg-red-100 p-2 rounded-full">
+                    <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-red-700 mb-1">Incorrect Produce Detected</h4>
+                    <p className="text-muted-foreground text-sm mb-2">{results.tips}</p>
+                    <p className="text-xs text-red-600/80">
+                      The image you provided doesn't appear to be a {results.name}. Please try again with a correct image.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
             
             <div className="flex gap-2 sm:gap-3">
               <Button 
@@ -478,14 +514,17 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                 <RefreshCw className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Scan Again
               </Button>
-              <Button 
-                className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
-                asChild
-              >
-                <Link to={`/${selectedCategory === "fruits" ? "fruits" : "vegetables"}/${results.slug}`}>
-                  View Detailed Guide
-                </Link>
-              </Button>
+              
+              {results.isCorrectProduce && (
+                <Button 
+                  className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                  asChild
+                >
+                  <Link to={`/${selectedCategory === "fruits" ? "fruits" : "vegetables"}/${results.slug}`}>
+                    View Detailed Guide
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         ) : (
@@ -531,3 +570,4 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
 };
 
 export default ScannerInterface;
+
