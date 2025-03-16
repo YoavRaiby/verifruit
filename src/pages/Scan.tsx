@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -188,7 +189,7 @@ const Scan = () => {
                 
                 <div className="md:col-span-2 space-y-4 sm:space-y-6 md:space-y-8 order-1 md:order-2">
                   <div className="depth-effect animate-fade-in animation-delay-300">
-                    <ScannerInterface selectedCategory={selectedCategory} />
+                    <ScannerInterface selectedCategory={selectedCategory} selectedProduce={selectedProduce} />
                   </div>
                   
                   <div className="frosted-glass rounded-xl p-4 sm:p-6 animate-fade-in animation-delay-400">

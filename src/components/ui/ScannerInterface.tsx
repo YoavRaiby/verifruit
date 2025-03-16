@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -9,11 +8,15 @@ import { v4 as uuidv4 } from 'uuid';
 import type { ScanRecord } from "./RecentScans";
 import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
 
-const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) => {
+interface ScannerInterfaceProps {
+  selectedCategory: string;
+  selectedProduce: string | null;
+}
+
+const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfaceProps) => {
   const [isScanning, setIsScanning] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [results, setResults] = useState<any | null>(null);
-  const [selectedProduce, setSelectedProduce] = useState<string | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -25,7 +28,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   useEffect(() => {
     setImagePreview(null);
     setResults(null);
-  }, [selectedCategory]);
+  }, [selectedCategory, selectedProduce]);
   
   useEffect(() => {
     let interval: number | null = null;
@@ -125,7 +128,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
         duration: 3000,
       });
       
-      // Fallback to demo mode
       handleActivateDemoMode();
     }
   };
@@ -182,7 +184,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         
-        // Ensure the video element is visible and sized properly
         videoRef.current.style.display = 'block';
         videoRef.current.style.width = '100%';
         videoRef.current.style.height = '100%';
@@ -291,7 +292,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     setResults(null);
     setCameraActive(false);
     
-    // Add a small delay before starting the camera to ensure DOM is updated
     setTimeout(() => {
       startCamera();
     }, 100);
@@ -323,18 +323,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
       title: "Scanner reset",
       description: "Ready for a new scan",
       duration: 3000,
-    });
-  };
-  
-  const handleSelectProduce = (slug: string) => {
-    setSelectedProduce(slug);
-    setResults(null);
-    console.log(`Selected produce: ${slug}`);
-    
-    toast({
-      title: `${getProduceName(slug)} selected`,
-      description: "Ready for scanning",
-      duration: 2000,
     });
   };
   
@@ -381,7 +369,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             </div>
           )}
           
-          {/* Camera View - Make sure it's visible and on top */}
           <video 
             ref={videoRef}
             autoPlay
@@ -393,7 +380,6 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
           
           {cameraActive && !imagePreview && (
             <>
-              {/* Camera Controls */}
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
                 <Button 
                   onClick={captureImage}
