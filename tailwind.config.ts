@@ -61,6 +61,22 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Fruit and vegetable inspired colors
+        fruit: {
+          red: "#FF5757",     // Apple/Strawberry red
+          orange: "#FF9F45",  // Orange/Mango
+          yellow: "#FFD166",  // Banana/Pineapple
+          green: "#06D6A0",   // Kiwi/Lime
+          purple: "#9B5DE5",  // Grape/Plum
+          pink: "#F15BB5",    // Dragonfruit
+        },
+        vegetable: {
+          green: "#2DC653",   // Broccoli/Spinach
+          orange: "#FF8427",  // Carrot/Pumpkin
+          red: "#E63946",     // Tomato/Red pepper
+          purple: "#7209B7",  // Eggplant
+          yellow: "#F9DC5C",  // Corn/Yellow pepper
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -93,6 +109,9 @@ export default {
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+        "fruit-gradient": "linear-gradient(90deg, #FF5757 0%, #FF9F45 25%, #FFD166 50%, #06D6A0 75%, #9B5DE5 100%)",
+        "vegetable-gradient": "linear-gradient(90deg, #2DC653 0%, #FF8427 30%, #E63946 60%, #7209B7 90%)",
+        "produce-pattern": "url('data:image/svg+xml;utf8,<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"10\" cy=\"10\" r=\"8\" fill=\"none\" stroke=\"%23FFD1664D\" stroke-width=\"0.5\"/></svg>')",
       },
       fontFamily: {
         sans: [

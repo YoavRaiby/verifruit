@@ -7,6 +7,8 @@ type Tab = {
   title: string;
   description: string;
   icon: React.ReactNode;
+  color: string;
+  bgColor: string;
 };
 
 const InfoTabs = () => {
@@ -17,6 +19,8 @@ const InfoTabs = () => {
       id: "ai",
       title: "AI-Powered Scanning",
       description: "Our advanced AI algorithms analyze images of your fruits and vegetables to determine freshness, ripeness, and quality with incredible accuracy.",
+      color: "text-fruit-purple",
+      bgColor: "bg-fruit-purple/10",
       icon: (
         <svg 
           xmlns="http://www.w3.org/2000/svg" 
@@ -39,6 +43,8 @@ const InfoTabs = () => {
       id: "guides",
       title: "Comprehensive Guides",
       description: "Detailed information for dozens of fruits and vegetables, including storage tips, ripeness indicators, and nutritional data to help you enjoy produce at its best.",
+      color: "text-fruit-yellow",
+      bgColor: "bg-fruit-yellow/10",
       icon: (
         <svg 
           xmlns="http://www.w3.org/2000/svg" 
@@ -60,6 +66,8 @@ const InfoTabs = () => {
       id: "savings",
       title: "Reduce Food Waste",
       description: "By helping you identify the optimal ripeness and freshness of produce, VeriFruit helps reduce food waste and saves you money on grocery bills.",
+      color: "text-vegetable-green",
+      bgColor: "bg-vegetable-green/10",
       icon: (
         <svg 
           xmlns="http://www.w3.org/2000/svg" 
@@ -96,10 +104,10 @@ const InfoTabs = () => {
             className={`flex items-center gap-2 px-5 py-6 rounded-full transition-all ${
               activeTab === tab.id 
                 ? "bg-primary text-primary-foreground shadow-md" 
-                : "hover:bg-secondary"
+                : `hover:${tab.bgColor}`
             }`}
           >
-            <span className={activeTab === tab.id ? "text-white" : "text-primary"}>
+            <span className={activeTab === tab.id ? "text-white" : tab.color}>
               {tab.icon}
             </span>
             <span className="font-medium">{tab.title}</span>
@@ -107,7 +115,7 @@ const InfoTabs = () => {
         ))}
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl bg-secondary p-8 md:p-12">
+      <div className="relative overflow-hidden rounded-2xl bg-secondary p-8 md:p-12 border-2 border-gray-100">
         {tabs.map((tab) => (
           <div
             key={tab.id}
@@ -119,8 +127,8 @@ const InfoTabs = () => {
             style={{ pointerEvents: activeTab === tab.id ? "auto" : "none" }}
           >
             <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-              <div className="rounded-full bg-primary/10 p-4">
-                <div className="text-primary">{tab.icon}</div>
+              <div className={`rounded-full ${tab.bgColor} p-4`}>
+                <div className={tab.color}>{tab.icon}</div>
               </div>
               <div>
                 <h3 className="text-xl md:text-2xl font-medium mb-2">{tab.title}</h3>

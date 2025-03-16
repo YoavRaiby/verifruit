@@ -15,12 +15,20 @@ interface RipenessGuideProps {
   stages: RipenessStage[];
   produceName: string;
   defaultStage?: string;
+  produceType?: "fruit" | "vegetable";
 }
 
-const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps) => {
+const RipenessGuide = ({ 
+  stages, 
+  produceName, 
+  defaultStage,
+  produceType = "fruit" 
+}: RipenessGuideProps) => {
   const [selectedStage, setSelectedStage] = useState<string>(defaultStage || stages[0].id);
 
   const currentStage = stages.find(stage => stage.id === selectedStage) || stages[0];
+  const accentColor = produceType === "fruit" ? "ring-fruit-yellow" : "ring-vegetable-green";
+  const cardClass = produceType === "fruit" ? "ripeness-card-fruit" : "ripeness-card-vegetable";
 
   return (
     <div className="w-full max-w-4xl mx-auto">
@@ -33,7 +41,7 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
                   key={stage.id}
                   className={`h-full transition-all duration-300 ${
                     selectedStage === stage.id 
-                      ? "ring-2 ring-primary ring-offset-2 ring-offset-background z-10 shadow-lg scale-105" 
+                      ? `ring-2 ${accentColor} ring-offset-2 ring-offset-background z-10 shadow-lg scale-105` 
                       : "hover:scale-105"
                   }`}
                   style={{ backgroundColor: stage.color }}
@@ -52,7 +60,7 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
                 key={stage.id}
                 className={`w-full text-left p-5 rounded-xl transition-all duration-300 ${
                   selectedStage === stage.id 
-                    ? `${stage.bgcolor} shadow-sm border border-primary/10` 
+                    ? `${stage.bgcolor} shadow-sm border ${produceType === "fruit" ? "border-fruit-yellow/20" : "border-vegetable-green/20"}` 
                     : "hover:bg-secondary"
                 }`}
                 onClick={() => setSelectedStage(stage.id)}
@@ -69,9 +77,13 @@ const RipenessGuide = ({ stages, produceName, defaultStage }: RipenessGuideProps
           </div>
         </div>
         
-        <div className={`ripeness-card ${currentStage.bgcolor}`}>
+        <div className={`ripeness-card ${cardClass}`}>
           <div className="mb-6">
-            <span className="inline-block px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-2">
+            <span className={`inline-block px-3 py-1 ${
+              produceType === "fruit" 
+                ? "bg-fruit-yellow/10 text-fruit-orange" 
+                : "bg-vegetable-green/10 text-vegetable-green"
+            } rounded-full text-sm font-medium mb-2`}>
               {currentStage.name}
             </span>
             <h3 className="text-2xl font-semibold">{produceName} Ripeness Stage</h3>
