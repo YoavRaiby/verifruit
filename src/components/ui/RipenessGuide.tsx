@@ -16,13 +16,20 @@ interface RipenessGuideProps {
   produceName: string;
   defaultStage?: string;
   produceType?: "fruit" | "vegetable";
+  qualityDetails?: {
+    color?: string;
+    texture?: string;
+    spotting?: string;
+    firmness?: string;
+  };
 }
 
 const RipenessGuide = ({ 
   stages, 
   produceName, 
   defaultStage,
-  produceType = "fruit" 
+  produceType = "fruit",
+  qualityDetails 
 }: RipenessGuideProps) => {
   const [selectedStage, setSelectedStage] = useState<string>(defaultStage || stages[0].id);
 
@@ -108,6 +115,38 @@ const RipenessGuide = ({
               <h4 className="text-sm font-medium text-muted-foreground mb-1">Storage Time</h4>
               <p>{currentStage.storageTime}</p>
             </div>
+            
+            {qualityDetails && (
+              <div className="mt-4 pt-4 border-t border-primary/10">
+                <h4 className="text-sm font-medium text-muted-foreground mb-2">Scan Analysis Details</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  {qualityDetails.color && (
+                    <div className="bg-white/50 p-2 rounded-lg">
+                      <span className="text-xs text-muted-foreground">Color</span>
+                      <p className="text-sm font-medium">{qualityDetails.color}</p>
+                    </div>
+                  )}
+                  {qualityDetails.texture && (
+                    <div className="bg-white/50 p-2 rounded-lg">
+                      <span className="text-xs text-muted-foreground">Texture</span>
+                      <p className="text-sm font-medium">{qualityDetails.texture}</p>
+                    </div>
+                  )}
+                  {qualityDetails.spotting && (
+                    <div className="bg-white/50 p-2 rounded-lg">
+                      <span className="text-xs text-muted-foreground">Spotting</span>
+                      <p className="text-sm font-medium">{qualityDetails.spotting}</p>
+                    </div>
+                  )}
+                  {qualityDetails.firmness && (
+                    <div className="bg-white/50 p-2 rounded-lg">
+                      <span className="text-xs text-muted-foreground">Firmness</span>
+                      <p className="text-sm font-medium">{qualityDetails.firmness}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

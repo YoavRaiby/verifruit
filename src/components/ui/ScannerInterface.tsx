@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
 import type { ScanRecord } from "./RecentScans";
+import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
 
 const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) => {
   const [isScanning, setIsScanning] = useState(false);
@@ -85,25 +87,46 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
     setScanProgress(0);
   };
   
-  const completeScanning = () => {
+  const completeScanning = async () => {
     setIsScanning(false);
     
     const produceType = selectedProduce || "avocado";
-    const produceData = getProduceData(produceType);
     
-    const resultData = {
-      name: produceData.name || "Unknown",
-      freshness: "95%",
-      ripeness: produceData.ripeness || "Perfect for today",
-      estimate: `Will stay fresh for ${produceData.shelfLife || "2-3"} more days`,
-      tips: produceData.storageTip || "Store properly for maximum freshness",
-      slug: produceType
-    };
-    
-    setResults(resultData);
-    
-    if (imagePreview) {
-      saveScanToHistory(produceType, produceData.name, resultData.freshness);
+    try {
+      if (imagePreview) {
+        const qualityResult = await ProduceQualityService.checkQuality(imagePreview, produceType);
+        
+        const resultData = {
+          name: getProduceName(produceType),
+          freshness: qualityResult.freshness,
+          ripeness: qualityResult.ripeness,
+          estimate: qualityResult.estimate,
+          tips: qualityResult.tips,
+          slug: produceType,
+          details: qualityResult.details
+        };
+        
+        setResults(resultData);
+        saveScanToHistory(produceType, resultData.name, resultData.freshness);
+        
+        toast({
+          title: "Analysis complete",
+          description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      console.error("Error analyzing produce:", error);
+      
+      toast({
+        title: "Analysis failed",
+        description: "Could not analyze the image. Please try again.",
+        variant: "destructive",
+        duration: 3000,
+      });
+      
+      // Fallback to demo mode
+      handleActivateDemoMode();
     }
   };
   
@@ -254,6 +277,15 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   };
   
   const handleActivateCamera = () => {
+    if(!selectedProduce) {
+      toast({
+        title: "Please select a produce type",
+        description: "Select a fruit or vegetable before scanning",
+        duration: 3000,
+      });
+      return;
+    }
+    
     console.log('Activating camera...');
     setImagePreview(null);
     setResults(null);
@@ -296,33 +328,23 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
   
   const handleSelectProduce = (slug: string) => {
     setSelectedProduce(slug);
+    setResults(null);
     console.log(`Selected produce: ${slug}`);
+    
+    toast({
+      title: `${getProduceName(slug)} selected`,
+      description: "Ready for scanning",
+      duration: 2000,
+    });
   };
   
-  const getProduceData = (slug: string) => {
+  const getProduceName = (slug: string): string => {
     const category = slug.includes("tomato") || slug.includes("carrot") || 
                      slug.includes("broccoli") || slug.includes("bell-pepper") 
                      ? "vegetables" : "fruits";
                      
     const produce = allProduce[category].find(p => p.id === slug);
-    
-    if (produce) {
-      const perfectRipeness = produce.data.ripeness.find(r => r.id === "perfect" || r.id === "ripe")?.name || "Perfectly ripe";
-      
-      return {
-        name: produce.name,
-        ripeness: perfectRipeness,
-        shelfLife: category === "fruits" ? "3-5" : "4-7",
-        storageTip: produce.data.storageTips?.[0] || "Store properly for maximum freshness"
-      };
-    }
-    
-    return { 
-      name: "Unknown", 
-      ripeness: "Perfect for today", 
-      shelfLife: "2-3", 
-      storageTip: "Store properly for maximum freshness" 
-    };
+    return produce?.name || "Unknown Produce";
   };
   
   const getProduceImage = (slug: string) => {
@@ -351,7 +373,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                 <Camera className="w-10 h-10 sm:size-12 text-indigo-600 animate-pulse-subtle" />
               </div>
               <h3 className="text-lg sm:text-xl font-medium mb-2 sm:mb-3 text-white">
-                Scan Your {selectedProduce ? getProduceData(selectedProduce).name : "Produce"}
+                Scan Your {selectedProduce ? getProduceName(selectedProduce) : "Produce"}
               </h3>
               <p className="text-slate-300 mb-2 sm:mb-4 max-w-xs mx-auto text-sm sm:text-base">
                 Take a clear photo to analyze freshness and ripeness instantly
@@ -412,7 +434,9 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                   style={{ width: `${scanProgress}%` }}
                 ></div>
               </div>
-              <p className="text-white mt-4 font-medium text-sm sm:text-base">Analyzing image...</p>
+              <p className="text-white mt-4 font-medium text-sm sm:text-base">
+                {selectedProduce ? `Analyzing ${getProduceName(selectedProduce)}...` : "Analyzing image..."}
+              </p>
             </div>
           )}
         </div>
@@ -484,6 +508,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               <Button 
                 variant="outline" 
                 className="flex-1 text-xs sm:text-sm relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
+                disabled={!selectedProduce}
               >
                 <input
                   ref={fileInputRef}
@@ -491,6 +516,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
                   accept="image/*"
                   onChange={handleFileSelect}
                   className="absolute inset-0 opacity-0 cursor-pointer"
+                  disabled={!selectedProduce}
                 />
                 <Upload className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
                 Upload Photo
@@ -498,6 +524,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
               <Button 
                 className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 onClick={handleActivateCamera}
+                disabled={!selectedProduce}
               >
                 <Camera className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Take Photo
@@ -507,7 +534,7 @@ const ScannerInterface = ({ selectedCategory }: { selectedCategory: string }) =>
             <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
                 <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>Select a produce type first for best results</span>
+                <span>{selectedProduce ? `Ready to analyze ${getProduceName(selectedProduce)}` : "Select a produce type first for best results"}</span>
               </div>
             </div>
           </div>

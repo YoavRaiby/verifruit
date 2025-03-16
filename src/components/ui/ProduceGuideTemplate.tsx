@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import RipenessGuide from "@/components/ui/RipenessGuide";
 import { Camera, BookOpen, Refrigerator, ShoppingBag, BarChart3 } from "lucide-react";
@@ -44,12 +44,19 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
     ripeness 
   } = produce;
   
+  const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
+  const [qualityDetails, setQualityDetails] = useState<any>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
     setIsVisible(true);
+    
+    // Check if we have quality scan results in location state
+    if (location.state && location.state.scanResults) {
+      setQualityDetails(location.state.scanResults);
+    }
     
     // Spotlight effect
     const handleMouseMove = (e: MouseEvent) => {
@@ -68,7 +75,7 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
     };
-  }, []);
+  }, [location]);
 
   return (
     <div className="container mx-auto px-4" ref={spotlightRef}>
@@ -117,14 +124,46 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
               <p className="text-white/90 mb-6">
                 {heroDescription}
               </p>
-              <Button className="bg-white hover:bg-white/90 text-primary shadow-lg hover:shadow-xl transition-all duration-300 group">
-                <Camera className="mr-2 size-4 group-hover:scale-110 transition-transform duration-300" />
-                Scan to Check
-              </Button>
+              <Link to="/scan">
+                <Button className="bg-white hover:bg-white/90 text-primary shadow-lg hover:shadow-xl transition-all duration-300 group">
+                  <Camera className="mr-2 size-4 group-hover:scale-110 transition-transform duration-300" />
+                  Scan to Check
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
       </div>
+      
+      {/* Scan Results Banner (if arriving from scan) */}
+      {qualityDetails && (
+        <div className={`max-w-4xl mx-auto mb-12 transition-all duration-700 delay-200 ${
+          isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+        }`}>
+          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl overflow-hidden shadow-xl">
+            <div className="px-6 py-5 bg-white/10 backdrop-blur-sm text-white">
+              <div className="flex flex-col md:flex-row items-start md:items-center gap-4 justify-between">
+                <div>
+                  <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-medium mb-2">
+                    Scan Results
+                  </span>
+                  <h3 className="text-xl font-semibold">
+                    Your {name} is {qualityDetails.ripeness}
+                  </h3>
+                </div>
+                <div className="flex gap-2">
+                  <span className="bg-white/20 px-3 py-1 rounded-full text-sm">
+                    Freshness: {qualityDetails.freshness}
+                  </span>
+                  <span className="bg-white/20 px-3 py-1 rounded-full text-sm">
+                    {qualityDetails.estimate}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Ripeness Guide (optional) */}
       {showRipenessGuide && ripeness && (
@@ -147,7 +186,15 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
           </div>
           
           {/* Use the improved RipenessGuide component */}
-          {ripeness && <RipenessGuide stages={ripeness} produceName={name} defaultStage={ripeness.find(r => r.name.includes("Perfect") || r.name.includes("Ripe"))?.id} />}
+          {ripeness && (
+            <RipenessGuide 
+              stages={ripeness} 
+              produceName={name} 
+              defaultStage={ripeness.find(r => r.name.includes("Perfect") || r.name.includes("Ripe"))?.id} 
+              produceType={produce.category}
+              qualityDetails={qualityDetails?.details}
+            />
+          )}
         </section>
       )}
       
