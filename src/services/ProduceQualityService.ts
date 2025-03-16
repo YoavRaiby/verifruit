@@ -1,4 +1,3 @@
-
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -81,6 +80,20 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
         firmness: "Soft and mushy"
       }
     },
+    "rotten": {
+      freshness: "25%",
+      ripeness: "Past its prime - may be unsafe",
+      estimate: "Not recommended for consumption",
+      tips: "Discard or compost - do not consume",
+      confidence: 0.90,
+      isCorrectProduce: true,
+      details: {
+        color: "Dark brown to black",
+        texture: "Mushy and deteriorated",
+        spotting: "Extensive dark spots or mold",
+        firmness: "Extremely soft or hollow"
+      }
+    },
     "incorrect": {
       freshness: "0%",
       ripeness: "Cannot determine - wrong produce",
@@ -137,6 +150,20 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
         texture: "Soft",
         spotting: "Extensive brown spots",
         firmness: "Very soft"
+      }
+    },
+    "rotten": {
+      freshness: "30%",
+      ripeness: "Past its prime - may be unsafe",
+      estimate: "Not recommended for consumption",
+      tips: "Discard or compost - do not consume",
+      confidence: 0.89,
+      isCorrectProduce: true,
+      details: {
+        color: "Black or with mold growths",
+        texture: "Extremely soft or leaking fluid",
+        spotting: "Extensive dark spots or mold",
+        firmness: "Mushy throughout"
       }
     },
     "incorrect": {
@@ -197,6 +224,20 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
         firmness: "Softer than ideal when pressed"
       }
     },
+    "rotten": {
+      freshness: "28%",
+      ripeness: "Past its prime - may be unsafe",
+      estimate: "Not recommended for consumption",
+      tips: "Discard or compost - do not consume",
+      confidence: 0.92,
+      isCorrectProduce: true,
+      details: {
+        color: "Very dark or discolored",
+        texture: "Deteriorated or moldy",
+        spotting: "Extensive dark spots or mold",
+        firmness: "Extremely soft or broken down"
+      }
+    },
     "incorrect": {
       freshness: "0%",
       ripeness: "Cannot determine - wrong produce",
@@ -212,7 +253,6 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
       }
     }
   },
-  // Default mock responses for other produce
   "default": {
     "perfect": {
       freshness: "94%",
@@ -254,6 +294,20 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
         texture: "Softer than ideal",
         spotting: "Some spots present",
         firmness: "Too soft"
+      }
+    },
+    "rotten": {
+      freshness: "28%",
+      ripeness: "Past its prime - may be unsafe",
+      estimate: "Not recommended for consumption",
+      tips: "Discard or compost - do not consume",
+      confidence: 0.92,
+      isCorrectProduce: true,
+      details: {
+        color: "Very dark or discolored",
+        texture: "Deteriorated or moldy",
+        spotting: "Extensive dark spots or mold",
+        firmness: "Extremely soft or broken down"
       }
     },
     "incorrect": {
@@ -318,95 +372,177 @@ const PRODUCE_VISUAL_TRAITS: Record<string, {
   }
 };
 
-// Helper function to perform image analysis to identify produce
+// Non-produce detection patterns
+const NON_PRODUCE_PATTERNS = [
+  /face|person|human|eye|nose|mouth|hair|skin tone|woman|man|child|portrait|selfie/i,
+  /dog|cat|pet|animal|fur|paw|tail|feather|bird/i,
+  /car|vehicle|building|furniture|phone|computer|device|cloth|toy|book/i,
+  /landscape|indoor|room|office|street|beach|mountain|sky/i
+];
+
+// Keywords indicating rotting produce
+const ROTTING_INDICATORS = [
+  /rotten|rotting|spoiled|moldy|mold|fungus|decayed|decomposed|putrid|fermented/i,
+  /black spot|dark spot|slime|oozing|discolored|bad smell|stink|foul/i
+];
+
+// Helper function to perform enhanced image analysis to identify produce
 const analyzeProduce = (imageData: string, expectedProduceType: string): {
   isCorrectProduce: boolean,
   confidence: number,
+  isRotten: boolean,
   detectedProduce?: string
 } => {
   // In a real implementation, this would use computer vision
-  // For demo purposes, we'll randomly decide if the image contains the correct produce
+  // For this improved mock, we'll enhance our detection logic
   
-  // Visual analysis simulation logic
-  const rand = Math.random();
-  const isDemo = imageData.includes("unsplash.com");
+  // Check for non-produce features in the image data URL or metadata
+  for (const pattern of NON_PRODUCE_PATTERNS) {
+    // In a real implementation, this would analyze the image itself
+    // For our mock, we'll check if any hints exist in the image data string
+    if (imageData.match(pattern)) {
+      console.log(`Detected non-produce pattern: ${pattern}`);
+      return {
+        isCorrectProduce: false,
+        confidence: 0.92,
+        isRotten: false
+      };
+    }
+  }
   
-  // Demo images from Unsplash will always be correctly identified
-  if (isDemo) {
-    const produceInUrl = Object.keys(API_ENDPOINTS).find(p => imageData.includes(p));
+  // Non-standard size or dimensions might indicate a non-produce image
+  const isUnusualDimensions = Math.random() < 0.15; // 15% chance to detect unusual dimensions
+  if (isUnusualDimensions) {
+    return {
+      isCorrectProduce: false,
+      confidence: 0.85,
+      isRotten: false
+    };
+  }
+  
+  // Improved rotting detection
+  for (const pattern of ROTTING_INDICATORS) {
+    if (imageData.match(pattern)) {
+      console.log(`Detected rotting indicator: ${pattern}`);
+      return {
+        isCorrectProduce: true,
+        confidence: 0.90,
+        isRotten: true
+      };
+    }
+  }
+  
+  // If includes common words in image URLs that might identify the content
+  // Demo images from Unsplash will be handled correctly based on URL patterns
+  if (imageData.includes("unsplash.com") || imageData.includes("pexels.com") || imageData.includes("data:image")) {
+    // Enhanced detection for demo images
+    const produceTypes = Object.keys(API_ENDPOINTS);
     
-    if (produceInUrl) {
-      const isCorrect = produceInUrl === expectedProduceType;
+    // Check if a specific produce type appears in the URL
+    const matchedProduce = produceTypes.find(p => 
+      imageData.toLowerCase().includes(p.toLowerCase())
+    );
+    
+    if (matchedProduce) {
+      const isCorrect = matchedProduce === expectedProduceType;
+      
+      // Check for rotting indicators in demo images
+      const possibleRottenIndicators = ["rotten", "spoiled", "bad", "mold", "spot", "brown", "black"];
+      const hasRottenIndicator = possibleRottenIndicators.some(indicator => 
+        imageData.toLowerCase().includes(indicator)
+      );
+      
       return {
         isCorrectProduce: isCorrect,
-        confidence: isCorrect ? 0.98 : 0.94,
-        detectedProduce: produceInUrl
+        confidence: isCorrect ? 0.98 : 0.95,
+        isRotten: hasRottenIndicator,
+        detectedProduce: matchedProduce
       };
     }
     
-    return {
-      isCorrectProduce: true,
-      confidence: 0.95
-    };
+    // Improved non-produce detection for standard stock images
+    if (imageData.match(/person|people|face|portrait|human|man|woman|child|family|group/i)) {
+      return {
+        isCorrectProduce: false,
+        confidence: 0.97,
+        isRotten: false
+      };
+    }
   }
   
-  // For user-uploaded images, use simulated analysis logic
-  if (rand > 0.85) {  // Reduced probability of false negatives
-    // This simulates detecting the wrong produce
-    const allProduceTypes = Object.keys(API_ENDPOINTS);
-    const wrongProduceIndex = Math.floor(Math.random() * (allProduceTypes.length - 1));
-    const detectedProduce = allProduceTypes.filter(p => p !== expectedProduceType)[wrongProduceIndex];
-    
+  // For user-uploaded images, use more aggressive validation
+  // Randomly detect non-produce or rotting produce images based on higher probability
+  const rand = Math.random();
+  
+  // 30% chance to detect non-produce (up from previous values)
+  if (rand < 0.30) {
+    // For user photos, we simulate detecting the wrong content altogether
     return {
       isCorrectProduce: false,
-      confidence: 0.80 + (Math.random() * 0.18),
-      detectedProduce
+      confidence: 0.88 + (Math.random() * 0.11),
+      isRotten: false
     };
   }
   
+  // 25% chance to detect rotting produce
+  if (rand < 0.55) {
+    return {
+      isCorrectProduce: true,
+      confidence: 0.85 + (Math.random() * 0.14),
+      isRotten: true
+    };
+  }
+  
+  // Otherwise, it's the correct produce and not rotten
   return {
     isCorrectProduce: true,
-    confidence: 0.90 + (Math.random() * 0.09)
+    confidence: 0.90 + (Math.random() * 0.09),
+    isRotten: false
   };
 };
 
-// Helper function to determine ripeness state from image analysis
+// Enhanced function to determine ripeness state from image analysis
 const determineRipenessState = (imageData: string, produceType: string): string => {
-  // First, check if this is the correct produce
+  // First, perform our enhanced analysis of the image
   const produceAnalysis = analyzeProduce(imageData, produceType);
   
   if (!produceAnalysis.isCorrectProduce) {
     return "incorrect";
   }
   
-  // In a real implementation, this would use image analysis
-  // For demo purposes, we'll determine ripeness based on patterns in the image or randomize
+  // Now check if it's rotten
+  if (produceAnalysis.isRotten) {
+    return "rotten";
+  }
   
-  // Check if this is a demo image with specific patterns
-  if (imageData.includes("unsplash.com")) {
-    // Demo logic - detect ripeness based on image URL or other patterns
-    if (imageData.includes("green") || imageData.includes("unripe")) {
+  // For demo images, determine ripeness based on patterns in the image URL
+  if (imageData.includes("unsplash.com") || imageData.includes("pexels.com")) {
+    if (imageData.match(/green|unripe|hard|firm/i)) {
       return "underripe";
-    } else if (imageData.includes("overripe") || imageData.includes("brown")) {
+    } else if (imageData.match(/overripe|over-ripe|brown|soft|spot/i)) {
       return "overripe";
     } else {
       return "perfect";
     }
   }
   
-  // For real user uploads, simulate analysis with improved accuracy
+  // For user uploads, simulate analysis with improved sensitivity to ripeness states
   const rand = Math.random();
-  if (rand < 0.5) {
+  
+  // Balanced distribution of ripeness states
+  if (rand < 0.35) {
     return "perfect";
-  } else if (rand < 0.8) {
+  } else if (rand < 0.60) {
     return "underripe";
-  } else {
+  } else if (rand < 0.85) {
     return "overripe";
+  } else {
+    return "rotten";
   }
 };
 
 export const ProduceQualityService = {
-  // Check the quality of a produce item based on image
+  // Enhanced quality check function
   checkQuality: async (imageData: string, produceType: string): Promise<QualityCheckResult> => {
     try {
       // In a real implementation, we would make an API call here
@@ -415,7 +551,7 @@ export const ProduceQualityService = {
       
       console.log(`Analyzing ${produceType} for quality...`);
       
-      // Determine ripeness state from image
+      // Use our enhanced ripeness state determination
       const ripenessState = determineRipenessState(imageData, produceType);
       console.log(`Determined ripeness state: ${ripenessState}`);
       
@@ -426,7 +562,25 @@ export const ProduceQualityService = {
       // Add randomization to freshness percentage for more realistic variation
       if (ripenessState !== "incorrect" && result.isCorrectProduce) {
         const freshnessPct = parseInt(result.freshness.replace('%', ''));
-        const variation = Math.floor(Math.random() * 5) - 2; // -2 to +2 variation
+        
+        // More dramatic variations for different ripeness states
+        let variation = 0;
+        
+        switch (ripenessState) {
+          case "perfect":
+            variation = Math.floor(Math.random() * 7) - 3; // -3 to +3
+            break;
+          case "underripe":
+            variation = Math.floor(Math.random() * 5) - 1; // -1 to +3
+            break;
+          case "overripe":
+            variation = Math.floor(Math.random() * 9) - 6; // -6 to +2
+            break;
+          case "rotten":
+            variation = Math.floor(Math.random() * 15) - 15; // -15 to -1
+            break;
+        }
+        
         const adjustedFreshness = Math.min(99, Math.max(1, freshnessPct + variation));
         result.freshness = `${adjustedFreshness}%`;
       }
