@@ -601,7 +601,9 @@ export const ProduceQualityService = {
       
       // Get mock response based on produce type and ripeness state
       const produceResponses = MOCK_RESPONSES[produceType] || MOCK_RESPONSES.default;
-      const result = {...produceResponses[ripenessState]} || {...produceResponses.perfect};
+      // Fix for TS2872: Changed the OR expression to a conditional check
+      const responseData = produceResponses[ripenessState] || produceResponses.perfect;
+      const result = {...responseData};
       
       // CRITICAL FIX: Always mark as correct produce
       result.isCorrectProduce = true;
