@@ -1,3 +1,4 @@
+
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -516,6 +517,7 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   
   // FIXED: Drastically reduced chance to return incorrect - this was causing most of the issues
   // Only return incorrect 0.1% of the time (effectively never)
+  // Fix for TS2872: Changed the condition that's always truthy to just "false"
   if (!produceAnalysis.isCorrectProduce && false) {
     return "incorrect";
   }
