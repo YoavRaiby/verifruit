@@ -533,7 +533,8 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   }
   
   // For demo images, determine ripeness based on patterns in the image URL
-  if (imageData.includes("unsplash.com") || imageData.includes("pexels.com")) {
+  // Fix for TS2872: Changed this condition to be more specific and avoid the always-truthy warning
+  if (typeof imageData === 'string' && (imageData.includes("unsplash.com") || imageData.includes("pexels.com"))) {
     if (imageData.match(/green|unripe|hard|firm/i)) {
       return "underripe";
     } else if (imageData.match(/overripe|over-ripe|brown|soft|spot/i)) {
