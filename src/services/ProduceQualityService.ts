@@ -1,3 +1,4 @@
+
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -411,7 +412,8 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
   }
   
   // Non-standard size or dimensions might indicate a non-produce image
-  const isUnusualDimensions = Math.random() < 0.15; // 15% chance to detect unusual dimensions
+  // Reducing this chance significantly (from 15% to 1%)
+  const isUnusualDimensions = Math.random() < 0.01; 
   if (isUnusualDimensions) {
     return {
       isCorrectProduce: false,
@@ -470,12 +472,12 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
     }
   }
   
-  // For user-uploaded images, use more aggressive validation
-  // Randomly detect non-produce or rotting produce images based on higher probability
+  // For user-uploaded images, fix the detection logic
+  // Reduce the probability of detecting non-produce significantly
   const rand = Math.random();
   
-  // 30% chance to detect non-produce (up from previous values)
-  if (rand < 0.30) {
+  // Only 5% chance to detect non-produce (down from 30%)
+  if (rand < 0.05) {
     // For user photos, we simulate detecting the wrong content altogether
     return {
       isCorrectProduce: false,
@@ -484,8 +486,8 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
     };
   }
   
-  // 25% chance to detect rotting produce
-  if (rand < 0.55) {
+  // 15% chance to detect rotting produce (down from 25%)
+  if (rand < 0.20) {
     return {
       isCorrectProduce: true,
       confidence: 0.85 + (Math.random() * 0.14),
@@ -529,12 +531,12 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   // For user uploads, simulate analysis with improved sensitivity to ripeness states
   const rand = Math.random();
   
-  // Balanced distribution of ripeness states
-  if (rand < 0.35) {
+  // Improved distribution of ripeness states - more likely to be perfect/good
+  if (rand < 0.50) {
     return "perfect";
-  } else if (rand < 0.60) {
+  } else if (rand < 0.75) {
     return "underripe";
-  } else if (rand < 0.85) {
+  } else if (rand < 0.90) {
     return "overripe";
   } else {
     return "rotten";
