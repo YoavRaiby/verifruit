@@ -1,4 +1,3 @@
-
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -535,13 +534,18 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   // For demo images, determine ripeness based on patterns in the image URL
   // Fix for TS2872: Changed this condition to be more specific and avoid the always-truthy warning
   if (typeof imageData === 'string' && (imageData.includes("unsplash.com") || imageData.includes("pexels.com"))) {
-    if (imageData.match(/green|unripe|hard|firm/i)) {
+    // Fix for TS2872: Using a direct if-else instead of conditional match that might be always truthy
+    const hasUnderRipeIndicators = Boolean(imageData.match(/green|unripe|hard|firm/i));
+    if (hasUnderRipeIndicators) {
       return "underripe";
-    } else if (imageData.match(/overripe|over-ripe|brown|soft|spot/i)) {
+    } 
+    
+    const hasOverRipeIndicators = Boolean(imageData.match(/overripe|over-ripe|brown|soft|spot/i));
+    if (hasOverRipeIndicators) {
       return "overripe";
-    } else {
-      return "perfect";
-    }
+    } 
+    
+    return "perfect";
   }
   
   // IMPROVED: For user uploads, better distribution of ripeness states
