@@ -562,7 +562,9 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   }
   
   // Very likely to detect rotten produce if the image has signs of it
-  if (imageData.match(/black|dark|brown|spot|mold|rot/i)) {
+  // Fix for TS2872: Convert the match result to boolean to avoid always-truthy error
+  const hasRottenIndicators = Boolean(imageData.match(/black|dark|brown|spot|mold|rot/i));
+  if (hasRottenIndicators) {
     if (rand < 0.6) {
       return "overripe";
     } else if (rand < 0.9) {
