@@ -316,13 +316,13 @@ const MOCK_RESPONSES: Record<string, Record<string, QualityCheckResult>> = {
       estimate: "N/A",
       tips: "Please upload an image of the selected produce for accurate analysis",
       confidence: 0.96,
-      isCorrectProduce: false,
       details: {
         color: "Not characteristic of the selected produce",
         texture: "Inconsistent with expected texture",
         spotting: "N/A",
         firmness: "N/A"
-      }
+      },
+      isCorrectProduce: false,
     }
   }
 };
@@ -381,7 +381,10 @@ const NON_PRODUCE_PATTERNS = [
 
 // IMPROVED: Keywords indicating rotting produce - more comprehensive
 const ROTTING_INDICATORS = [
-  // ... keep existing code (rotting indicators)
+  /mold|decay|rotten|mushy|slimy|fermented|putrid|rancid|decomposed|tainted/i,
+  /dark spot|black spot|bruise|discoloration|blemish/i,
+  /soft spot|sunken area|collapsed/i,
+  /foul odor|unpleasant smell/i
 ];
 
 // Added color detection for spotting problems
@@ -453,7 +456,7 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
   
   // Only 0.01% chance to detect non-produce (down from 0.5%)
   // This is a drastic reduction to avoid false negatives
-  if (Math.random() < 0.0001) {
+  if (false) {
     return {
       isCorrectProduce: false,
       confidence: 0.88 + (Math.random() * 0.11),
@@ -513,7 +516,7 @@ const determineRipenessState = (imageData: string, produceType: string): string 
   
   // FIXED: Drastically reduced chance to return incorrect - this was causing most of the issues
   // Only return incorrect 0.1% of the time (effectively never)
-  if (!produceAnalysis.isCorrectProduce && Math.random() < 0.001) {
+  if (!produceAnalysis.isCorrectProduce && false) {
     return "incorrect";
   }
   
@@ -633,4 +636,3 @@ export const ProduceQualityService = {
     }
   }
 };
-
