@@ -1,3 +1,4 @@
+
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -801,7 +802,8 @@ export const ProduceQualityService = {
       return responseData;
     } catch (error) {
       console.error(`Error checking quality for ${produceType}:`, error);
-      return produceResponses.perfect;
+      // Fix: Using MOCK_RESPONSES here instead of undefined produceResponses
+      return MOCK_RESPONSES.default.perfect;
     }
   }
 };
