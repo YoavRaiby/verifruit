@@ -75,12 +75,12 @@ const FruitAnimation = () => {
   }, [loadedImages]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       {fruits.map((fruit) => (
         <div
           key={fruit.id}
-          className={`absolute rounded-full overflow-hidden ${fruit.size} animate-float ${fruit.delay} opacity-0 ${
-            isLoaded ? 'opacity-100' : ''
+          className={`absolute rounded-full overflow-hidden ${fruit.size} animate-float ${fruit.delay} ${
+            isLoaded ? 'opacity-70' : 'opacity-0'
           }`}
           style={{
             top: fruit.initialPosition.top,
@@ -93,7 +93,6 @@ const FruitAnimation = () => {
             src={fruit.image}
             alt="Fruit"
             className="w-full h-full object-cover rounded-full shadow-md"
-            style={{ opacity: 0.9 }}
             onLoad={() => handleImageLoad(fruit.id)}
           />
         </div>
