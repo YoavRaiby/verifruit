@@ -1,20 +1,13 @@
 
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
+import ProducePageLayout from "@/components/layout/ProducePageLayout";
 import ProduceGuideTemplate from "@/components/ui/ProduceGuideTemplate";
 import { bellPepperData } from "@/lib/produce-catalog";
 
 const BellPepper = () => {
   return (
-    <>
-      <Navbar />
-      
-      <main className="pt-32 pb-20">
-        <ProduceGuideTemplate produce={bellPepperData} />
-      </main>
-      
-      <Footer />
-    </>
+    <ProducePageLayout title="Bell Pepper" category="vegetables">
+      <ProduceGuideTemplate produce={bellPepperData} />
+    </ProducePageLayout>
   );
 };
 
