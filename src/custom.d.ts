@@ -27,14 +27,9 @@ declare module 'lovable-tagger' {
 
 // Fix for React imports
 declare module 'react' {
-  import * as React from 'react';
-  
-  export default React;
+  import React = require('react');
   export = React;
-  
-  export interface CSSProperties {
-    [key: `--${string}`]: string | number;
-  }
+  export as namespace React;
 }
 
 declare module '@radix-ui/react-slot';
