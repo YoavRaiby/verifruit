@@ -1,4 +1,5 @@
 import { useToast } from "@/hooks/use-toast";
+import { AvocadoAnalysisService } from "./AvocadoAnalysisService";
 
 // Define the quality check result interface
 export interface QualityCheckResult {
@@ -1031,7 +1032,7 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
   }
 };
 
-// IMPROVED: Better detection of spots with more keywords
+// Helper function to determine spotting level
 function determineSpottingLevel(imageData: string): 'none' | 'low' | 'medium' | 'high' {
   if (imageData.match(/heavy spot|many spot|numerous spot|full of spot|covered in spot|severely spot|completely spotted|dark all over/i)) {
     return 'high';
@@ -1124,10 +1125,89 @@ export const ProduceQualityService = {
     try {
       // In a real implementation, we would make an API call here
       // For demo purposes, we'll simulate an API call with a delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
       console.log(`Analyzing ${produceType} for quality...`);
       
+      // ENHANCED: Use real avocado analysis for avocados
+      if (produceType === 'avocado') {
+        console.log('Using real image analysis for avocado...');
+        try {
+          // Get real analysis result
+          const avocadoAnalysis = await AvocadoAnalysisService.analyzeAvocado(imageData);
+          console.log('Avocado analysis result:', avocadoAnalysis);
+          
+          // Convert the analysis result to our QualityCheckResult format
+          if (!avocadoAnalysis.isAvocado) {
+            return {
+              freshness: "0%",
+              ripeness: "Cannot determine - wrong produce",
+              estimate: "N/A",
+              tips: "Please upload an image of an avocado for accurate analysis",
+              confidence: avocadoAnalysis.confidence,
+              isCorrectProduce: false,
+              details: {
+                color: "Not characteristic of avocados",
+                texture: "Inconsistent with avocado texture",
+                spotting: "N/A",
+                firmness: "N/A"
+              }
+            };
+          }
+          
+          // Create response based on ripeness
+          let estimate = "", tips = "";
+          switch (avocadoAnalysis.ripeness) {
+            case 'perfect':
+              estimate = "Will stay fresh for 2-3 more days";
+              tips = "Store at room temperature until ripe, then refrigerate";
+              break;
+            case 'underripe':
+              estimate = "Will stay fresh for 3-5 more days";
+              tips = "Place in a paper bag with a banana to speed ripening";
+              break;
+            case 'overripe':
+              estimate = "Best used within 24 hours";
+              tips = "Perfect for guacamole or smoothies";
+              break;
+            case 'rotten':
+              estimate = "Not recommended for consumption";
+              tips = avocadoAnalysis.disease 
+                ? `Discard or compost - contains ${avocadoAnalysis.disease}`
+                : "Discard or compost - do not consume";
+              break;
+          }
+          
+          // Add disease information to the tips if present
+          if (avocadoAnalysis.disease && avocadoAnalysis.ripeness !== 'rotten') {
+            tips = `Warning: Shows signs of ${avocadoAnalysis.disease}. ${tips}`;
+          }
+          
+          return {
+            freshness: `${avocadoAnalysis.freshness}%`,
+            ripeness: avocadoAnalysis.disease && avocadoAnalysis.severity === 'severe'
+              ? "Unsafe - contains fungal disease" 
+              : avocadoAnalysis.ripeness === 'perfect'
+                ? "Perfect for today"
+                : avocadoAnalysis.ripeness === 'underripe'
+                  ? "Underripe - needs 1-2 days"
+                  : avocadoAnalysis.ripeness === 'overripe'
+                    ? "Overripe - use immediately"
+                    : "Past its prime - may be unsafe",
+            estimate,
+            tips,
+            confidence: avocadoAnalysis.confidence,
+            isCorrectProduce: true,
+            details: avocadoAnalysis.details
+          };
+        } catch (error) {
+          console.error('Error in avocado image analysis:', error);
+          console.log('Falling back to mock responses for avocado');
+          // If the real analysis fails, fall back to the original mock implementation
+        }
+      }
+      
+      // For other produce types or if avocado analysis failed, use the existing mock implementation
       // Special handling for the user example spoiled avocado
       if (imageData.includes("lovable-uploads/a190e573-61b6-4293-bef5-29bd1a6dfce1.png") && produceType === "avocado") {
         console.log("User example of spoiled avocado detected - forcing rotten result");

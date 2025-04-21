@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
 import type { ScanRecord } from "./RecentScans";
 import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
+import { AvocadoAnalysisService } from "@/services/AvocadoAnalysisService";
 
 interface ScannerInterfaceProps {
   selectedCategory: string;
@@ -19,6 +20,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const [results, setResults] = useState<any | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
+  const [modelLoading, setModelLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,6 +64,21 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       stopCamera();
     };
   }, []);
+
+  useEffect(() => {
+    if (selectedProduce === 'avocado') {
+      setModelLoading(true);
+      AvocadoAnalysisService.getModel()
+        .then(() => {
+          setModelLoading(false);
+          console.log('Avocado analysis model preloaded successfully');
+        })
+        .catch(error => {
+          setModelLoading(false);
+          console.error('Error preloading avocado analysis model:', error);
+        });
+    }
+  }, [selectedProduce]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -377,6 +394,13 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <p className="text-slate-300 mb-2 sm:mb-4 max-w-xs mx-auto text-sm sm:text-base">
                 Take a clear photo to analyze freshness and ripeness instantly
               </p>
+              
+              {modelLoading && selectedProduce === 'avocado' && (
+                <div className="mt-3 flex items-center justify-center gap-2 text-amber-300 text-sm animate-pulse">
+                  <Brain className="h-4 w-4" />
+                  <span>Loading AI model...</span>
+                </div>
+              )}
             </div>
           )}
           
@@ -434,6 +458,13 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <p className="text-white mt-4 font-medium text-sm sm:text-base">
                 {selectedProduce ? `Analyzing ${getProduceName(selectedProduce)}...` : "Analyzing image..."}
               </p>
+              
+              {selectedProduce === 'avocado' && (
+                <p className="text-white/70 mt-2 text-xs flex items-center gap-1.5">
+                  <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600 animate-pulse" />
+                  Using AI for accurate avocado analysis
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -533,7 +564,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <Button 
                 variant="outline" 
                 className="flex-1 text-xs sm:text-sm relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
-                disabled={!selectedProduce}
+                disabled={!selectedProduce || modelLoading}
               >
                 <input
                   ref={fileInputRef}
@@ -541,7 +572,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                   accept="image/*"
                   onChange={handleFileSelect}
                   className="absolute inset-0 opacity-0 cursor-pointer"
-                  disabled={!selectedProduce}
+                  disabled={!selectedProduce || modelLoading}
                 />
                 <Upload className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
                 Upload Photo
@@ -549,7 +580,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <Button 
                 className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 onClick={handleActivateCamera}
-                disabled={!selectedProduce}
+                disabled={!selectedProduce || modelLoading}
               >
                 <Camera className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Take Photo
@@ -558,8 +589,23 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             
             <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
-                <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>{selectedProduce ? `Ready to analyze ${getProduceName(selectedProduce)}` : "Select a produce type first for best results"}</span>
+                {modelLoading && selectedProduce === 'avocado' ? (
+                  <>
+                    <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600 animate-pulse" />
+                    <span>Loading AI model for enhanced avocado analysis...</span>
+                  </>
+                ) : (
+                  <>
+                    <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>
+                      {selectedProduce ? 
+                        selectedProduce === 'avocado' ? 
+                          `Ready to analyze ${getProduceName(selectedProduce)} with AI` :
+                          `Ready to analyze ${getProduceName(selectedProduce)}` :
+                        "Select a produce type first for best results"}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -570,4 +616,3 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
 };
 
 export default ScannerInterface;
-
