@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import { Instagram } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -52,9 +53,15 @@ const Footer = () => {
             <Link to="/" className="text-indigo-200 hover:text-fruit-yellow transition-colors">
               Twitter
             </Link>
-            <Link to="/" className="text-indigo-200 hover:text-fruit-orange transition-colors">
+            <a 
+              href="https://www.instagram.com/vertifriut" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="text-indigo-200 hover:text-fruit-orange transition-colors flex items-center gap-1"
+            >
+              <Instagram className="h-5 w-5" />
               Instagram
-            </Link>
+            </a>
             <Link to="/" className="text-indigo-200 hover:text-vegetable-green transition-colors">
               LinkedIn
             </Link>
@@ -77,3 +84,4 @@ const FooterLink = ({ to, children }: { to: string; children: React.ReactNode })
 );
 
 export default Footer;
+
