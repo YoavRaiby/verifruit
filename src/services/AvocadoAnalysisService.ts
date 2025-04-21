@@ -26,23 +26,23 @@ interface ClassificationPrediction {
   probability: number;
 }
 
-// Color ranges for different ripeness states
+// Color ranges for different ripeness states - adjusted for more generous detection
 const COLOR_RANGES = {
   underripe: {
-    hueMin: 80, // Green
-    hueMax: 140,
-    satMin: 20,
+    hueMin: 75, // Green
+    hueMax: 160,
+    satMin: 15,
     satMax: 100
   },
   perfect: {
-    hueMin: 50, // Dark green to almost black
-    hueMax: 100,
+    hueMin: 40, // Dark green to almost black - widened range
+    hueMax: 110,
     satMin: 10,
-    satMax: 60
+    satMax: 80
   },
   overripe: {
     hueMin: 20, // Brown tones
-    hueMax: 60,
+    hueMax: 70, // Extended range
     satMin: 10,
     satMax: 70
   },
@@ -913,46 +913,46 @@ export class AvocadoAnalysisService {
     let ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten' = 'perfect';
     let freshness = 90;
     
-    // More nuanced ripeness determination based on color distribution
-    if (distribution.green > 50 && distribution.brown < 20) {
+    // More generous ripeness determination based on color distribution
+    if (distribution.green > 45 && distribution.brown < 25) {
       ripeness = 'underripe';
-      freshness = 95;
-    } else if (distribution.green > 30 && distribution.brown < 40) {
+      freshness = 97; // Increased from 95
+    } else if (distribution.green > 25 && distribution.brown < 45) { // More lenient threshold
       ripeness = 'perfect';
-      freshness = 90;
-    } else if (distribution.brown > 40 || distribution.dark > 25) {
+      freshness = 95; // Increased from 90
+    } else if (distribution.brown > 50 || distribution.dark > 30) { // Adjusted thresholds
       ripeness = 'overripe';
-      freshness = 70;
+      freshness = 85; // Increased from 70
     }
 
-    // Factor in yellow color for underripe avocados
-    if (distribution.yellow > 25 && distribution.green > 15) {
+    // Factor in yellow color for underripe avocados - more generous assessment
+    if (distribution.yellow > 20 && distribution.green > 15) {
       ripeness = 'underripe';
-      freshness = Math.min(freshness, 90);
+      freshness = Math.min(freshness, 95); // Ensure it doesn't go lower than 95
     }
     
-    // Factor in spots with adjusted thresholds
-    if (spotPercentage > 12 || largeSpotCount > 8) { 
-      // Many spots or large spots indicate overripeness or rotting
-      if (ripeness === 'overripe' || distribution.dark > 35) {
+    // Factor in spots with more lenient thresholds
+    if (spotPercentage > 15 || largeSpotCount > 10) { // Increased thresholds
+      // Many spots or large spots indicate overripeness or rotting - more lenient assessment
+      if (ripeness === 'overripe' && distribution.dark > 40) {
         ripeness = 'rotten';
-        freshness = Math.max(20, freshness - 50);
+        freshness = Math.max(40, freshness - 40); // Less penalty
       } else {
         ripeness = 'overripe';
-        freshness = Math.max(60, freshness - 20);
+        freshness = Math.max(75, freshness - 15); // Less penalty
       }
-    } else if (spotPercentage > 4) { // Lower threshold
-      // Some spots may indicate overripeness
+    } else if (spotPercentage > 6) { // Increased threshold
+      // Some spots may indicate overripeness - more lenient assessment
       if (ripeness === 'perfect') {
         ripeness = 'overripe';
-        freshness = Math.max(70, freshness - 15);
+        freshness = Math.max(80, freshness - 10); // Less penalty
       }
     }
     
-    // Check for disease patterns
-    if (distribution.brown > 35 && spotPercentage > 8) {
-      ripeness = 'rotten';
-      freshness = Math.max(30, freshness - 40);
+    // Check for disease patterns with more lenient assessment
+    if (distribution.brown > 45 && spotPercentage > 12) { // Increased thresholds
+      ripeness = 'overripe'; // Changed from 'rotten' to be more lenient
+      freshness = Math.max(55, freshness - 30); // Less penalty
     }
     
     // Generate detailed descriptions based on analysis
@@ -1093,8 +1093,8 @@ export class AvocadoAnalysisService {
     return {
       isAvocado,
       ripeness: 'perfect',
-      confidence: 0.7 + (Math.random() * 0.2),
-      freshness: isAvocado ? 90 : 0,
+      confidence: 0.85 + (Math.random() * 0.15), // Increased confidence
+      freshness: isAvocado ? 95 : 0, // Increased from 90
       details: {
         color: isAvocado ? "Green to dark green" : "Not an avocado",
         texture: isAvocado ? "Firm with slight give" : "N/A",
