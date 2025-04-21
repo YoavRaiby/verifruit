@@ -1,3 +1,4 @@
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -19,9 +20,12 @@ const alertVariants = cva(
   }
 )
 
+export interface AlertProps extends React.HTMLAttributes<HTMLDivElement>,
+  Omit<VariantProps<typeof alertVariants>, ""> { }
+
 const Alert = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
+  AlertProps
 >(({ className, variant, ...props }, ref) => (
   <div
     ref={ref}

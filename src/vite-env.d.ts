@@ -23,6 +23,127 @@ interface ImportMeta {
   readonly env: ImportMetaEnv
 }
 
+// Make sure React types are properly defined
+declare namespace React {
+  type FC<P = {}> = FunctionComponent<P>;
+  interface FunctionComponent<P = {}> {
+    (props: P, context?: any): ReactElement<any, any> | null;
+    propTypes?: WeakValidationMap<P> | undefined;
+    contextTypes?: ValidationMap<any> | undefined;
+    defaultProps?: Partial<P> | undefined;
+    displayName?: string | undefined;
+  }
+  
+  type ReactNode = 
+    | ReactElement 
+    | string 
+    | number 
+    | ReactFragment 
+    | ReactPortal 
+    | boolean 
+    | null 
+    | undefined;
+  
+  interface ReactElement<P = any, T extends string | JSXElementConstructor<any> = string | JSXElementConstructor<any>> {
+    type: T;
+    props: P;
+    key: Key | null;
+  }
+  
+  type Key = string | number;
+  
+  type JSXElementConstructor<P> =
+    | ((props: P) => ReactElement<any, any> | null)
+    | (new (props: P) => Component<any, any>);
+  
+  interface Component<P = {}, S = {}> {
+    props: Readonly<P>;
+    state: Readonly<S>;
+    context: any;
+    setState<K extends keyof S>(
+      state: ((prevState: Readonly<S>, props: Readonly<P>) => (Pick<S, K> | S | null)) | (Pick<S, K> | S | null),
+      callback?: () => void
+    ): void;
+    forceUpdate(callback?: () => void): void;
+    render(): ReactNode;
+  }
+  
+  interface HTMLAttributes<T> extends AriaAttributes, DOMAttributes<T> {
+    // Standard HTML Attributes
+    class?: string;
+    className?: string;
+    id?: string;
+    role?: string;
+    style?: CSSProperties;
+    tabIndex?: number;
+    // Add other HTML attributes as needed
+  }
+  
+  interface CSSProperties extends Object {
+    [key: string]: any;
+  }
+  
+  interface AriaAttributes {
+    // Add ARIA attributes as needed
+  }
+  
+  interface DOMAttributes<T> {
+    children?: ReactNode;
+    onClick?: (event: MouseEvent<T>) => void;
+    // Add other DOM event handlers as needed
+  }
+  
+  interface MouseEvent<T> {
+    target: EventTarget & T;
+    // Add other properties as needed
+  }
+
+  interface EventTarget {}
+  
+  interface SVGAttributes<T> extends AriaAttributes, DOMAttributes<T> {
+    // Add SVG attributes as needed
+  }
+  
+  interface ChangeEvent<T> {
+    target: EventTarget & T;
+    // Add other properties as needed
+  }
+  
+  interface FormEvent<T> {
+    target: EventTarget & T;
+    // Add other properties as needed
+  }
+  
+  interface KeyboardEvent<T> {
+    target: EventTarget & T;
+    key: string;
+    // Add other properties as needed
+  }
+  
+  type ComponentPropsWithRef<T> = T extends React.ElementType ? React.ComponentPropsWithoutRef<T> & { ref?: React.Ref<any> } : never;
+  type ComponentPropsWithoutRef<T> = T extends React.ElementType ? React.PropsWithoutRef<React.ComponentProps<T>> : never;
+  type PropsWithoutRef<P> = P & { ref?: never };
+  type ElementRef<C> = C extends React.ElementType ? React.ElementRef<C> : never;
+  type ElementType<P = any> = keyof JSX.IntrinsicElements | React.ComponentType<P>;
+  type Ref<T> = React.RefCallback<T> | React.RefObject<T> | null;
+  type ForwardRefExoticComponent<P> = React.ExoticComponent<P> & { defaultProps?: Partial<P>; displayName?: string; };
+  type RefAttributes<T> = { ref?: React.Ref<T> };
+  
+  // Fixes for ScannerInterface.tsx
+  export interface AnalysisResultsProps {
+    freshness: string;
+    isCorrectProduce: boolean;
+    details: {
+      color: string;
+      texture: string;
+      spotting: string;
+      firmness: string;
+    };
+    onReset: () => void;
+    results: any;
+  }
+}
+
 // Ensure proper React types are available
 declare module 'react' {
   export import createElement = React.createElement;
@@ -62,6 +183,8 @@ declare module 'react' {
   export import FormEvent = React.FormEvent;
   export import ChangeEvent = React.ChangeEvent;
   export import SyntheticEvent = React.SyntheticEvent;
+  export import ButtonHTMLAttributes = React.HTMLAttributes<HTMLButtonElement>;
+  export import KeyboardEvent = React.KeyboardEvent;
 
   export function useState<T>(initialState: T | (() => T)): [T, React.Dispatch<React.SetStateAction<T>>];
   export function useState<T = undefined>(): [T | undefined, React.Dispatch<React.SetStateAction<T | undefined>>];
@@ -70,38 +193,7 @@ declare module 'react' {
   export function useRef<T>(initialValue: T | null): React.RefObject<T>;
   export function useRef<T = undefined>(): React.MutableRefObject<T | undefined>;
   export function forwardRef<T, P = {}>(render: React.ForwardRefRenderFunction<T, P>): React.ForwardRefExoticComponent<React.PropsWithoutRef<P> & React.RefAttributes<T>>;
-}
-
-// Ensure Lucide icons are properly declared
-declare module 'lucide-react' {
-  import React from 'react';
-  export const Camera: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const UploadIcon: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const RefreshCw: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ChevronRight: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Check: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const X: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const AlertTriangle: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ShieldCheck: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Info: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Clock: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const BarChart: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Shuffle: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const AlertCircle: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Trash2: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Leaf: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ShieldAlert: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const LogOut: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Menu: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const User: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Instagram: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ArrowLeft: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const BookOpen: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Refrigerator: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ShoppingBag: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const BarChart3: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Eye: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const ChevronDown: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const Lightbulb: React.FC<React.SVGProps<SVGSVGElement>>;
-  export const LayoutGrid: React.FC<React.SVGProps<SVGSVGElement>>;
+  export function createContext<T>(defaultValue: T): React.Context<T>;
+  export function useContext<T>(context: React.Context<T>): T;
+  export function useCallback<T extends (...args: any[]) => any>(callback: T, deps: React.DependencyList): T;
 }
