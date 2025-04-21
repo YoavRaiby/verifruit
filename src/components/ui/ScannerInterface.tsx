@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Camera, UploadIcon, RefreshCw, ChevronRight, Check, X, AlertTriangle, ShieldCheck, Info, Clock, BarChart, Shuffle } from "lucide-react";
@@ -12,18 +12,18 @@ interface ScannerInterfaceProps {
 }
 
 const ScannerInterface: React.FC<ScannerInterfaceProps> = ({ selectedCategory, selectedProduce }) => {
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResults, setAnalysisResults] = useState<any>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [scanHistory, setScanHistory] = useState<any[]>([]);
-  const [isRetake, setIsRetake] = useState(false);
-  const [isUploadActive, setIsUploadActive] = useState(false);
-  const [isCameraActive, setIsCameraActive] = useState(false);
-  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imageSrc, setImageSrc] = React.useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = React.useState(false);
+  const [analysisResults, setAnalysisResults] = React.useState<any>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [scanHistory, setScanHistory] = React.useState<any[]>([]);
+  const [isRetake, setIsRetake] = React.useState(false);
+  const [isUploadActive, setIsUploadActive] = React.useState(false);
+  const [isCameraActive, setIsCameraActive] = React.useState(false);
+  const [cameraStream, setCameraStream] = React.useState<MediaStream | null>(null);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   
   const startCamera = async () => {

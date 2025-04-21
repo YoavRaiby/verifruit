@@ -1,4 +1,3 @@
-
 declare module '*.svg' {
   import * as React from 'react';
   export const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
@@ -25,9 +24,12 @@ declare module 'lovable-tagger' {
   export function componentTagger(): any;
 }
 
-// Additional module declarations to fix TypeScript errors
 declare module 'react' {
-  interface CSSProperties {
+  import React from 'react';
+  export = React;
+  export default React;
+  
+  export interface CSSProperties {
     [key: `--${string}`]: string | number;
   }
 }

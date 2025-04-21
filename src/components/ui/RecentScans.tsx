@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Clock, Eye, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -14,8 +13,8 @@ export interface ScanRecord {
 }
 
 const RecentScans = () => {
-  const [recentScans, setRecentScans] = useState<ScanRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [recentScans, setRecentScans] = React.useState<ScanRecord[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const { toast } = useToast();
   
   const loadSavedScans = () => {
@@ -32,11 +31,9 @@ const RecentScans = () => {
     }
   };
   
-  useEffect(() => {
-    // Load saved scans from localStorage
+  React.useEffect(() => {
     loadSavedScans();
     
-    // Add event listener for when a new scan is added
     const handleScanAdded = () => {
       console.log('Scan added event received');
       loadSavedScans();

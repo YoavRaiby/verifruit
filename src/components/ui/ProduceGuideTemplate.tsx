@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import RipenessGuide from "@/components/ui/RipenessGuide";
@@ -45,12 +44,12 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
   } = produce;
   
   const location = useLocation();
-  const [isVisible, setIsVisible] = useState(false);
-  const [qualityDetails, setQualityDetails] = useState<any>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = React.useState(false);
+  const [qualityDetails, setQualityDetails] = React.useState<any>(null);
+  const heroRef = React.useRef<HTMLDivElement>(null);
+  const spotlightRef = React.useRef<HTMLDivElement>(null);
   
-  useEffect(() => {
+  React.useEffect(() => {
     setIsVisible(true);
     
     // Check if we have quality scan results in location state
