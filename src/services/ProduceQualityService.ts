@@ -1,3 +1,4 @@
+
 import { useToast } from "@/hooks/use-toast";
 
 // Define the quality check result interface
@@ -59,7 +60,18 @@ const NON_PRODUCE_PATTERNS = [
 
 // ENHANCED: More comprehensive rotting indicators with severity levels
 const ROTTING_INDICATORS = {
-  // ... keep existing code (rotting indicators with severity levels) the same
+  severe: [
+    /completely rotten|fully rotten|extreme rot|unsafe|inedible|moldy all over|entirely moldy|severely decomposed|completely decomposed/i,
+    /covered in mold|full of mold|black mold|blue mold|health hazard|toxic mold|putrid|decayed|liquefied/i
+  ],
+  moderate: [
+    /very rotten|quite rotten|significant rot|mostly rotten|largely decomposed|substantial mold|considerable mold/i,
+    /partially moldy|beginning to liquify|soft and moldy|mushy with mold|advanced rot|advanced decay/i
+  ],
+  mild: [
+    /slightly rotten|beginning to rot|early rot|small area of rot|minor rot|starting to decompose|minor mold/i,
+    /small mold spots|few mold spots|hint of mold|isolated mold|slightly off|slightly bad|bit off/i
+  ]
 };
 
 // IMPROVED: Specific patterns for avocado
