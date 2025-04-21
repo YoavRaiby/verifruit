@@ -419,151 +419,43 @@ const AVOCADO_SPECIFIC_PATTERNS = {
 };
 
 // IMPROVED: Enhanced patterns for produce-specific types
-const PRODUCE_SPECIFIC_PATTERNS = {
+const PRODUCE_SPECIFIC_PATTERNS: Record<string, Record<string, RegExp[]>> = {
   avocado: AVOCADO_SPECIFIC_PATTERNS,
   banana: {
-    "perfect": {
-      freshness: "96%",
-      ripeness: "Perfectly ripe",
-      estimate: "Will stay fresh for 1-2 more days",
-      tips: "Store at room temperature away from other fruits",
-      confidence: 0.96,
-      isCorrectProduce: true,
-      details: {
-        color: "Bright yellow with small brown spots",
-        texture: "Firm but yielding",
-        spotting: "Small brown spots",
-        firmness: "Gives slightly when pressed"
-      }
-    },
-    "underripe": {
-      freshness: "99%",
-      ripeness: "Underripe - slightly green",
-      estimate: "Will stay fresh for 3-4 more days",
-      tips: "Keep at room temperature to ripen naturally",
-      confidence: 0.94,
-      isCorrectProduce: true,
-      details: {
-        color: "Yellow with green tips",
-        texture: "Firm",
-        spotting: "None",
-        firmness: "Hard with no give"
-      }
-    },
-    "overripe": {
-      freshness: "75%",
-      ripeness: "Overripe - very sweet",
-      estimate: "Use immediately",
-      tips: "Perfect for banana bread or smoothies",
-      confidence: 0.91,
-      isCorrectProduce: true,
-      details: {
-        color: "Yellow with large brown areas",
-        texture: "Soft",
-        spotting: "Extensive brown spots",
-        firmness: "Very soft"
-      }
-    },
-    "rotten": {
-      freshness: "30%",
-      ripeness: "Past its prime - may be unsafe",
-      estimate: "Not recommended for consumption",
-      tips: "Discard or compost - do not consume",
-      confidence: 0.89,
-      isCorrectProduce: true,
-      details: {
-        color: "Black or with mold growths",
-        texture: "Extremely soft or leaking fluid",
-        spotting: "Extensive dark spots or mold",
-        firmness: "Mushy throughout"
-      }
-    },
-    "incorrect": {
-      freshness: "0%",
-      ripeness: "Cannot determine - wrong produce",
-      estimate: "N/A",
-      tips: "Please upload an image of a banana for accurate analysis",
-      confidence: 0.97,
-      isCorrectProduce: false,
-      details: {
-        color: "Not characteristic of bananas",
-        texture: "Inconsistent with banana texture",
-        spotting: "N/A",
-        firmness: "N/A"
-      }
-    }
+    perfect: [
+      /bright yellow|small brown spots|firm but yielding/i,
+      /yellow with few spots|fresh banana|good color/i
+    ],
+    underripe: [
+      /green tips|green banana|firm|hard/i,
+      /light yellow|greenish|unripe/i
+    ],
+    overripe: [
+      /large brown areas|very soft|dark spots/i,
+      /brown banana|soft texture|heavily spotted/i
+    ],
+    rotten: [
+      /black|mold|leaking fluid|mushy/i,
+      /fermented smell|extremely dark|oozing/i
+    ]
   },
   apple: {
-    "perfect": {
-      freshness: "94%",
-      ripeness: "Perfectly ripe",
-      estimate: "Will stay fresh for 1-2 weeks if refrigerated",
-      tips: "Store in the refrigerator crisper drawer",
-      confidence: 0.93,
-      isCorrectProduce: true,
-      details: {
-        color: "Rich, vibrant color typical for variety",
-        texture: "Smooth, waxy skin",
-        spotting: "None",
-        firmness: "Firm with slight give when pressed"
-      }
-    },
-    "underripe": {
-      freshness: "92%",
-      ripeness: "Slightly underripe",
-      estimate: "Will stay fresh for 2-3 weeks if refrigerated",
-      tips: "Leave at room temperature to ripen, then refrigerate",
-      confidence: 0.9,
-      isCorrectProduce: true,
-      details: {
-        color: "Less vibrant than ideal",
-        texture: "Very firm skin",
-        spotting: "None",
-        firmness: "Very hard with no give"
-      }
-    },
-    "overripe": {
-      freshness: "78%",
-      ripeness: "Slightly overripe",
-      estimate: "Best consumed within 3-5 days",
-      tips: "Good for cooking, baking, or applesauce",
-      confidence: 0.89,
-      isCorrectProduce: true,
-      details: {
-        color: "Duller than ideal for variety",
-        texture: "Slightly wrinkled skin in spots",
-        spotting: "Some brown spots may be present",
-        firmness: "Softer than ideal when pressed"
-      }
-    },
-    "rotten": {
-      freshness: "28%",
-      ripeness: "Past its prime - may be unsafe",
-      estimate: "Not recommended for consumption",
-      tips: "Discard or compost - do not consume",
-      confidence: 0.92,
-      isCorrectProduce: true,
-      details: {
-        color: "Very dark or discolored",
-        texture: "Deteriorated or moldy",
-        spotting: "Extensive dark spots or mold",
-        firmness: "Extremely soft or broken down"
-      }
-    },
-    "incorrect": {
-      freshness: "0%",
-      ripeness: "Cannot determine - wrong produce",
-      estimate: "N/A",
-      tips: "Please upload an image of an apple for accurate analysis",
-      confidence: 0.95,
-      isCorrectProduce: false,
-      details: {
-        color: "Not characteristic of apples",
-        texture: "Inconsistent with apple texture",
-        spotting: "N/A",
-        firmness: "N/A"
-      }
-    }
+    perfect: [
+      /firm|crisp|vibrant color|smooth skin/i,
+      /shiny|fresh apple|good texture/i
+    ],
+    underripe: [
+      /very hard|pale color|not sweet/i,
+      /too firm|less flavor|lacking juiciness/i
+    ],
+    overripe: [
+      /soft|mealy|wrinkled skin|browning/i,
+      /dull color|yielding texture|past prime/i
+    ],
+    rotten: [
+      /mold|dark brown|mushy areas|fermented/i,
+      /fungal growth|decomposing|strong smell/i
+    ]
   }
 };
 
@@ -577,7 +469,7 @@ const FRESHNESS_BASELINES = {
 };
 
 // Enhanced vegetable-specific patterns
-const VEGETABLE_SPECIFIC_PATTERNS = {
+const VEGETABLE_SPECIFIC_PATTERNS: Record<string, Record<string, RegExp[]>> = {
   broccoli: {
     perfect: [
       /vibrant green|firm florets|fresh stems|crisp texture/i,
@@ -901,62 +793,69 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
   }
   
   // Check for produce-specific patterns first
-  if (PRODUCE_SPECIFIC_PATTERNS[expectedProduceType as keyof typeof PRODUCE_SPECIFIC_PATTERNS]) {
-    const patterns = PRODUCE_SPECIFIC_PATTERNS[expectedProduceType as keyof typeof PRODUCE_SPECIFIC_PATTERNS];
-    
+  const patterns = PRODUCE_SPECIFIC_PATTERNS[expectedProduceType];
+  if (patterns) {
     // Check perfect patterns with higher confidence
-    for (const pattern of patterns.perfect) {
-      if (imageData.match(pattern)) {
-        console.log(`Detected ${expectedProduceType} perfect indicator: ${pattern}`);
-        return {
-          isCorrectProduce: true,
-          confidence: 0.96 + (Math.random() * 0.03),
-          isRotten: false,
-          spotLevel: 'none',
-          ripeness: 'perfect'
-        };
+    if (patterns.perfect) {
+      for (const pattern of patterns.perfect) {
+        if (imageData.match(pattern)) {
+          console.log(`Detected ${expectedProduceType} perfect indicator: ${pattern}`);
+          return {
+            isCorrectProduce: true,
+            confidence: 0.96 + (Math.random() * 0.03),
+            isRotten: false,
+            spotLevel: 'none',
+            ripeness: 'perfect'
+          };
+        }
       }
     }
     
     // Check underripe patterns
-    for (const pattern of patterns.underripe) {
-      if (imageData.match(pattern)) {
-        console.log(`Detected ${expectedProduceType} underripe indicator: ${pattern}`);
-        return {
-          isCorrectProduce: true,
-          confidence: 0.94 + (Math.random() * 0.05),
-          isRotten: false,
-          spotLevel: 'none',
-          ripeness: 'underripe'
-        };
+    if (patterns.underripe) {
+      for (const pattern of patterns.underripe) {
+        if (imageData.match(pattern)) {
+          console.log(`Detected ${expectedProduceType} underripe indicator: ${pattern}`);
+          return {
+            isCorrectProduce: true,
+            confidence: 0.94 + (Math.random() * 0.05),
+            isRotten: false,
+            spotLevel: 'none',
+            ripeness: 'underripe'
+          };
+        }
       }
     }
     
     // Check overripe patterns with increased accuracy
-    for (const pattern of patterns.overripe) {
-      if (imageData.match(pattern)) {
-        console.log(`Detected ${expectedProduceType} overripe indicator: ${pattern}`);
-        return {
-          isCorrectProduce: true,
-          confidence: 0.92 + (Math.random() * 0.06),
-          isRotten: false,
-          spotLevel: 'medium',
-          ripeness: 'overripe'
-        };
+    if (patterns.overripe) {
+      for (const pattern of patterns.overripe) {
+        if (imageData.match(pattern)) {
+          console.log(`Detected ${expectedProduceType} overripe indicator: ${pattern}`);
+          return {
+            isCorrectProduce: true,
+            confidence: 0.92 + (Math.random() * 0.06),
+            isRotten: false,
+            spotLevel: 'medium',
+            ripeness: 'overripe'
+          };
+        }
       }
     }
     
     // Check rotten patterns with higher sensitivity
-    for (const pattern of patterns.rotten) {
-      if (imageData.match(pattern)) {
-        console.log(`Detected ${expectedProduceType} rotten indicator: ${pattern}`);
-        return {
-          isCorrectProduce: true,
-          confidence: 0.95 + (Math.random() * 0.04),
-          isRotten: true,
-          spotLevel: 'high',
-          ripeness: 'rotten'
-        };
+    if (patterns.rotten) {
+      for (const pattern of patterns.rotten) {
+        if (imageData.match(pattern)) {
+          console.log(`Detected ${expectedProduceType} rotten indicator: ${pattern}`);
+          return {
+            isCorrectProduce: true,
+            confidence: 0.95 + (Math.random() * 0.04),
+            isRotten: true,
+            spotLevel: 'high',
+            ripeness: 'rotten'
+          };
+        }
       }
     }
   }
@@ -1031,7 +930,7 @@ const analyzeProduce = (imageData: string, expectedProduceType: string): {
   }
 };
 
-// IMPROVED: Better detection of spots with more keywords
+// Helper function to determine spotting level
 function determineSpottingLevel(imageData: string): 'none' | 'low' | 'medium' | 'high' {
   if (imageData.match(/heavy spot|many spot|numerous spot|full of spot|covered in spot|severely spot|completely spotted|dark all over/i)) {
     return 'high';
