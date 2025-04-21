@@ -1,3 +1,4 @@
+
 declare module '*.svg' {
   import * as React from 'react';
   export const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
@@ -24,10 +25,12 @@ declare module 'lovable-tagger' {
   export function componentTagger(): any;
 }
 
+// Fix for React imports
 declare module 'react' {
-  import React from 'react';
-  export = React;
+  import * as React from 'react';
+  
   export default React;
+  export = React;
   
   export interface CSSProperties {
     [key: `--${string}`]: string | number;
@@ -39,4 +42,9 @@ declare module '@radix-ui/react-accordion';
 declare module '@radix-ui/react-alert-dialog';
 declare module '@radix-ui/react-aspect-ratio';
 declare module '@radix-ui/react-avatar';
-declare module 'class-variance-authority';
+
+// Fix for class-variance-authority
+declare module 'class-variance-authority' {
+  export function cva(base: string, config?: any): any;
+  export type VariantProps<T extends (...args: any) => any> = Parameters<T>[0];
+}
