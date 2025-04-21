@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => ({
     react({
       jsxImportSource: 'react',
       tsDecorators: true,
+      jsxRuntime: 'automatic',
     }),
     mode === 'development' &&
     componentTagger(),
@@ -25,9 +26,13 @@ export default defineConfig(({ mode }) => ({
   },
   optimizeDeps: {
     include: [
+      'react',
       'react-dom',
       'react-router-dom',
       '@tanstack/react-query',
+      'lucide-react',
+      'uuid',
+      'class-variance-authority',
     ],
   },
 }));
