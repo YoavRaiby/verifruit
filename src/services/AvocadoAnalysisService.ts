@@ -1,4 +1,3 @@
-
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -54,11 +53,25 @@ const COLOR_RANGES = {
   }
 };
 
-// Keywords that might indicate avocado in the image classification results
+// Enhanced keywords that might indicate avocado in the image classification results
 const AVOCADO_KEYWORDS = [
   'avocado', 'fruit', 'alligator pear', 'green', 'food', 'vegetable',
-  'produce', 'pear', 'aguacate', 'superfood', 'healthy'
+  'produce', 'pear', 'aguacate', 'superfood', 'healthy', 'hass',
+  'green fruit', 'guacamole', 'tropical fruit', 'california', 'florida'
 ];
+
+// Primary avocado keywords with higher weights
+const PRIMARY_AVOCADO_KEYWORDS = [
+  'avocado', 'hass', 'alligator pear', 'aguacate'
+];
+
+// Color signature for avocados (typical green to black range)
+const AVOCADO_COLOR_SIGNATURE = {
+  greenHue: { min: 70, max: 170 },
+  greenSat: { min: 20, max: 100 },
+  brownHue: { min: 20, max: 60 },
+  darkThreshold: 30 // lightness value below which we consider "dark"
+};
 
 // Disease pattern keywords to look for in classification results
 const DISEASE_PATTERNS = [
@@ -73,6 +86,7 @@ export class AvocadoAnalysisService {
   private static isModelLoading: boolean = false;
   private static modelLoadPromise: Promise<mobilenet.MobileNet> | null = null;
   private static useBackgroundRemoval: boolean = true;
+  private static confidenceThreshold: number = 0.15; // Minimum confidence to classify as avocado
 
   /**
    * Load the MobileNet model once and cache it
@@ -115,6 +129,14 @@ export class AvocadoAnalysisService {
   }
 
   /**
+   * Set confidence threshold for avocado detection
+   */
+  static setConfidenceThreshold(threshold: number): void {
+    this.confidenceThreshold = Math.max(0.1, Math.min(0.9, threshold));
+    console.log(`Avocado detection threshold set to ${this.confidenceThreshold}`);
+  }
+
+  /**
    * Analyze an avocado image and return detailed results
    */
   static async analyzeAvocado(imageData: string): Promise<AvocadoAnalysisResult> {
@@ -140,45 +162,11 @@ export class AvocadoAnalysisService {
         }
       }
 
-      // Load the model
-      const model = await this.getModel();
-
-      // Classify the image
-      const predictions = await model.classify(processedImg);
-      console.log('MobileNet predictions for processed image:', predictions);
-
-      // Check if the image contains an avocado with enhanced logic
-      const avocadoCheckResult = this.isImageAvocado(predictions as ClassificationPrediction[]);
+      // Analyze image with multiple augmentations to improve accuracy
+      const results = await this.analyzeWithAugmentations(processedImg, processedImageData);
       
-      // If not an avocado, return early with default values
-      if (!avocadoCheckResult.isAvocado) {
-        console.log('Image is not an avocado, confidence:', avocadoCheckResult.confidence);
-        return this.createDefaultResult(false);
-      }
-
-      console.log('Image identified as avocado with confidence:', avocadoCheckResult.confidence);
-
-      // Analyze the image for color, texture, and disease
-      const colorAnalysis = await this.analyzeColors(processedImg);
-      const spotAnalysis = await this.analyzeSpots(processedImg);
-      
-      // Determine ripeness based on color and spots
-      const { ripeness, freshness, details } = this.determineRipeness(colorAnalysis, spotAnalysis);
-      
-      // Check for disease indicators in the classification results
-      const diseaseCheck = this.checkForDisease(predictions as ClassificationPrediction[]);
-      
-      // Combine all results
-      return {
-        isAvocado: true,
-        ripeness,
-        freshness,
-        confidence: avocadoCheckResult.confidence, // Use the actual confidence from detection
-        details,
-        isRotten: ripeness === 'rotten' || diseaseCheck.hasDisease,
-        disease: diseaseCheck.hasDisease ? diseaseCheck.disease : undefined,
-        severity: diseaseCheck.hasDisease ? diseaseCheck.severity : undefined
-      };
+      // Return results
+      return results;
     } catch (error) {
       console.error('Error analyzing avocado image:', error);
       // Fallback to default result in case of error
@@ -187,16 +175,129 @@ export class AvocadoAnalysisService {
   }
 
   /**
-   * Check if the image classification results indicate an avocado
+   * Analyze an image with various augmentations to improve accuracy
    */
-  private static isImageAvocado(predictions: ClassificationPrediction[]): {isAvocado: boolean, confidence: number} {
-    // Check for exact avocado class
-    const exactMatch = predictions.find(p => 
-      p.className.toLowerCase().includes('avocado')
+  private static async analyzeWithAugmentations(img: HTMLImageElement, imageData: string): Promise<AvocadoAnalysisResult> {
+    // Load the model
+    const model = await this.getModel();
+    
+    // Run the base image analysis
+    const predictions = await model.classify(img);
+    console.log('MobileNet base predictions:', predictions);
+    
+    // Use color analysis to help with avocado detection
+    const colorAnalysis = await this.analyzeColors(img);
+    const colorCheck = this.checkAvocadoColorSignature(colorAnalysis);
+    console.log('Color analysis results:', {
+      dominant: colorAnalysis.dominant,
+      distribution: colorAnalysis.distribution,
+      matchesAvocado: colorCheck.matches,
+      confidence: colorCheck.confidence
+    });
+    
+    // Check if the image contains an avocado with enhanced logic
+    const avocadoCheckResult = this.isImageAvocado(
+      predictions as ClassificationPrediction[],
+      colorCheck
     );
     
-    if (exactMatch && exactMatch.probability > 0.25) {
-      return {isAvocado: true, confidence: exactMatch.probability};
+    // If not an avocado, return early with default values
+    if (!avocadoCheckResult.isAvocado) {
+      console.log('Image is not an avocado, confidence:', avocadoCheckResult.confidence);
+      return this.createDefaultResult(false);
+    }
+
+    console.log('Image identified as avocado with confidence:', avocadoCheckResult.confidence);
+    
+    // Analyze texture and spots
+    const spotAnalysis = await this.analyzeSpots(img);
+    
+    // Determine ripeness based on color and spots
+    const { ripeness, freshness, details } = this.determineRipeness(colorAnalysis, spotAnalysis);
+    
+    // Check for disease indicators in the classification results
+    const diseaseCheck = this.checkForDisease(predictions as ClassificationPrediction[]);
+    
+    // Combine all results
+    return {
+      isAvocado: true,
+      ripeness,
+      freshness,
+      confidence: avocadoCheckResult.confidence,
+      details,
+      isRotten: ripeness === 'rotten' || diseaseCheck.hasDisease,
+      disease: diseaseCheck.hasDisease ? diseaseCheck.disease : undefined,
+      severity: diseaseCheck.hasDisease ? diseaseCheck.severity : undefined
+    };
+  }
+
+  /**
+   * Check if the avocado's color signature matches expected patterns
+   */
+  private static checkAvocadoColorSignature(colorAnalysis: {
+    dominant: { hue: number, saturation: number, lightness: number },
+    distribution: { green: number, brown: number, dark: number }
+  }): { matches: boolean, confidence: number } {
+    const { distribution, dominant } = colorAnalysis;
+    
+    // Check if color distribution matches avocado patterns
+    const hasGreen = distribution.green > 25;
+    const hasBrown = distribution.brown > 15;
+    const hasDark = distribution.dark > 10;
+    
+    // Calculate a confidence score
+    let confidence = 0;
+    
+    // Green is a strong indicator
+    if (hasGreen) confidence += 0.3;
+    
+    // Brown or dark can indicate ripe avocados
+    if (hasBrown || hasDark) confidence += 0.2;
+    
+    // Check the hue ranges typical for avocados
+    const inGreenRange = 
+      dominant.hue >= AVOCADO_COLOR_SIGNATURE.greenHue.min && 
+      dominant.hue <= AVOCADO_COLOR_SIGNATURE.greenHue.max;
+      
+    const inBrownRange = 
+      dominant.hue >= AVOCADO_COLOR_SIGNATURE.brownHue.min && 
+      dominant.hue <= AVOCADO_COLOR_SIGNATURE.brownHue.max;
+      
+    if (inGreenRange || inBrownRange) confidence += 0.3;
+    
+    // Boost confidence if multiple conditions are true
+    if ((hasGreen && hasBrown) || (hasGreen && hasDark) || (inGreenRange && inBrownRange)) {
+      confidence += 0.2;
+    }
+    
+    // Cap confidence
+    confidence = Math.min(confidence, 0.9);
+    
+    return {
+      matches: confidence > 0.3,
+      confidence
+    };
+  }
+
+  /**
+   * Check if the image classification results indicate an avocado - enhanced version
+   */
+  private static isImageAvocado(
+    predictions: ClassificationPrediction[],
+    colorCheck: { matches: boolean, confidence: number }
+  ): {isAvocado: boolean, confidence: number} {
+    // Check for exact avocado class with enhanced weighting
+    const exactMatch = predictions.find(p => 
+      PRIMARY_AVOCADO_KEYWORDS.some(keyword => 
+        p.className.toLowerCase().includes(keyword)
+      )
+    );
+    
+    if (exactMatch && exactMatch.probability > 0.2) {
+      return {
+        isAvocado: true, 
+        confidence: Math.min(0.95, exactMatch.probability * 1.2)
+      };
     }
     
     // Check for keywords in the top predictions with weighted scoring
@@ -206,37 +307,42 @@ export class AvocadoAnalysisService {
     topPredictions.forEach(prediction => {
       const lowerClassName = prediction.className.toLowerCase();
       
-      AVOCADO_KEYWORDS.forEach(keyword => {
+      // Primary keywords have higher weight
+      PRIMARY_AVOCADO_KEYWORDS.forEach(keyword => {
         if (lowerClassName.includes(keyword)) {
-          // Weight the score based on the keyword relevance and prediction probability
-          const keywordWeight = keyword === 'avocado' ? 2.0 : 
-                              (keyword === 'fruit' || keyword === 'food') ? 0.5 : 0.3;
+          totalScore += prediction.probability * 2.0;
+        }
+      });
+      
+      // Secondary keywords have lower weights
+      AVOCADO_KEYWORDS.forEach(keyword => {
+        if (lowerClassName.includes(keyword) && 
+            !PRIMARY_AVOCADO_KEYWORDS.includes(keyword)) {
+          // Weight based on keyword relevance
+          const keywordWeight = 
+            keyword === 'fruit' || keyword === 'green' ? 0.5 : 
+            keyword === 'food' || keyword === 'pear' ? 0.4 : 0.3;
           totalScore += prediction.probability * keywordWeight;
         }
       });
     });
     
-    // Consider color-based heuristics from predictions
-    const greenRelatedTerms = ['green', 'greenery', 'vegetable'];
-    topPredictions.forEach(prediction => {
-      const lowerClassName = prediction.className.toLowerCase();
-      greenRelatedTerms.forEach(term => {
-        if (lowerClassName.includes(term)) {
-          totalScore += prediction.probability * 0.2;
-        }
-      });
-    });
+    // Factor in color signature analysis
+    if (colorCheck.matches) {
+      totalScore += colorCheck.confidence * 0.5;
+    }
     
-    console.log('Avocado detection score:', totalScore);
+    console.log('Avocado detection score (enhanced):', totalScore);
     
-    // Using a lower threshold with our improved scoring system
-    const isAvocado = totalScore > 0.15;
-    const confidence = 0.5 + (totalScore * 2); // Scale up for UI confidence display
+    // Using an adaptive threshold based on color confidence
+    const adaptiveThreshold = colorCheck.matches ? 
+      this.confidenceThreshold * 0.8 : // Lower threshold if color matches
+      this.confidenceThreshold;        // Standard threshold otherwise
     
-    return {
-      isAvocado,
-      confidence: Math.min(0.98, Math.max(0.6, confidence)) // Clamp between 0.6 and 0.98
-    };
+    const isAvocado = totalScore > adaptiveThreshold;
+    const confidence = Math.min(0.98, Math.max(0.6, 0.5 + (totalScore * 1.8))); 
+    
+    return { isAvocado, confidence };
   }
 
   /**

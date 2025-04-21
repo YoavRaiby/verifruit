@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon, BarChart } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
@@ -29,6 +29,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
 
   const [processingEnhanced, setProcessingEnhanced] = useState(false);
   const [backgroundRemovalEnabled, setBackgroundRemovalEnabled] = useState(true);
+  const [detectionSensitivity, setDetectionSensitivity] = useState(0.15);
 
   useEffect(() => {
     setImagePreview(null);
@@ -75,15 +76,15 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         .then(() => {
           setModelLoading(false);
           console.log('Avocado analysis model preloaded successfully');
-          // Set background removal based on state
           AvocadoAnalysisService.toggleBackgroundRemoval(backgroundRemovalEnabled);
+          AvocadoAnalysisService.setConfidenceThreshold(detectionSensitivity);
         })
         .catch(error => {
           setModelLoading(false);
           console.error('Error preloading avocado analysis model:', error);
         });
     }
-  }, [selectedProduce, backgroundRemovalEnabled]);
+  }, [selectedProduce, backgroundRemovalEnabled, detectionSensitivity]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -180,6 +181,19 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     toast({
       title: `Background removal ${newValue ? 'enabled' : 'disabled'}`,
       description: `Images will ${newValue ? 'now' : 'no longer'} have backgrounds removed before analysis`,
+      duration: 2000,
+    });
+  };
+  
+  const adjustDetectionSensitivity = (value: number) => {
+    setDetectionSensitivity(value);
+    AvocadoAnalysisService.setConfidenceThreshold(value);
+    
+    toast({
+      title: "Detection sensitivity adjusted",
+      description: value < 0.15 ? 
+        "Lower sensitivity may detect more avocados but with more false positives" : 
+        "Higher sensitivity is more strict but may miss some avocados",
       duration: 2000,
     });
   };
@@ -642,16 +656,43 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               </div>
               
               {selectedProduce === 'avocado' && !modelLoading && (
-                <div className="mt-2 flex items-center">
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="h-7 text-xs px-2 text-indigo-700"
-                    onClick={toggleBackgroundRemoval}
-                  >
-                    <ImageIcon className="mr-1 h-3 w-3" />
-                    Background removal: {backgroundRemovalEnabled ? 'ON' : 'OFF'}
-                  </Button>
+                <div className="mt-2 flex flex-col items-center gap-2 w-full">
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={toggleBackgroundRemoval}
+                    >
+                      <ImageIcon className="mr-1 h-3 w-3" />
+                      Background removal: {backgroundRemovalEnabled ? 'ON' : 'OFF'}
+                    </Button>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={() => adjustDetectionSensitivity(
+                        detectionSensitivity === 0.15 ? 0.1 : 
+                        detectionSensitivity === 0.1 ? 0.2 : 0.15
+                      )}
+                    >
+                      <BarChart className="mr-1 h-3 w-3" />
+                      Sensitivity: {
+                        detectionSensitivity === 0.1 ? 'HIGH' : 
+                        detectionSensitivity === 0.2 ? 'LOW' : 'NORMAL'
+                      }
+                    </Button>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {detectionSensitivity === 0.1 ? 
+                      "Higher sensitivity detects more avocados but may have false positives" : 
+                      detectionSensitivity === 0.2 ? 
+                        "Lower sensitivity is more strict but may miss some avocados" :
+                        "Balanced sensitivity for reliable avocado detection"
+                    }
+                  </div>
                 </div>
               )}
             </div>
