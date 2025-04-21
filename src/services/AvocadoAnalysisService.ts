@@ -1,3 +1,4 @@
+
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -873,4 +874,259 @@ export class AvocadoAnalysisService {
         // End of spot
         inSpot = false;
         spotCount++;
-        if (currentSpotSize >
+        if (currentSpotSize > 3) {
+          largeSpotCount++;
+        }
+      }
+      
+      lastValue = brightness;
+      totalPixels++;
+    }
+    
+    // Calculate spot percentage
+    const spotPercentage = (spotCount / (totalPixels / 100)) * 2; // Adjusted for sampling
+    
+    // Return the analysis
+    return {
+      spotCount,
+      largeSpotCount,
+      spotPercentage: Math.min(100, spotPercentage) // Cap at 100%
+    };
+  }
+
+  /**
+   * Convert RGB to HSL
+   */
+  private static rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      
+      h *= 60;
+    }
+    
+    return [h, s * 100, l * 100];
+  }
+
+  /**
+   * Check for disease indicators in the classification results
+   */
+  private static checkForDisease(predictions: ClassificationPrediction[]): {
+    hasDisease: boolean,
+    disease?: string,
+    severity?: 'mild' | 'moderate' | 'severe'
+  } {
+    if (!predictions || predictions.length === 0) {
+      return { hasDisease: false };
+    }
+    
+    // Search for disease pattern keywords in the predictions
+    for (const pattern of DISEASE_PATTERNS) {
+      for (const prediction of predictions) {
+        const lowerClassName = prediction.className.toLowerCase();
+        
+        for (const keyword of pattern.keywords) {
+          if (lowerClassName.includes(keyword) && prediction.probability > 0.15) {
+            return {
+              hasDisease: true,
+              disease: pattern.disease,
+              severity: pattern.severity
+            };
+          }
+        }
+      }
+    }
+    
+    return { hasDisease: false };
+  }
+
+  /**
+   * Determine the ripeness of the avocado based on color and spots
+   */
+  private static determineRipeness(
+    colorAnalysis: {
+      dominant: { hue: number, saturation: number, lightness: number },
+      distribution: { green: number, brown: number, dark: number, yellow: number }
+    },
+    spotAnalysis: {
+      spotCount: number,
+      largeSpotCount: number,
+      spotPercentage: number
+    }
+  ): {
+    ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten',
+    freshness: number,
+    details: {
+      color: string,
+      texture: string,
+      spotting: string,
+      firmness: string
+    }
+  } {
+    // Extract color information
+    const { distribution, dominant } = colorAnalysis;
+    
+    // Extract spot information - fixed reference to spotAnalysis
+    const { spotPercentage, largeSpotCount } = spotAnalysis;
+    
+    // Determine ripeness based on color distribution
+    let ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten' = 'perfect';
+    let freshness = 80; // Start with a baseline
+    
+    // More accurate ripeness determination based on color distribution
+    if (distribution.green > 50 && distribution.brown < 20) {
+      ripeness = 'underripe';
+      freshness = 85;
+    } else if (distribution.green > 30 && distribution.brown < 40) {
+      ripeness = 'perfect';
+      freshness = 90;
+    } else if ((distribution.brown > 40 && distribution.brown < 60) || distribution.dark > 25) {
+      ripeness = 'overripe';
+      freshness = 70;
+    } else if (distribution.brown > 60 || distribution.dark > 40) {
+      ripeness = 'rotten';
+      freshness = 50;
+    }
+    
+    // Factor in yellow color for underripe avocados
+    if (distribution.yellow > 25 && distribution.green > 15) {
+      ripeness = 'underripe';
+      freshness = Math.min(freshness, 85);
+    }
+    
+    // Factor in spots more accurately - fixed reference to spotAnalysis.spotPercentage
+    if (spotPercentage > 12 || largeSpotCount > 8) { 
+      // Many spots or large spots indicate overripeness or rotting
+      if (ripeness === 'overripe' || distribution.dark > 35) {
+        ripeness = 'rotten';
+        freshness = Math.max(20, freshness - 40); // Significant impact
+      } else {
+        ripeness = 'overripe';
+        freshness = Math.max(50, freshness - 20);
+      }
+    } else if (spotPercentage > 4) {
+      // Some spots may indicate overripeness
+      if (ripeness === 'perfect') {
+        ripeness = 'overripe';
+        freshness = Math.max(60, freshness - 15);
+      }
+    }
+    
+    // Generate detailed descriptions
+    const details = this.generateDetails(ripeness, distribution, spotPercentage);
+    
+    return {
+      ripeness,
+      freshness,
+      details
+    };
+  }
+
+  /**
+   * Generate detailed descriptions based on the ripeness state
+   */
+  private static generateDetails(
+    ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten',
+    colorDistribution: { green: number, brown: number, dark: number, yellow: number },
+    spotPercentage: number
+  ): {
+    color: string,
+    texture: string,
+    spotting: string,
+    firmness: string
+  } {
+    let color, texture, spotting, firmness;
+    
+    // Color description
+    if (ripeness === 'underripe') {
+      color = colorDistribution.yellow > 25 
+        ? "Yellowy-green skin color" 
+        : "Bright green skin color";
+    } else if (ripeness === 'perfect') {
+      color = colorDistribution.dark > 15 
+        ? "Dark green to blackish skin" 
+        : "Deep green skin with slight darkening";
+    } else if (ripeness === 'overripe') {
+      color = colorDistribution.brown > 30 
+        ? "Predominantly brown skin" 
+        : "Dark skin with brown patches";
+    } else {
+      color = colorDistribution.dark > 40 
+        ? "Very dark, almost black skin" 
+        : "Excessively brown or mottled skin";
+    }
+    
+    // Texture description
+    if (ripeness === 'underripe') {
+      texture = "Firm, smooth texture";
+    } else if (ripeness === 'perfect') {
+      texture = "Slightly yielding, even texture";
+    } else if (ripeness === 'overripe') {
+      texture = "Soft texture with some uneven spots";
+    } else {
+      texture = "Very soft with uneven, potentially mushy texture";
+    }
+    
+    // Spot description
+    if (spotPercentage < 2) {
+      spotting = "No visible spots or blemishes";
+    } else if (spotPercentage < 5) {
+      spotting = "Minimal spotting";
+    } else if (spotPercentage < 10) {
+      spotting = "Moderate spotting across the surface";
+    } else {
+      spotting = "Significant spotting and potential surface damage";
+    }
+    
+    // Firmness description based on ripeness
+    if (ripeness === 'underripe') {
+      firmness = "Very firm to the touch";
+    } else if (ripeness === 'perfect') {
+      firmness = "Gently yields to pressure";
+    } else if (ripeness === 'overripe') {
+      firmness = "Easily yields to light pressure";
+    } else {
+      firmness = "Excessively soft or mushy";
+    }
+    
+    return {
+      color,
+      texture,
+      spotting,
+      firmness
+    };
+  }
+
+  /**
+   * Create a default result object
+   */
+  private static createDefaultResult(isAvocado: boolean): AvocadoAnalysisResult {
+    return {
+      isAvocado,
+      ripeness: 'perfect',
+      confidence: isAvocado ? 0.7 : 0,
+      freshness: isAvocado ? 80 : 0,
+      details: {
+        color: "Green skin with some darkening",
+        texture: "Even texture throughout",
+        spotting: "Minimal spotting",
+        firmness: "Gently yields to pressure"
+      },
+      isRotten: false
+    };
+  }
+}
