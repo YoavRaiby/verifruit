@@ -1,6 +1,6 @@
-
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
+import { removeBackground, loadImage } from '../utils/imageProcessing';
 
 // Define interfaces
 interface AvocadoAnalysisResult {
@@ -19,7 +19,7 @@ interface AvocadoAnalysisResult {
   severity?: 'mild' | 'moderate' | 'severe';
 }
 
-// Define the classification prediction interface that's missing from the mobilenet package
+// Define our own interface for classification predictions
 interface ClassificationPrediction {
   className: string;
   probability: number;
@@ -55,7 +55,8 @@ const COLOR_RANGES = {
 
 // Keywords that might indicate avocado in the image classification results
 const AVOCADO_KEYWORDS = [
-  'avocado', 'fruit', 'alligator pear', 'green', 'food', 'vegetable'
+  'avocado', 'fruit', 'alligator pear', 'green', 'food', 'vegetable',
+  'produce', 'pear', 'aguacate', 'superfood', 'healthy'
 ];
 
 // Disease pattern keywords to look for in classification results
@@ -70,6 +71,7 @@ export class AvocadoAnalysisService {
   private static model: mobilenet.MobileNet | null = null;
   private static isModelLoading: boolean = false;
   private static modelLoadPromise: Promise<mobilenet.MobileNet> | null = null;
+  private static useBackgroundRemoval: boolean = true;
 
   /**
    * Load the MobileNet model once and cache it
@@ -104,38 +106,60 @@ export class AvocadoAnalysisService {
   }
 
   /**
+   * Toggle background removal feature
+   */
+  static toggleBackgroundRemoval(enable: boolean): void {
+    this.useBackgroundRemoval = enable;
+    console.log(`Background removal ${enable ? 'enabled' : 'disabled'}`);
+  }
+
+  /**
    * Analyze an avocado image and return detailed results
    */
   static async analyzeAvocado(imageData: string): Promise<AvocadoAnalysisResult> {
     try {
-      // Create an image element from the data URL
-      const img = new Image();
-      img.src = imageData;
+      console.log('Starting avocado analysis with enhanced preprocessing');
       
-      // Wait for the image to load
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-      });
+      // Create an image element from the data URL
+      const img = await loadImage(imageData);
+      
+      // If background removal is enabled, process the image
+      let processedImageData = imageData;
+      let processedImg = img;
+      
+      if (this.useBackgroundRemoval) {
+        try {
+          console.log('Attempting to remove image background before analysis');
+          processedImageData = await removeBackground(img);
+          processedImg = await loadImage(processedImageData);
+          console.log('Background removed successfully');
+        } catch (error) {
+          console.error('Background removal failed, falling back to original image:', error);
+          processedImg = img;
+        }
+      }
 
       // Load the model
       const model = await this.getModel();
 
       // Classify the image
-      const predictions = await model.classify(img);
-      console.log('MobileNet predictions:', predictions);
+      const predictions = await model.classify(processedImg);
+      console.log('MobileNet predictions for processed image:', predictions);
 
-      // Check if the image contains an avocado
-      const isAvocado = this.isImageAvocado(predictions as ClassificationPrediction[]);
+      // Check if the image contains an avocado with enhanced logic
+      const avocadoCheckResult = this.isImageAvocado(predictions as ClassificationPrediction[]);
       
       // If not an avocado, return early with default values
-      if (!isAvocado) {
+      if (!avocadoCheckResult.isAvocado) {
+        console.log('Image is not an avocado, confidence:', avocadoCheckResult.confidence);
         return this.createDefaultResult(false);
       }
 
+      console.log('Image identified as avocado with confidence:', avocadoCheckResult.confidence);
+
       // Analyze the image for color, texture, and disease
-      const colorAnalysis = await this.analyzeColors(img);
-      const spotAnalysis = await this.analyzeSpots(img);
+      const colorAnalysis = await this.analyzeColors(processedImg);
+      const spotAnalysis = await this.analyzeSpots(processedImg);
       
       // Determine ripeness based on color and spots
       const { ripeness, freshness, details } = this.determineRipeness(colorAnalysis, spotAnalysis);
@@ -148,7 +172,7 @@ export class AvocadoAnalysisService {
         isAvocado: true,
         ripeness,
         freshness,
-        confidence: 0.85 + (Math.random() * 0.14), // High confidence for real analysis
+        confidence: avocadoCheckResult.confidence, // Use the actual confidence from detection
         details,
         isRotten: ripeness === 'rotten' || diseaseCheck.hasDisease,
         disease: diseaseCheck.hasDisease ? diseaseCheck.disease : undefined,
@@ -164,23 +188,54 @@ export class AvocadoAnalysisService {
   /**
    * Check if the image classification results indicate an avocado
    */
-  private static isImageAvocado(predictions: ClassificationPrediction[]): boolean {
+  private static isImageAvocado(predictions: ClassificationPrediction[]): {isAvocado: boolean, confidence: number} {
     // Check for exact avocado class
-    const exactMatch = predictions.some(p => 
-      p.className.toLowerCase().includes('avocado') && p.probability > 0.3
+    const exactMatch = predictions.find(p => 
+      p.className.toLowerCase().includes('avocado')
     );
     
-    if (exactMatch) return true;
+    if (exactMatch && exactMatch.probability > 0.25) {
+      return {isAvocado: true, confidence: exactMatch.probability};
+    }
     
-    // Check for keywords in the top predictions
-    const keywordMatches = predictions
-      .filter(p => p.probability > 0.1)
-      .some(p => {
-        const lowerClassName = p.className.toLowerCase();
-        return AVOCADO_KEYWORDS.some(keyword => lowerClassName.includes(keyword));
+    // Check for keywords in the top predictions with weighted scoring
+    let totalScore = 0;
+    const topPredictions = predictions.slice(0, 5); // Consider only top 5 predictions
+    
+    topPredictions.forEach(prediction => {
+      const lowerClassName = prediction.className.toLowerCase();
+      
+      AVOCADO_KEYWORDS.forEach(keyword => {
+        if (lowerClassName.includes(keyword)) {
+          // Weight the score based on the keyword relevance and prediction probability
+          const keywordWeight = keyword === 'avocado' ? 2.0 : 
+                              (keyword === 'fruit' || keyword === 'food') ? 0.5 : 0.3;
+          totalScore += prediction.probability * keywordWeight;
+        }
       });
+    });
     
-    return keywordMatches;
+    // Consider color-based heuristics from predictions
+    const greenRelatedTerms = ['green', 'greenery', 'vegetable'];
+    topPredictions.forEach(prediction => {
+      const lowerClassName = prediction.className.toLowerCase();
+      greenRelatedTerms.forEach(term => {
+        if (lowerClassName.includes(term)) {
+          totalScore += prediction.probability * 0.2;
+        }
+      });
+    });
+    
+    console.log('Avocado detection score:', totalScore);
+    
+    // Using a lower threshold with our improved scoring system
+    const isAvocado = totalScore > 0.15;
+    const confidence = 0.5 + (totalScore * 2); // Scale up for UI confidence display
+    
+    return {
+      isAvocado,
+      confidence: Math.min(0.98, Math.max(0.6, confidence)) // Clamp between 0.6 and 0.98
+    };
   }
 
   /**

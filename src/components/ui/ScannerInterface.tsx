@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
@@ -26,6 +26,9 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  const [processingEnhanced, setProcessingEnhanced] = useState(false);
+  const [backgroundRemovalEnabled, setBackgroundRemovalEnabled] = useState(true);
 
   useEffect(() => {
     setImagePreview(null);
@@ -72,13 +75,15 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         .then(() => {
           setModelLoading(false);
           console.log('Avocado analysis model preloaded successfully');
+          // Set background removal based on state
+          AvocadoAnalysisService.toggleBackgroundRemoval(backgroundRemovalEnabled);
         })
         .catch(error => {
           setModelLoading(false);
           console.error('Error preloading avocado analysis model:', error);
         });
     }
-  }, [selectedProduce]);
+  }, [selectedProduce, backgroundRemovalEnabled]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -114,7 +119,13 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     
     try {
       if (imagePreview) {
+        if (produceType === 'avocado') {
+          setProcessingEnhanced(true);
+        }
+        
         const qualityResult = await ProduceQualityService.checkQuality(imagePreview, produceType);
+        
+        setProcessingEnhanced(false);
         
         const resultData = {
           name: getProduceName(produceType),
@@ -148,6 +159,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       }
     } catch (error) {
       console.error("Error analyzing produce:", error);
+      setProcessingEnhanced(false);
       
       toast({
         title: "Analysis failed",
@@ -158,6 +170,18 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       
       handleActivateDemoMode();
     }
+  };
+
+  const toggleBackgroundRemoval = () => {
+    const newValue = !backgroundRemovalEnabled;
+    setBackgroundRemovalEnabled(newValue);
+    AvocadoAnalysisService.toggleBackgroundRemoval(newValue);
+    
+    toast({
+      title: `Background removal ${newValue ? 'enabled' : 'disabled'}`,
+      description: `Images will ${newValue ? 'now' : 'no longer'} have backgrounds removed before analysis`,
+      duration: 2000,
+    });
   };
   
   const saveScanToHistory = (produceType: string, produceName: string, freshness: string) => {
@@ -460,10 +484,19 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               </p>
               
               {selectedProduce === 'avocado' && (
-                <p className="text-white/70 mt-2 text-xs flex items-center gap-1.5">
-                  <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600 animate-pulse" />
-                  Using AI for accurate avocado analysis
-                </p>
+                <div className="flex flex-col items-center">
+                  <p className="text-white/70 mt-2 text-xs flex items-center gap-1.5">
+                    <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-400 animate-pulse" />
+                    Using AI for accurate avocado analysis
+                  </p>
+                  
+                  {processingEnhanced && (
+                    <p className="text-white/70 mt-1 text-xs flex items-center gap-1.5">
+                      <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400 animate-pulse" />
+                      Enhancing image to isolate produce
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -587,7 +620,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               </Button>
             </div>
             
-            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex flex-col items-center justify-center">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
                 {modelLoading && selectedProduce === 'avocado' ? (
                   <>
@@ -600,13 +633,27 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                     <span>
                       {selectedProduce ? 
                         selectedProduce === 'avocado' ? 
-                          `Ready to analyze ${getProduceName(selectedProduce)} with AI` :
+                          `Ready to analyze ${getProduceName(selectedProduce)} with enhanced AI` :
                           `Ready to analyze ${getProduceName(selectedProduce)}` :
                         "Select a produce type first for best results"}
                     </span>
                   </>
                 )}
               </div>
+              
+              {selectedProduce === 'avocado' && !modelLoading && (
+                <div className="mt-2 flex items-center">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="h-7 text-xs px-2 text-indigo-700"
+                    onClick={toggleBackgroundRemoval}
+                  >
+                    <ImageIcon className="mr-1 h-3 w-3" />
+                    Background removal: {backgroundRemovalEnabled ? 'ON' : 'OFF'}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}
