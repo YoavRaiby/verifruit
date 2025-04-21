@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
     react({
       jsxImportSource: 'react',
       tsDecorators: true,
-      jsxRuntime: 'automatic',
+      // Removed jsxRuntime as it's not a valid option
     }),
     mode === 'development' &&
     componentTagger(),
