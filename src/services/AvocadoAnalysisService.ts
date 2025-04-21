@@ -1,4 +1,3 @@
-
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -18,6 +17,7 @@ interface AvocadoAnalysisResult {
   isRotten: boolean;
   disease?: string;
   severity?: 'mild' | 'moderate' | 'severe';
+  rawPredictions?: ClassificationPrediction[]; // Added rawPredictions as optional property
 }
 
 // Define our own interface for classification predictions
@@ -251,8 +251,7 @@ export class AvocadoAnalysisService {
       console.error('Error analyzing avocado image:', error);
       // Fallback to default result in case of error
       return {
-        ...this.createDefaultResult(true),
-        rawPredictions: [] // Add empty rawPredictions to fix the type issue
+        ...this.createDefaultResult(true)
       };
     }
   }
