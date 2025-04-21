@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Globe } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
 import type { ScanRecord } from "./RecentScans";
 import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
+import AnalysisResults from "./AnalysisResults";
 
 interface ScannerInterfaceProps {
   selectedCategory: string;
@@ -19,6 +20,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const [results, setResults] = useState<any | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -72,6 +74,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         if (e.target && typeof e.target.result === 'string') {
           setImagePreview(e.target.result);
           startScanning();
+          setIsDemo(false);
           
           toast({
             title: "Image uploaded successfully",
@@ -107,7 +110,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           tips: qualityResult.tips,
           slug: produceType,
           details: qualityResult.details,
-          isCorrectProduce: qualityResult.isCorrectProduce
+          isCorrectProduce: qualityResult.isCorrectProduce,
+          isDemo: isDemo
         };
         
         setResults(resultData);
@@ -208,6 +212,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             videoRef.current.play()
               .then(() => {
                 setCameraActive(true);
+                setIsDemo(false);
                 toast({
                   title: "Camera activated",
                   description: "Position your produce clearly in frame",
@@ -264,6 +269,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           setImagePreview(imageDataUrl);
           startScanning();
           stopCamera();
+          setIsDemo(false);
           
           toast({
             title: "Photo captured",
@@ -313,10 +319,11 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     const produceImage = getProduceImage(produceType);
     
     setImagePreview(produceImage);
+    setIsDemo(true);
     startScanning();
     
     toast({
-      title: "Demo mode",
+      title: "Demo mode activated",
       description: "Using sample image for demonstration",
       duration: 3000,
     });
@@ -329,6 +336,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       fileInputRef.current.value = '';
     }
     stopCamera();
+    setIsDemo(false);
     
     toast({
       title: "Scanner reset",
@@ -440,6 +448,15 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         
         {results ? (
           <div className="p-4 sm:p-6 animate-fade-in">
+            {isDemo && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4 flex items-center gap-2">
+                <Globe className="text-amber-500 h-4 w-4 flex-shrink-0" />
+                <p className="text-amber-800 text-xs">
+                  <span className="font-medium">Demo Mode:</span> This is a simulated analysis for demonstration purposes.
+                </p>
+              </div>
+            )}
+            
             <div className="flex items-center justify-between mb-4 sm:mb-6">
               <h3 className="text-xl sm:text-2xl font-semibold">{results.name}</h3>
               
@@ -556,11 +573,22 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               </Button>
             </div>
             
-            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
                 <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>{selectedProduce ? `Ready to analyze ${getProduceName(selectedProduce)}` : "Select a produce type first for best results"}</span>
               </div>
+              
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleActivateDemoMode}
+                className="text-xs text-muted-foreground hover:text-foreground"
+                disabled={!selectedProduce}
+              >
+                <Globe className="mr-1.5 h-3.5 w-3.5" />
+                Demo Mode
+              </Button>
             </div>
           </div>
         )}
@@ -570,4 +598,3 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
 };
 
 export default ScannerInterface;
-
