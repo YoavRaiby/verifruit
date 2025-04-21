@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -104,8 +103,8 @@ const ScannerInterface: React.FC<ScannerInterfaceProps> = ({ selectedCategory, s
     
     const fakeResults = {
       produceType: selectedProduce || "Unknown",
-      freshness: ["Perfect", "Good", "Okay"][Math.floor(Math.random() * 3)],
-      ripeness: ["Ripe", "Underripe", "Overripe"][Math.floor(Math.random() * 3)],
+      freshness: "95%",
+      isCorrectProduce: true,
       details: {
         color: "Vibrant",
         texture: "Firm",
@@ -274,7 +273,13 @@ const ScannerInterface: React.FC<ScannerInterfaceProps> = ({ selectedCategory, s
       
       {/* Analysis Results Section */}
       {analysisResults && (
-        <AnalysisResults results={analysisResults} onReset={handleReset} />
+        <AnalysisResults 
+          results={analysisResults} 
+          freshness={analysisResults.freshness} 
+          isCorrectProduce={analysisResults.isCorrectProduce}
+          details={analysisResults.details}
+          onReset={handleReset} 
+        />
       )}
     </div>
   );
