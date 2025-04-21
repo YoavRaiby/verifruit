@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon, BarChart, Beaker } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
 import type { ScanRecord } from "./RecentScans";
 import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
+import { AvocadoAnalysisService } from "@/services/AvocadoAnalysisService";
 
 interface ScannerInterfaceProps {
   selectedCategory: string;
@@ -19,11 +20,17 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const [results, setResults] = useState<any | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
+  const [modelLoading, setModelLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  const [processingEnhanced, setProcessingEnhanced] = useState(false);
+  const [backgroundRemovalEnabled, setBackgroundRemovalEnabled] = useState(true);
+  const [detectionSensitivity, setDetectionSensitivity] = useState(0.15);
+  const [debugMode, setDebugMode] = useState(false);
 
   useEffect(() => {
     setImagePreview(null);
@@ -63,6 +70,26 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     };
   }, []);
 
+  useEffect(() => {
+    if (selectedProduce === 'avocado') {
+      setModelLoading(true);
+      AvocadoAnalysisService.getModel()
+        .then(() => {
+          setModelLoading(false);
+          console.log('Avocado analysis model preloaded successfully');
+          AvocadoAnalysisService.toggleBackgroundRemoval(backgroundRemovalEnabled);
+          AvocadoAnalysisService.setConfidenceThreshold(detectionSensitivity);
+          if (typeof AvocadoAnalysisService.toggleDebugMode === 'function') {
+            AvocadoAnalysisService.toggleDebugMode(debugMode);
+          }
+        })
+        .catch(error => {
+          setModelLoading(false);
+          console.error('Error preloading avocado analysis model:', error);
+        });
+    }
+  }, [selectedProduce, backgroundRemovalEnabled, detectionSensitivity, debugMode]);
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
@@ -97,7 +124,13 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     
     try {
       if (imagePreview) {
+        if (produceType === 'avocado') {
+          setProcessingEnhanced(true);
+        }
+        
         const qualityResult = await ProduceQualityService.checkQuality(imagePreview, produceType);
+        
+        setProcessingEnhanced(false);
         
         const resultData = {
           name: getProduceName(produceType),
@@ -131,6 +164,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       }
     } catch (error) {
       console.error("Error analyzing produce:", error);
+      setProcessingEnhanced(false);
       
       toast({
         title: "Analysis failed",
@@ -141,6 +175,31 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       
       handleActivateDemoMode();
     }
+  };
+
+  const toggleBackgroundRemoval = () => {
+    const newValue = !backgroundRemovalEnabled;
+    setBackgroundRemovalEnabled(newValue);
+    AvocadoAnalysisService.toggleBackgroundRemoval(newValue);
+    
+    toast({
+      title: `Background removal ${newValue ? 'enabled' : 'disabled'}`,
+      description: `Images will ${newValue ? 'now' : 'no longer'} have backgrounds removed before analysis`,
+      duration: 2000,
+    });
+  };
+  
+  const adjustDetectionSensitivity = (value: number) => {
+    setDetectionSensitivity(value);
+    AvocadoAnalysisService.setConfidenceThreshold(value);
+    
+    toast({
+      title: "Detection sensitivity adjusted",
+      description: value < 0.15 ? 
+        "Lower sensitivity may detect more avocados but with more false positives" : 
+        "Higher sensitivity is more strict but may miss some avocados",
+      duration: 2000,
+    });
   };
   
   const saveScanToHistory = (produceType: string, produceName: string, freshness: string) => {
@@ -349,6 +408,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
       avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
+      "avocado-sample-1": "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png",
+      "avocado-sample-2": "/lovable-uploads/55d38922-2712-4cee-b869-a652d462cd94.png",
       apple: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=600&q=80",
       banana: "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80",
       tomato: "https://images.unsplash.com/photo-1561136594-7f68413baa99?auto=format&fit=crop&w=600&q=80",
@@ -357,6 +418,41 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     };
     
     return imageMap[slug] || imageMap.default;
+  };
+
+  const handleTestSampleImage = (sampleType: string) => {
+    if (!selectedProduce) {
+      toast({
+        title: "Please select a produce type",
+        description: "Select a fruit or vegetable before testing sample images",
+        duration: 3000,
+      });
+      return;
+    }
+    
+    const sampleImage = getProduceImage(sampleType);
+    
+    setImagePreview(sampleImage);
+    startScanning();
+    
+    toast({
+      title: "Test sample loaded",
+      description: "Analyzing sample image",
+      duration: 3000,
+    });
+  };
+
+  const toggleDebugMode = () => {
+    const newDebugMode = !debugMode;
+    setDebugMode(newDebugMode);
+    if (typeof AvocadoAnalysisService.toggleDebugMode === "function") {
+      AvocadoAnalysisService.toggleDebugMode(newDebugMode);
+    }
+
+    toast({
+      title: `Debug mode ${newDebugMode ? "enabled" : "disabled"}`,
+      duration: 2000,
+    });
   };
 
   return (
@@ -377,6 +473,13 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <p className="text-slate-300 mb-2 sm:mb-4 max-w-xs mx-auto text-sm sm:text-base">
                 Take a clear photo to analyze freshness and ripeness instantly
               </p>
+              
+              {modelLoading && selectedProduce === 'avocado' && (
+                <div className="mt-3 flex items-center justify-center gap-2 text-amber-300 text-sm animate-pulse">
+                  <Brain className="h-4 w-4" />
+                  <span>Loading AI model...</span>
+                </div>
+              )}
             </div>
           )}
           
@@ -434,6 +537,22 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <p className="text-white mt-4 font-medium text-sm sm:text-base">
                 {selectedProduce ? `Analyzing ${getProduceName(selectedProduce)}...` : "Analyzing image..."}
               </p>
+              
+              {selectedProduce === 'avocado' && (
+                <div className="flex flex-col items-center">
+                  <p className="text-white/70 mt-2 text-xs flex items-center gap-1.5">
+                    <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-400 animate-pulse" />
+                    Using AI for accurate avocado analysis
+                  </p>
+                  
+                  {processingEnhanced && (
+                    <p className="text-white/70 mt-1 text-xs flex items-center gap-1.5">
+                      <ImageIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400 animate-pulse" />
+                      Enhancing image to isolate produce
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -533,7 +652,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <Button 
                 variant="outline" 
                 className="flex-1 text-xs sm:text-sm relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
-                disabled={!selectedProduce}
+                disabled={!selectedProduce || modelLoading}
               >
                 <input
                   ref={fileInputRef}
@@ -541,7 +660,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                   accept="image/*"
                   onChange={handleFileSelect}
                   className="absolute inset-0 opacity-0 cursor-pointer"
-                  disabled={!selectedProduce}
+                  disabled={!selectedProduce || modelLoading}
                 />
                 <Upload className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
                 Upload Photo
@@ -549,18 +668,116 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               <Button 
                 className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
                 onClick={handleActivateCamera}
-                disabled={!selectedProduce}
+                disabled={!selectedProduce || modelLoading}
               >
                 <Camera className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Take Photo
               </Button>
             </div>
             
-            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
-              <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
-                <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                <span>{selectedProduce ? `Ready to analyze ${getProduceName(selectedProduce)}` : "Select a produce type first for best results"}</span>
+            {selectedProduce === 'avocado' && (
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <div className="text-xs sm:text-sm text-muted-foreground mb-2">Test with sample images:</div>
+                <div className="flex flex-wrap gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={() => handleTestSampleImage("avocado-sample-1")}
+                  >
+                    Sample 1 (Green)
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={() => handleTestSampleImage("avocado-sample-2")}
+                  >
+                    Sample 2 (Diseased)
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={handleActivateDemoMode}
+                  >
+                    Demo
+                  </Button>
+                </div>
               </div>
+            )}
+            
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex flex-col items-center justify-center">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                {modelLoading && selectedProduce === 'avocado' ? (
+                  <>
+                    <Brain className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600 animate-pulse" />
+                    <span>Loading AI model for enhanced avocado analysis...</span>
+                  </>
+                ) : (
+                  <>
+                    <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>
+                      {selectedProduce ? 
+                        selectedProduce === 'avocado' ? 
+                          `Ready to analyze ${getProduceName(selectedProduce)} with enhanced AI` :
+                          `Ready to analyze ${getProduceName(selectedProduce)}` :
+                        "Select a produce type first for best results"}
+                    </span>
+                  </>
+                )}
+              </div>
+              
+              {selectedProduce === 'avocado' && !modelLoading && (
+                <div className="mt-2 flex flex-col items-center gap-2 w-full">
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={toggleBackgroundRemoval}
+                    >
+                      <ImageIcon className="mr-1 h-3 w-3" />
+                      Background removal: {backgroundRemovalEnabled ? 'ON' : 'OFF'}
+                    </Button>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={() => adjustDetectionSensitivity(
+                        detectionSensitivity === 0.15 ? 0.1 : 
+                        detectionSensitivity === 0.1 ? 0.2 : 0.15
+                      )}
+                    >
+                      <BarChart className="mr-1 h-3 w-3" />
+                      Sensitivity: {
+                        detectionSensitivity === 0.1 ? 'HIGH' : 
+                        detectionSensitivity === 0.2 ? 'LOW' : 'NORMAL'
+                      }
+                    </Button>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={toggleDebugMode}
+                    >
+                      <Beaker className="mr-1 h-3 w-3" />
+                      Debug: {debugMode ? 'ON' : 'OFF'}
+                    </Button>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {detectionSensitivity === 0.1 ? 
+                      "Higher sensitivity detects more avocados but may have false positives" : 
+                      detectionSensitivity === 0.2 ? 
+                        "Lower sensitivity is more strict but may miss some avocados" :
+                        "Balanced sensitivity for reliable avocado detection"
+                    }
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -570,4 +787,3 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
 };
 
 export default ScannerInterface;
-
