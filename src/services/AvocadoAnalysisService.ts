@@ -19,6 +19,12 @@ interface AvocadoAnalysisResult {
   severity?: 'mild' | 'moderate' | 'severe';
 }
 
+// Define the classification prediction interface that's missing from the mobilenet package
+interface ClassificationPrediction {
+  className: string;
+  probability: number;
+}
+
 // Color ranges for different ripeness states
 const COLOR_RANGES = {
   underripe: {
@@ -120,7 +126,7 @@ export class AvocadoAnalysisService {
       console.log('MobileNet predictions:', predictions);
 
       // Check if the image contains an avocado
-      const isAvocado = this.isImageAvocado(predictions);
+      const isAvocado = this.isImageAvocado(predictions as ClassificationPrediction[]);
       
       // If not an avocado, return early with default values
       if (!isAvocado) {
@@ -135,7 +141,7 @@ export class AvocadoAnalysisService {
       const { ripeness, freshness, details } = this.determineRipeness(colorAnalysis, spotAnalysis);
       
       // Check for disease indicators in the classification results
-      const diseaseCheck = this.checkForDisease(predictions);
+      const diseaseCheck = this.checkForDisease(predictions as ClassificationPrediction[]);
       
       // Combine all results
       return {
@@ -158,7 +164,7 @@ export class AvocadoAnalysisService {
   /**
    * Check if the image classification results indicate an avocado
    */
-  private static isImageAvocado(predictions: mobilenet.ClassificationPrediction[]): boolean {
+  private static isImageAvocado(predictions: ClassificationPrediction[]): boolean {
     // Check for exact avocado class
     const exactMatch = predictions.some(p => 
       p.className.toLowerCase().includes('avocado') && p.probability > 0.3
@@ -468,7 +474,7 @@ export class AvocadoAnalysisService {
   /**
    * Check for signs of disease in classification results
    */
-  private static checkForDisease(predictions: mobilenet.ClassificationPrediction[]): {
+  private static checkForDisease(predictions: ClassificationPrediction[]): {
     hasDisease: boolean,
     disease?: string,
     severity?: 'mild' | 'moderate' | 'severe'
