@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Check, X, AlertCircle, Info, Trash2, Leaf } from "lucide-react";
+import { Check, X, AlertCircle, Info, Trash2, Leaf, ShieldAlert } from "lucide-react";
 import { 
   Tooltip,
   TooltipContent,
@@ -43,7 +43,8 @@ const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResul
   const getStatusIcon = (percentage: number) => {
     if (percentage >= 75) return <Check className="h-4 w-4 sm:h-5 sm:w-5" />;
     if (percentage >= 50) return <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5" />;
-    return <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />;
+    if (percentage >= 30) return <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5" />;
+    return <ShieldAlert className="h-4 w-4 sm:h-5 sm:w-5" />;
   };
   
   const getStatusLabel = (percentage: number) => {
@@ -75,17 +76,29 @@ const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResul
     );
   }
   
-  // For very poor freshness (potentially rotten)
+  // For potentially unsafe produce (rotten or with disease)
   if (freshnessPercentage < 40) {
+    const isDiseased = details?.spotting.toLowerCase().includes("fungal") || 
+                       details?.spotting.toLowerCase().includes("disease") ||
+                       details?.texture.toLowerCase().includes("disease");
+                       
     return (
       <div className="space-y-4">
         <div className="rounded-lg border border-red-300 bg-red-50 p-4">
           <div className="flex items-center gap-3 mb-2">
-            <Trash2 className="text-red-600 h-5 w-5 flex-shrink-0" />
-            <h3 className="font-medium text-red-700">Potentially Unsafe Produce</h3>
+            {isDiseased ? (
+              <ShieldAlert className="text-red-600 h-5 w-5 flex-shrink-0" />
+            ) : (
+              <Trash2 className="text-red-600 h-5 w-5 flex-shrink-0" />
+            )}
+            <h3 className="font-medium text-red-700">
+              {isDiseased ? "Unsafe - Disease Detected" : "Potentially Unsafe Produce"}
+            </h3>
           </div>
           <p className="mb-3 text-sm text-red-600">
-            This produce appears to be past its prime and may not be safe for consumption.
+            {isDiseased 
+              ? "This produce shows signs of disease or fungal infection and should not be consumed."
+              : "This produce appears to be past its prime and may not be safe for consumption."}
           </p>
           
           <div className="flex justify-between items-center mb-2">
