@@ -26,23 +26,23 @@ interface ClassificationPrediction {
   probability: number;
 }
 
-// Color ranges for different ripeness states - adjusted for more generous detection
+// Color ranges for different ripeness states - based on research of actual avocado colors
 const COLOR_RANGES = {
   underripe: {
-    hueMin: 75, // Green
-    hueMax: 160,
-    satMin: 15,
+    hueMin: 80, // Green
+    hueMax: 140,
+    satMin: 20,
     satMax: 100
   },
   perfect: {
-    hueMin: 40, // Dark green to almost black - widened range
-    hueMax: 110,
+    hueMin: 50, // Dark green to almost black
+    hueMax: 100,
     satMin: 10,
-    satMax: 80
+    satMax: 60
   },
   overripe: {
     hueMin: 20, // Brown tones
-    hueMax: 70, // Extended range
+    hueMax: 60,
     satMin: 10,
     satMax: 70
   },
@@ -54,44 +54,30 @@ const COLOR_RANGES = {
   }
 };
 
-// Enhanced keywords that might indicate avocado in the image classification results
-// Expanded with more synonyms and variations for better matching
+// Keywords that might indicate avocado in the image classification results
 const AVOCADO_KEYWORDS = [
   'avocado', 'fruit', 'alligator pear', 'green', 'food', 'vegetable',
   'produce', 'pear', 'aguacate', 'superfood', 'healthy', 'hass',
   'green fruit', 'guacamole', 'tropical fruit', 'california', 'florida',
-  'green vegetable', 'persea americana', 'green', 'pear-shaped', 'egg-shaped',
-  'smooth skin', 'rough skin', 'butter fruit', 'butter pear',
-  // Additional keywords for more robust detection
-  'seed', 'pit', 'flesh', 'creamy', 'fatty', 'ripe', 'unripe', 'mature',
-  'immature', 'organic', 'fresh', 'raw', 'whole', 'half', 'sliced',
-  'mexican', 'food item', 'fresh produce', 'edible', 'oval', 'bumpy',
-  'pebbly', 'nutritious', 'heart-healthy'
+  'green vegetable', 'persea americana'
 ];
 
-// Primary avocado keywords with higher weights - expanded for better direct matching
+// Primary avocado keywords with higher weights
 const PRIMARY_AVOCADO_KEYWORDS = [
-  'avocado', 'hass', 'alligator pear', 'aguacate', 'persea americana', 'butter fruit',
-  'avocado pear', 'palta', 'ahuacatl', 'zaboca', 'hass avocado', 'florida avocado',
-  'california avocado', 'bacon avocado', 'fuerte avocado', 'reed avocado',
-  'green fruit', 'ripe avocado'
+  'avocado', 'hass', 'alligator pear', 'aguacate', 'persea americana'
 ];
 
-// Additional avocado-related classes that might be predicted
-// Expanded to include more potential misclassifications
+// Related classes that might be predicted
 const RELATED_CLASSES = [
-  'fig', 'pear', 'zucchini', 'gourd', 'cucumber', 'bell pepper', 'eggplant',
-  'guava', 'mango', 'papaya', 'lemon', 'lime', 'artichoke', 'kiwi',
-  'pomegranate', 'passionfruit', 'melon', 'squash', 'vegetable', 'fruit',
-  'food', 'produce', 'stone fruit', 'citrus', 'olive', 'pitted fruit'
+  'fig', 'pear', 'zucchini', 'gourd', 'cucumber', 'bell pepper', 'eggplant'
 ];
 
-// Color signature for avocados (typical green to black range) - expanded and refined
+// Color signature for avocados (typical green to black range)
 const AVOCADO_COLOR_SIGNATURE = {
   greenHue: { min: 60, max: 180 },
-  greenSat: { min: 10, max: 100 }, // Lowered min saturation for pale green avocados
-  brownHue: { min: 15, max: 70 },
-  yellowHue: { min: 40, max: 90 }, // Extended range for yellowish avocados
+  greenSat: { min: 15, max: 100 },
+  brownHue: { min: 15, max: 60 },
+  yellowHue: { min: 40, max: 80 },
   darkThreshold: 30 // lightness value below which we consider "dark"
 };
 
@@ -108,7 +94,7 @@ export class AvocadoAnalysisService {
   private static isModelLoading: boolean = false;
   private static modelLoadPromise: Promise<mobilenet.MobileNet> | null = null;
   private static useBackgroundRemoval: boolean = true;
-  private static confidenceThreshold: number = 0.05; // Lowered for better initial detection
+  private static confidenceThreshold: number = 0.15;
   private static debugMode: boolean = true; // Enable debug logging by default
 
   /**
@@ -155,7 +141,7 @@ export class AvocadoAnalysisService {
    * Set confidence threshold for avocado detection
    */
   static setConfidenceThreshold(threshold: number): void {
-    this.confidenceThreshold = Math.max(0.01, Math.min(0.9, threshold)); // Allow much lower threshold
+    this.confidenceThreshold = Math.max(0.05, Math.min(0.9, threshold));
     console.log(`Avocado detection threshold set to ${this.confidenceThreshold}`);
   }
 
@@ -220,14 +206,14 @@ export class AvocadoAnalysisService {
           // Override classification results with color-based detection
           results = {
             ...this.determineRipenessByColor(colorResults),
-            rawPredictions: [] // Add empty rawPredictions to fix the type issue
+            rawPredictions: []
           };
           results.confidence = isColorMatch.confidence;
         } else {
-          // Last resort: try a much lower threshold if nothing else worked
+          // Try a slightly lower threshold if nothing else worked
           const lastChanceResults = this.reviewPredictionsWithLowerThreshold(initialResults.rawPredictions);
           if (lastChanceResults.isAvocado) {
-            if (this.debugMode) console.log('Avocado detected with very low threshold as last resort');
+            if (this.debugMode) console.log('Avocado detected with lower threshold as last resort');
             results = {
               ...results,
               isAvocado: true,
@@ -324,12 +310,12 @@ export class AvocadoAnalysisService {
   }
 
   /**
-   * Last resort check with extremely low threshold
+   * Last resort check with lower threshold
    */
   private static reviewPredictionsWithLowerThreshold(predictions: ClassificationPrediction[]): { isAvocado: boolean, confidence: number } {
-    // Look for any hint of avocado with extremely low threshold
+    // Look for any hint of avocado with lower threshold
     let totalScore = 0;
-    const veryLowThreshold = 0.01;
+    const lowerThreshold = 0.05;
     
     if (!predictions || predictions.length === 0) {
       return { isAvocado: false, confidence: 0 };
@@ -342,7 +328,7 @@ export class AvocadoAnalysisService {
       // Check primary keywords
       PRIMARY_AVOCADO_KEYWORDS.forEach(keyword => {
         if (lowerClassName.includes(keyword)) {
-          totalScore += prediction.probability * 3.0; // Higher weight
+          totalScore += prediction.probability * 2.0;
         }
       });
       
@@ -350,25 +336,20 @@ export class AvocadoAnalysisService {
       AVOCADO_KEYWORDS.forEach(keyword => {
         if (lowerClassName.includes(keyword) && 
             !PRIMARY_AVOCADO_KEYWORDS.includes(keyword)) {
-          totalScore += prediction.probability * 0.7;
+          totalScore += prediction.probability * 0.5;
         }
       });
       
       // Check related classes
       RELATED_CLASSES.forEach(relatedClass => {
         if (lowerClassName.includes(relatedClass)) {
-          totalScore += prediction.probability * 0.3;
+          totalScore += prediction.probability * 0.2;
         }
       });
-      
-      // Add tiny score for just being green or food
-      if (lowerClassName.includes('green') || lowerClassName.includes('food')) {
-        totalScore += prediction.probability * 0.1;
-      }
     });
     
-    const isAvocado = totalScore > veryLowThreshold;
-    const confidence = Math.min(0.6, totalScore * 0.7); // Cap confidence lower for this method
+    const isAvocado = totalScore > lowerThreshold;
+    const confidence = Math.min(0.5, totalScore);
     
     return { isAvocado, confidence };
   }
@@ -382,11 +363,11 @@ export class AvocadoAnalysisService {
   }): {isAvocado: boolean, confidence: number} {
     const { distribution, dominant } = colorAnalysis;
     
-    // Enhanced detection based on color distribution
-    const hasGreen = distribution.green > 15; // Lowered threshold
-    const hasYellowGreen = distribution.yellow > 15 && distribution.green > 10;
-    const hasBrownGreen = distribution.brown > 15 && distribution.green > 10;
-    const hasDarkGreen = distribution.dark > 15 && distribution.green > 10;
+    // Detection based on color distribution
+    const hasGreen = distribution.green > 20;
+    const hasYellowGreen = distribution.yellow > 20 && distribution.green > 15;
+    const hasBrownGreen = distribution.brown > 20 && distribution.green > 15;
+    const hasDarkGreen = distribution.dark > 20 && distribution.green > 15;
     
     // Check dominant hue against avocado typical ranges
     const inGreenRange = 
@@ -401,11 +382,11 @@ export class AvocadoAnalysisService {
       dominant.hue >= AVOCADO_COLOR_SIGNATURE.brownHue.min && 
       dominant.hue <= AVOCADO_COLOR_SIGNATURE.brownHue.max;
     
-    // Color distribution checks - more lenient
-    const isGreenDominant = distribution.green > 25;
-    const isYellowGreenMix = distribution.yellow + distribution.green > 40;
-    const isBrownGreenMix = distribution.brown + distribution.green > 40;
-    const isDarkGreenMix = distribution.dark + distribution.green > 40;
+    // Color distribution checks
+    const isGreenDominant = distribution.green > 30;
+    const isYellowGreenMix = distribution.yellow + distribution.green > 50;
+    const isBrownGreenMix = distribution.brown + distribution.green > 50;
+    const isDarkGreenMix = distribution.dark + distribution.green > 50;
     
     // Calculate confidence based on multiple factors
     let confidence = 0;
@@ -434,8 +415,8 @@ export class AvocadoAnalysisService {
       isBrownGreenMix ||
       isDarkGreenMix;
     
-    // Cap confidence but ensure reasonable level for definite matches
-    confidence = Math.min(confidence, 0.85);
+    // Cap confidence
+    confidence = Math.min(confidence, 0.8);
     
     if (this.debugMode) {
       console.log('Color-based avocado detection:', {
@@ -461,7 +442,7 @@ export class AvocadoAnalysisService {
     
     return {
       isAvocado,
-      confidence: isAvocado ? Math.max(0.6, confidence) : 0 // Set minimum confidence if detected
+      confidence: isAvocado ? confidence : 0
     };
   }
 
@@ -475,26 +456,51 @@ export class AvocadoAnalysisService {
     const { distribution, dominant } = colorAnalysis;
     
     let ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten' = 'perfect';
-    let freshness = 90;
+    let freshness = 80; // Start with realistic baseline
     
-    // More nuanced ripeness determination based on color distribution
-    if (distribution.green > 50 && distribution.brown < 20 && distribution.yellow > 15) {
-      // Yellowish-green indicates underripe
+    // More accurate ripeness determination based on color distribution
+    if (distribution.green > 50 && distribution.brown < 20) {
       ripeness = 'underripe';
-      freshness = 95;
-    } else if (distribution.green > 40 && distribution.brown < 30) {
-      // Good balance of green is perfect
+      freshness = 85; // Realistic for underripe
+    } else if (distribution.green > 30 && distribution.brown < 40) {
       ripeness = 'perfect';
-      freshness = 90;
-    } else if ((distribution.brown > 40 && distribution.green > 20) || 
-               (distribution.dark > 20 && distribution.brown > 30)) {
-      // More brown but still some green is overripe
+      freshness = 90; // Realistic for perfect ripeness
+    } else if ((distribution.brown > 40 && distribution.brown < 60) || distribution.dark > 25) {
       ripeness = 'overripe';
-      freshness = 70;
+      freshness = 60; // Realistic for overripe
     } else if (distribution.brown > 60 || distribution.dark > 40) {
-      // Very brown or dark is rotten
       ripeness = 'rotten';
-      freshness = 40;
+      freshness = 30; // Realistic for rotten
+    }
+
+    // Factor in yellow color for underripe avocados
+    if (distribution.yellow > 25 && distribution.green > 15) {
+      ripeness = 'underripe';
+      freshness = Math.min(freshness, 85);
+    }
+    
+    // Factor in spots more accurately
+    if (spotPercentage > 12 || largeSpotCount > 8) { 
+      // Many spots or large spots indicate overripeness or rotting
+      if (ripeness === 'overripe' || distribution.dark > 35) {
+        ripeness = 'rotten';
+        freshness = Math.max(20, freshness - 40); // Significant impact
+      } else {
+        ripeness = 'overripe';
+        freshness = Math.max(50, freshness - 20);
+      }
+    } else if (spotPercentage > 4) {
+      // Some spots may indicate overripeness
+      if (ripeness === 'perfect') {
+        ripeness = 'overripe';
+        freshness = Math.max(60, freshness - 15);
+      }
+    }
+    
+    // Check for disease patterns
+    if (distribution.brown > 35 && spotPercentage > 8) {
+      ripeness = 'rotten';
+      freshness = Math.max(25, freshness - 35);
     }
     
     // Generate detailed descriptions based on analysis
@@ -525,7 +531,6 @@ export class AvocadoAnalysisService {
       
       RELATED_CLASSES.forEach(relatedClass => {
         if (predictionClass.includes(relatedClass)) {
-          // Higher confidence for certain related classes
           const confidenceMultiplier = 
             relatedClass === 'pear' || relatedClass === 'fig' || 
             relatedClass === 'zucchini' || relatedClass === 'cucumber' ? 0.7 : 0.4;
@@ -646,7 +651,6 @@ export class AvocadoAnalysisService {
       AVOCADO_KEYWORDS.forEach(keyword => {
         if (lowerClassName.includes(keyword) && 
             !PRIMARY_AVOCADO_KEYWORDS.includes(keyword)) {
-          // Weight based on keyword relevance
           const keywordWeight = 
             keyword === 'fruit' || keyword === 'green' ? 0.7 : 
             keyword === 'food' || keyword === 'pear' ? 0.6 : 0.5;
@@ -731,7 +735,7 @@ export class AvocadoAnalysisService {
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const data = imageData.data;
     
-    // Analyze color distribution - improved sampling
+    // Analyze color distribution
     let totalPixels = 0;
     let greenPixels = 0;
     let brownPixels = 0;
@@ -742,8 +746,8 @@ export class AvocadoAnalysisService {
     let sumSat = 0;
     let sumLight = 0;
     
-    // Sample more pixels for better accuracy
-    const samplingRate = 10; // Sample every 10th pixel (increased from 20)
+    // Sample pixels for better accuracy
+    const samplingRate = 10; // Sample every 10th pixel
     
     for (let i = 0; i < data.length; i += 4 * samplingRate) {
       const r = data[i];
@@ -760,14 +764,14 @@ export class AvocadoAnalysisService {
       sumSat += s;
       sumLight += l;
       
-      // Count pixels by color category - adjusted ranges for better categorization
-      if (h >= 75 && h <= 160 && s >= 10) {
-        // Green range - more inclusive
+      // Count pixels by color category based on actual avocado research
+      if (h >= 75 && h <= 160 && s >= 15) {
+        // Green range
         greenPixels++;
       } else if ((h >= 15 && h <= 60) && s >= 5) {
-        // Brown range - more inclusive
+        // Brown range
         brownPixels++;
-      } else if (l <= 30) {
+      } else if (l <= 25) {
         // Dark range
         darkPixels++;
       } else if (h >= 40 && h <= 80 && s >= 20 && l >= 40) {
@@ -838,7 +842,7 @@ export class AvocadoAnalysisService {
     
     // Improved spot detection with better threshold
     const samplingRate = 20; // Sample every 20th pixel
-    const spotThreshold = 25; // Lower threshold to detect more subtle spots
+    const spotThreshold = 30; // Threshold to detect spots
     
     for (let i = 0; i < data.length; i += 4 * samplingRate) {
       const r = data[i];
@@ -863,7 +867,7 @@ export class AvocadoAnalysisService {
         // End of spot
         inSpot = false;
         spotCount++;
-        if (currentSpotSize > 3) { // Lower threshold for large spots
+        if (currentSpotSize > 5) { // Threshold for large spots
           largeSpotCount++;
         }
       }
@@ -911,48 +915,51 @@ export class AvocadoAnalysisService {
     
     // Default to perfect ripeness
     let ripeness: 'perfect' | 'underripe' | 'overripe' | 'rotten' = 'perfect';
-    let freshness = 90;
+    let freshness = 80; // Start with realistic baseline
     
-    // More generous ripeness determination based on color distribution
-    if (distribution.green > 45 && distribution.brown < 25) {
+    // More accurate ripeness determination based on color distribution
+    if (distribution.green > 50 && distribution.brown < 20) {
       ripeness = 'underripe';
-      freshness = 97; // Increased from 95
-    } else if (distribution.green > 25 && distribution.brown < 45) { // More lenient threshold
+      freshness = 85; // Realistic for underripe
+    } else if (distribution.green > 30 && distribution.brown < 40) {
       ripeness = 'perfect';
-      freshness = 95; // Increased from 90
-    } else if (distribution.brown > 50 || distribution.dark > 30) { // Adjusted thresholds
+      freshness = 90; // Realistic for perfect ripeness
+    } else if ((distribution.brown > 40 && distribution.brown < 60) || distribution.dark > 25) {
       ripeness = 'overripe';
-      freshness = 85; // Increased from 70
+      freshness = 60; // Realistic for overripe
+    } else if (distribution.brown > 60 || distribution.dark > 40) {
+      ripeness = 'rotten';
+      freshness = 30; // Realistic for rotten
     }
 
-    // Factor in yellow color for underripe avocados - more generous assessment
-    if (distribution.yellow > 20 && distribution.green > 15) {
+    // Factor in yellow color for underripe avocados
+    if (distribution.yellow > 25 && distribution.green > 15) {
       ripeness = 'underripe';
-      freshness = Math.min(freshness, 95); // Ensure it doesn't go lower than 95
+      freshness = Math.min(freshness, 85);
     }
     
-    // Factor in spots with more lenient thresholds
-    if (spotPercentage > 15 || largeSpotCount > 10) { // Increased thresholds
-      // Many spots or large spots indicate overripeness or rotting - more lenient assessment
-      if (ripeness === 'overripe' && distribution.dark > 40) {
+    // Factor in spots more accurately
+    if (spotPercentage > 12 || largeSpotCount > 8) { 
+      // Many spots or large spots indicate overripeness or rotting
+      if (ripeness === 'overripe' || distribution.dark > 35) {
         ripeness = 'rotten';
-        freshness = Math.max(40, freshness - 40); // Less penalty
+        freshness = Math.max(20, freshness - 40); // Significant impact
       } else {
         ripeness = 'overripe';
-        freshness = Math.max(75, freshness - 15); // Less penalty
+        freshness = Math.max(50, freshness - 20);
       }
-    } else if (spotPercentage > 6) { // Increased threshold
-      // Some spots may indicate overripeness - more lenient assessment
+    } else if (spotPercentage > 4) {
+      // Some spots may indicate overripeness
       if (ripeness === 'perfect') {
         ripeness = 'overripe';
-        freshness = Math.max(80, freshness - 10); // Less penalty
+        freshness = Math.max(60, freshness - 15);
       }
     }
     
-    // Check for disease patterns with more lenient assessment
-    if (distribution.brown > 45 && spotPercentage > 12) { // Increased thresholds
-      ripeness = 'overripe'; // Changed from 'rotten' to be more lenient
-      freshness = Math.max(55, freshness - 30); // Less penalty
+    // Check for disease patterns
+    if (distribution.brown > 35 && spotPercentage > 8) {
+      ripeness = 'rotten';
+      freshness = Math.max(25, freshness - 35);
     }
     
     // Generate detailed descriptions based on analysis
@@ -1093,8 +1100,8 @@ export class AvocadoAnalysisService {
     return {
       isAvocado,
       ripeness: 'perfect',
-      confidence: 0.85 + (Math.random() * 0.15), // Increased confidence
-      freshness: isAvocado ? 95 : 0, // Increased from 90
+      confidence: 0.7,
+      freshness: isAvocado ? 85 : 0, // Realistic freshness value
       details: {
         color: isAvocado ? "Green to dark green" : "Not an avocado",
         texture: isAvocado ? "Firm with slight give" : "N/A",
