@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -222,18 +223,24 @@ const Navbar = () => {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer">
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
+                <DropdownMenuItem asChild>
+                  <div className="cursor-pointer flex items-center" onClick={() => navigate("/profile")}>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/scan")} className="cursor-pointer">
-                  <Camera className="mr-2 h-4 w-4" />
-                  <span>Scan</span>
+                <DropdownMenuItem asChild>
+                  <div className="cursor-pointer flex items-center" onClick={() => navigate("/scan")}>
+                    <Camera className="mr-2 h-4 w-4" />
+                    <span>Scan</span>
+                  </div>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                <DropdownMenuItem asChild>
+                  <div className="cursor-pointer flex items-center" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
