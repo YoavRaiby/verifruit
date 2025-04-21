@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon, BarChart } from "lucide-react";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle, Brain, Image as ImageIcon, BarChart, Beaker } from "lucide-react";
 import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from 'uuid';
@@ -30,6 +30,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const [processingEnhanced, setProcessingEnhanced] = useState(false);
   const [backgroundRemovalEnabled, setBackgroundRemovalEnabled] = useState(true);
   const [detectionSensitivity, setDetectionSensitivity] = useState(0.15);
+  const [debugMode, setDebugMode] = useState(false);
 
   useEffect(() => {
     setImagePreview(null);
@@ -78,13 +79,16 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           console.log('Avocado analysis model preloaded successfully');
           AvocadoAnalysisService.toggleBackgroundRemoval(backgroundRemovalEnabled);
           AvocadoAnalysisService.setConfidenceThreshold(detectionSensitivity);
+          if (typeof AvocadoAnalysisService.toggleDebugMode === 'function') {
+            AvocadoAnalysisService.toggleDebugMode(debugMode);
+          }
         })
         .catch(error => {
           setModelLoading(false);
           console.error('Error preloading avocado analysis model:', error);
         });
     }
-  }, [selectedProduce, backgroundRemovalEnabled, detectionSensitivity]);
+  }, [selectedProduce, backgroundRemovalEnabled, detectionSensitivity, debugMode]);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
@@ -404,6 +408,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
       avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
+      "avocado-sample-1": "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png",
+      "avocado-sample-2": "/lovable-uploads/55d38922-2712-4cee-b869-a652d462cd94.png",
       apple: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=600&q=80",
       banana: "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80",
       tomato: "https://images.unsplash.com/photo-1561136594-7f68413baa99?auto=format&fit=crop&w=600&q=80",
@@ -412,6 +418,28 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     };
     
     return imageMap[slug] || imageMap.default;
+  };
+
+  const handleTestSampleImage = (sampleType: string) => {
+    if (!selectedProduce) {
+      toast({
+        title: "Please select a produce type",
+        description: "Select a fruit or vegetable before testing sample images",
+        duration: 3000,
+      });
+      return;
+    }
+    
+    const sampleImage = getProduceImage(sampleType);
+    
+    setImagePreview(sampleImage);
+    startScanning();
+    
+    toast({
+      title: "Test sample loaded",
+      description: "Analyzing sample image",
+      duration: 3000,
+    });
   };
 
   return (
@@ -634,6 +662,38 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               </Button>
             </div>
             
+            {selectedProduce === 'avocado' && (
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <div className="text-xs sm:text-sm text-muted-foreground mb-2">Test with sample images:</div>
+                <div className="flex flex-wrap gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={() => handleTestSampleImage("avocado-sample-1")}
+                  >
+                    Sample 1 (Green)
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={() => handleTestSampleImage("avocado-sample-2")}
+                  >
+                    Sample 2 (Diseased)
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
+                    onClick={handleActivateDemoMode}
+                  >
+                    Demo
+                  </Button>
+                </div>
+              </div>
+            )}
+            
             <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex flex-col items-center justify-center">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
                 {modelLoading && selectedProduce === 'avocado' ? (
@@ -657,7 +717,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               
               {selectedProduce === 'avocado' && !modelLoading && (
                 <div className="mt-2 flex flex-col items-center gap-2 w-full">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
                     <Button 
                       variant="ghost" 
                       size="sm"
@@ -682,6 +742,16 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                         detectionSensitivity === 0.1 ? 'HIGH' : 
                         detectionSensitivity === 0.2 ? 'LOW' : 'NORMAL'
                       }
+                    </Button>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-7 text-xs px-2 text-indigo-700"
+                      onClick={toggleDebugMode}
+                    >
+                      <Beaker className="mr-1 h-3 w-3" />
+                      Debug: {debugMode ? 'ON' : 'OFF'}
                     </Button>
                   </div>
                   
