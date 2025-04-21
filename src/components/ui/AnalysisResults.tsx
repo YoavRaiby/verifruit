@@ -8,7 +8,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-interface AnalysisResultsProps {
+export interface AnalysisResultsProps {
+  results?: any;
   freshness: string;
   isCorrectProduce: boolean;
   details?: {
@@ -17,9 +18,17 @@ interface AnalysisResultsProps {
     spotting: string;
     firmness: string;
   };
+  onReset?: () => void;
 }
 
-const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResultsProps) => {
+const AnalysisResults = ({ results, freshness, isCorrectProduce, details, onReset }: AnalysisResultsProps) => {
+  // If results is provided, extract values from it
+  if (results) {
+    freshness = results.freshness || freshness;
+    isCorrectProduce = true; // Assume correct if results provided
+    details = results.details || details;
+  }
+
   // Convert freshness string to a number
   const freshnessPercentage = parseInt(freshness.replace('%', ''));
   

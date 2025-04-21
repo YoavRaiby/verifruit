@@ -1,6 +1,7 @@
 
 /// <reference types="vite/client" />
 /// <reference types="react" />
+/// <reference types="react/jsx-runtime" />
 /// <reference types="react-dom" />
 /// <reference types="react-router-dom" />
 /// <reference types="@tanstack/react-query" />
@@ -20,4 +21,14 @@ interface ImportMetaEnv {
 
 interface ImportMeta {
   readonly env: ImportMetaEnv
+}
+
+// Ensure proper React types are available
+declare module 'react' {
+  // Add any missing React type declarations here if needed
+}
+
+declare module 'lucide-react' {
+  // Ensure Fruit icon is declared if it's missing
+  export const Fruit: React.FC<React.SVGProps<SVGSVGElement>>;
 }

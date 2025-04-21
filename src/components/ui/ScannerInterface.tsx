@@ -1,7 +1,8 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, UploadIcon, RefreshCw, ChevronRight, Check, X, AlertTriangle, ShieldCheck, Info, Clock, Fruit, BarChart, Shuffle } from "lucide-react";
+import { Camera, UploadIcon, RefreshCw, ChevronRight, Check, X, AlertTriangle, ShieldCheck, Info, Clock, BarChart, Shuffle } from "lucide-react";
 import AnalysisResults from "./AnalysisResults";
 import { useToast } from "@/hooks/use-toast";
 import { v4 as uuidv4 } from "uuid";

@@ -1,7 +1,8 @@
 
-// Global type declarations
-import * as React from 'react';
+/// <reference types="react" />
+/// <reference types="react-dom" />
 
+// Global type declarations
 declare global {
   namespace JSX {
     interface IntrinsicElements {
