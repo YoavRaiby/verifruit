@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -103,6 +102,17 @@ const Navbar = () => {
                   aria-label="Instagram"
                 >
                   <Instagram className="h-6 w-6" />
+                </a>
+                <a
+                  href="https://www.tiktok.com/@verifruitcommunity"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-fruit-orange transition-colors"
+                  aria-label="TikTok"
+                >
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 00-1-.08A6.34 6.34 0 003 15.66a6.34 6.34 0 0010.86 4.49h.13v-8.5a8.32 8.32 0 005.6 2.15V10.3a4.84 4.84 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 00-1-.08A6.34 6.34 0 003 15.66a6.34 6.34 0 0010.86 4.49h.13v-8.5a8.32 8.32 0 005.6 2.15V10.3z"/>
+                  </svg>
                 </a>
               </div>
               
