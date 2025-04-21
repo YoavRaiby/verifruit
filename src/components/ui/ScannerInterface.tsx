@@ -442,6 +442,19 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     });
   };
 
+  const toggleDebugMode = () => {
+    const newDebugMode = !debugMode;
+    setDebugMode(newDebugMode);
+    if (typeof AvocadoAnalysisService.toggleDebugMode === "function") {
+      AvocadoAnalysisService.toggleDebugMode(newDebugMode);
+    }
+
+    toast({
+      title: `Debug mode ${newDebugMode ? "enabled" : "disabled"}`,
+      duration: 2000,
+    });
+  };
+
   return (
     <div className="w-full max-w-xl mx-auto px-2 sm:px-0">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1 sm:p-1.5 shadow-lg">
