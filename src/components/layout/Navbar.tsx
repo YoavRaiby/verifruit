@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Camera, Leaf, LogOut, Menu, User, X } from "lucide-react";
+import { Camera, Leaf, LogOut, Menu, User, X, Instagram } from "lucide-react";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -52,7 +51,6 @@ const Navbar = () => {
           </span>
         </Link>
         
-        {/* Mobile menu button */}
         <button 
           className="md:hidden flex items-center" 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -65,7 +63,6 @@ const Navbar = () => {
           )}
         </button>
         
-        {/* Mobile menu */}
         <div className={`fixed md:hidden inset-0 bg-white/95 backdrop-blur-lg z-40 transition-all duration-300 ease-in-out ${
           isMobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-full pointer-events-none"
         }`}>
@@ -95,6 +92,18 @@ const Navbar = () => {
                 pathname={location.pathname} 
                 onClick={() => setIsMobileMenuOpen(false)}
               />
+              
+              <div className="flex items-center gap-4 mt-4">
+                <a
+                  href="https://www.instagram.com/vertifriut"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-fruit-orange transition-colors"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="h-6 w-6" />
+                </a>
+              </div>
               
               <div className="pt-4 border-t border-gray-100">
                 {currentUser ? (
@@ -166,7 +175,6 @@ const Navbar = () => {
           </div>
         </div>
         
-        {/* Desktop navigation */}
         <nav className="hidden md:flex items-center gap-8">
           <NavLink to="/" label="Home" pathname={location.pathname} />
           <NavLink to="/scan" label="Scan" pathname={location.pathname} />
@@ -175,6 +183,15 @@ const Navbar = () => {
         </nav>
         
         <div className="hidden md:flex items-center gap-4">
+          <a
+            href="https://www.instagram.com/vertifriut"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:text-fruit-orange transition-colors"
+            aria-label="Instagram"
+          >
+            <Instagram className="h-6 w-6" />
+          </a>
           {currentUser ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
