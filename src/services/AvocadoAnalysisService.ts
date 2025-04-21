@@ -1,3 +1,4 @@
+
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -217,7 +218,10 @@ export class AvocadoAnalysisService {
         if (isColorMatch.isAvocado) {
           if (this.debugMode) console.log('Avocado detected by color analysis with confidence:', isColorMatch.confidence);
           // Override classification results with color-based detection
-          results = this.determineRipenessByColor(colorResults);
+          results = {
+            ...this.determineRipenessByColor(colorResults),
+            rawPredictions: [] // Add empty rawPredictions to fix the type issue
+          };
           results.confidence = isColorMatch.confidence;
         } else {
           // Last resort: try a much lower threshold if nothing else worked
@@ -246,7 +250,10 @@ export class AvocadoAnalysisService {
     } catch (error) {
       console.error('Error analyzing avocado image:', error);
       // Fallback to default result in case of error
-      return this.createDefaultResult(true);
+      return {
+        ...this.createDefaultResult(true),
+        rawPredictions: [] // Add empty rawPredictions to fix the type issue
+      };
     }
   }
 
