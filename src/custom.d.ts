@@ -24,3 +24,17 @@ declare module '*.json' {
 declare module 'lovable-tagger' {
   export function componentTagger(): any;
 }
+
+// Additional module declarations to fix TypeScript errors
+declare module 'react' {
+  interface CSSProperties {
+    [key: `--${string}`]: string | number;
+  }
+}
+
+declare module '@radix-ui/react-slot';
+declare module '@radix-ui/react-accordion';
+declare module '@radix-ui/react-alert-dialog';
+declare module '@radix-ui/react-aspect-ratio';
+declare module '@radix-ui/react-avatar';
+declare module 'class-variance-authority';
