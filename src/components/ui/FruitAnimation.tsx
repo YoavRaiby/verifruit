@@ -1,4 +1,5 @@
-import React from "react";
+
+import { useEffect, useState } from 'react';
 
 type Fruit = {
   id: number;
@@ -56,8 +57,8 @@ const fruits: Fruit[] = [
 ];
 
 const FruitAnimation = () => {
-  const [isLoaded, setIsLoaded] = React.useState(false);
-  const [loadedImages, setLoadedImages] = React.useState<Set<number>>(new Set());
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
 
   const handleImageLoad = (id: number) => {
     setLoadedImages(prev => {
@@ -67,7 +68,7 @@ const FruitAnimation = () => {
     });
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (loadedImages.size === fruits.length) {
       setIsLoaded(true);
     }

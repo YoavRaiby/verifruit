@@ -1,289 +1,573 @@
-
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Camera, UploadIcon, RefreshCw, ChevronRight, Check, X, AlertTriangle, ShieldCheck, Info, Clock, BarChart, Shuffle } from "lucide-react";
-import AnalysisResults from "./AnalysisResults";
+import { Camera, Upload, RefreshCw, Check, X, Info, Thermometer, Clock, Archive, CameraOff, AlertCircle } from "lucide-react";
+import { allProduce } from "@/lib/produce-catalog";
 import { useToast } from "@/hooks/use-toast";
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
+import type { ScanRecord } from "./RecentScans";
+import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
 
 interface ScannerInterfaceProps {
   selectedCategory: string;
   selectedProduce: string | null;
 }
 
-const ScannerInterface: React.FC<ScannerInterfaceProps> = ({ selectedCategory, selectedProduce }) => {
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResults, setAnalysisResults] = useState<any>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [scanHistory, setScanHistory] = useState<any[]>([]);
-  const [isRetake, setIsRetake] = useState(false);
-  const [isUploadActive, setIsUploadActive] = useState(false);
-  const [isCameraActive, setIsCameraActive] = useState(false);
-  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfaceProps) => {
+  const [isScanning, setIsScanning] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [results, setResults] = useState<any | null>(null);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [cameraActive, setCameraActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
-  
-  const startCamera = async () => {
-    setIsCameraActive(true);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      setCameraStream(stream);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch (err: any) {
-      console.error("Error accessing camera:", err);
-      setError("Failed to access camera. Please check your permissions.");
-      setIsCameraActive(false);
-    }
-  };
-  
-  const stopCamera = () => {
-    if (cameraStream) {
-      cameraStream.getTracks().forEach(track => track.stop());
-      setCameraStream(null);
-    }
-    setIsCameraActive(false);
-  };
+
+  useEffect(() => {
+    setImagePreview(null);
+    setResults(null);
+  }, [selectedCategory, selectedProduce]);
   
   useEffect(() => {
-    if (isCameraActive && !cameraStream) {
-      startCamera();
+    let interval: number | null = null;
+    
+    if (isScanning) {
+      interval = window.setInterval(() => {
+        setScanProgress(prev => {
+          const newProgress = prev + 5;
+          return newProgress >= 100 ? 100 : newProgress;
+        });
+      }, 50);
+    } else {
+      setScanProgress(0);
     }
-    return () => stopCamera();
-  }, [isCameraActive, cameraStream]);
+    
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isScanning]);
   
-  const captureImage = () => {
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg');
-      setImageSrc(dataUrl);
+  useEffect(() => {
+    if (scanProgress === 100) {
+      setTimeout(() => {
+        completeScanning();
+      }, 500);
+    }
+  }, [scanProgress]);
+
+  useEffect(() => {
+    return () => {
       stopCamera();
-      setIsRetake(true);
-    }
-  };
-  
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
+    };
+  }, []);
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const file = event.target.files[0];
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setImageSrc(reader.result as string);
-        setIsUploadActive(false);
-        setIsRetake(true);
+      
+      reader.onload = (e) => {
+        if (e.target && typeof e.target.result === 'string') {
+          setImagePreview(e.target.result);
+          startScanning();
+          
+          toast({
+            title: "Image uploaded successfully",
+            description: "Beginning analysis of your produce",
+            duration: 3000,
+          });
+        }
       };
+      
       reader.readAsDataURL(file);
     }
   };
   
-  const triggerFileInput = () => {
-    setIsUploadActive(true);
-    fileInputRef.current?.click();
+  const startScanning = () => {
+    setIsScanning(true);
+    setScanProgress(0);
   };
   
-  const handleScan = async () => {
-    if (!imageSrc) {
-      setError("Please upload or capture an image first.");
+  const completeScanning = async () => {
+    setIsScanning(false);
+    
+    const produceType = selectedProduce || "avocado";
+    
+    try {
+      if (imagePreview) {
+        const qualityResult = await ProduceQualityService.checkQuality(imagePreview, produceType);
+        
+        const resultData = {
+          name: getProduceName(produceType),
+          freshness: qualityResult.freshness,
+          ripeness: qualityResult.ripeness,
+          estimate: qualityResult.estimate,
+          tips: qualityResult.tips,
+          slug: produceType,
+          details: qualityResult.details,
+          isCorrectProduce: qualityResult.isCorrectProduce
+        };
+        
+        setResults(resultData);
+        
+        if (qualityResult.isCorrectProduce) {
+          saveScanToHistory(produceType, resultData.name, resultData.freshness);
+          
+          toast({
+            title: "Analysis complete",
+            description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
+            duration: 3000,
+          });
+        } else {
+          toast({
+            title: "Incorrect produce detected",
+            description: `This doesn't appear to be a ${resultData.name}. Please try again.`,
+            variant: "destructive",
+            duration: 4000,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error analyzing produce:", error);
+      
+      toast({
+        title: "Analysis failed",
+        description: "Could not analyze the image. Please try again.",
+        variant: "destructive",
+        duration: 3000,
+      });
+      
+      handleActivateDemoMode();
+    }
+  };
+  
+  const saveScanToHistory = (produceType: string, produceName: string, freshness: string) => {
+    try {
+      const scanRecord: ScanRecord = {
+        id: uuidv4(),
+        imageUrl: imagePreview || '',
+        produceType: produceType,
+        name: produceName,
+        timestamp: Date.now(),
+        freshness: freshness
+      };
+      
+      const savedScans = localStorage.getItem('recentScans');
+      let scans: ScanRecord[] = [];
+      
+      if (savedScans) {
+        scans = JSON.parse(savedScans);
+      }
+      
+      scans = [scanRecord, ...scans].slice(0, 12);
+      
+      localStorage.setItem('recentScans', JSON.stringify(scans));
+      
+      window.dispatchEvent(new CustomEvent('scanAdded'));
+      
+    } catch (error) {
+      console.error('Failed to save scan:', error);
+    }
+  };
+  
+  const startCamera = async () => {
+    try {
+      stopCamera();
+      
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera access not supported by your browser');
+      }
+      
+      const constraints = {
+        video: {
+          facingMode: 'environment',
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        }
+      };
+      
+      console.log('Requesting camera access...');
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      console.log('Camera access granted', stream);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        
+        videoRef.current.style.display = 'block';
+        videoRef.current.style.width = '100%';
+        videoRef.current.style.height = '100%';
+        videoRef.current.style.objectFit = 'cover';
+        videoRef.current.style.position = 'absolute';
+        videoRef.current.style.inset = '0';
+        videoRef.current.style.zIndex = '10';
+        
+        videoRef.current.onloadedmetadata = () => {
+          if (videoRef.current) {
+            videoRef.current.play()
+              .then(() => {
+                setCameraActive(true);
+                toast({
+                  title: "Camera activated",
+                  description: "Position your produce clearly in frame",
+                  duration: 3000,
+                });
+              })
+              .catch(error => {
+                console.error('Error playing video:', error);
+                handleActivateDemoMode();
+              });
+          }
+        };
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      toast({
+        title: "Camera error",
+        description: "Could not access your camera. Please check permissions.",
+        variant: "destructive",
+        duration: 5000,
+      });
+      
+      handleActivateDemoMode();
+    }
+  };
+  
+  const stopCamera = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      const tracks = stream.getTracks();
+      
+      tracks.forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+      videoRef.current.style.display = 'none';
+    }
+    
+    setCameraActive(false);
+  };
+  
+  const captureImage = () => {
+    if (cameraActive && videoRef.current && canvasRef.current) {
+      try {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          
+          setImagePreview(imageDataUrl);
+          startScanning();
+          stopCamera();
+          
+          toast({
+            title: "Photo captured",
+            description: "Beginning analysis of your produce",
+            duration: 3000,
+          });
+        }
+      } catch (error) {
+        console.error('Error capturing image:', error);
+        toast({
+          title: "Capture failed",
+          description: "Could not capture image. Trying demo mode.",
+          variant: "destructive",
+          duration: 3000,
+        });
+        
+        handleActivateDemoMode();
+      }
+    } else {
+      console.warn('Camera not active or refs not available');
+      handleActivateDemoMode();
+    }
+  };
+  
+  const handleActivateCamera = () => {
+    if(!selectedProduce) {
+      toast({
+        title: "Please select a produce type",
+        description: "Select a fruit or vegetable before scanning",
+        duration: 3000,
+      });
       return;
     }
     
-    setIsAnalyzing(true);
-    setError(null);
+    console.log('Activating camera...');
+    setImagePreview(null);
+    setResults(null);
+    setCameraActive(false);
     
-    // Simulate analysis
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    setTimeout(() => {
+      startCamera();
+    }, 100);
+  };
+  
+  const handleActivateDemoMode = () => {
+    const produceType = selectedProduce || "avocado";
+    const produceImage = getProduceImage(produceType);
     
-    const fakeResults = {
-      produceType: selectedProduce || "Unknown",
-      freshness: "95%",
-      isCorrectProduce: true,
-      details: {
-        color: "Vibrant",
-        texture: "Firm",
-        spotting: "Minimal",
-        firmness: "High",
-      },
-      estimate: "Best consumed within 3 days",
-    };
-    
-    setAnalysisResults(fakeResults);
-    setIsAnalyzing(false);
-    
-    // Save scan
-    const newScan = {
-      id: uuidv4(),
-      imageUrl: imageSrc,
-      produceType: selectedProduce || "Unknown",
-      name: selectedProduce || "Unknown Produce",
-      timestamp: Date.now(),
-      freshness: fakeResults.freshness,
-    };
-    
-    const updatedScans = [newScan, ...scanHistory];
-    setScanHistory(updatedScans);
-    localStorage.setItem('recentScans', JSON.stringify(updatedScans));
-    
-    // Dispatch event for RecentScans component
-    window.dispatchEvent(new Event('scanAdded'));
+    setImagePreview(produceImage);
+    startScanning();
     
     toast({
-      title: "Scan Complete",
-      description: `Your ${selectedCategory} scan is complete.`,
+      title: "Demo mode",
+      description: "Using sample image for demonstration",
+      duration: 3000,
     });
   };
   
-  const handleRetake = () => {
-    setImageSrc(null);
-    setAnalysisResults(null);
-    setError(null);
-    setIsRetake(false);
-    setIsCameraActive(false);
-    startCamera();
-  };
-  
   const handleReset = () => {
-    setImageSrc(null);
-    setAnalysisResults(null);
-    setError(null);
-    setIsRetake(false);
-    setIsUploadActive(false);
-    setIsCameraActive(false);
+    setImagePreview(null);
+    setResults(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
     stopCamera();
+    
+    toast({
+      title: "Scanner reset",
+      description: "Ready for a new scan",
+      duration: 3000,
+    });
   };
   
+  const getProduceName = (slug: string): string => {
+    const category = slug.includes("tomato") || slug.includes("carrot") || 
+                     slug.includes("broccoli") || slug.includes("bell-pepper") 
+                     ? "vegetables" : "fruits";
+                     
+    const produce = allProduce[category].find(p => p.id === slug);
+    return produce?.name || "Unknown Produce";
+  };
+  
+  const getProduceImage = (slug: string) => {
+    const imageMap: Record<string, string> = {
+      avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
+      apple: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=600&q=80",
+      banana: "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80",
+      tomato: "https://images.unsplash.com/photo-1561136594-7f68413baa99?auto=format&fit=crop&w=600&q=80",
+      carrot: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=600&q=80",
+      default: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80"
+    };
+    
+    return imageMap[slug] || imageMap.default;
+  };
+
   return (
-    <div className="flex flex-col space-y-6">
-      {/* Image Input Section */}
-      {!imageSrc && !isRetake && (
-        <div className="flex flex-col items-center justify-center bg-secondary rounded-xl p-6 space-y-4 text-center">
-          <h3 className="text-lg font-medium">Upload or Capture Image</h3>
-          <div className="flex gap-4">
-            <Button onClick={triggerFileInput} variant="outline" className="group">
-              <UploadIcon className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform duration-300" />
-              Upload
-            </Button>
-            
-            {!isCameraActive && (
-              <Button onClick={startCamera} variant="default" className="group">
-                <Camera className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform duration-300" />
-                Take Photo
-              </Button>
-            )}
-            
-            {isCameraActive && (
-              <Button onClick={captureImage} variant="default" className="group">
-                <Camera className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform duration-300" />
-                Capture
-              </Button>
-            )}
-          </div>
-          
-          {isCameraActive && (
-            <div className="relative w-full max-w-md aspect-video overflow-hidden rounded-lg">
-              <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline></video>
+    <div className="w-full max-w-xl mx-auto px-2 sm:px-0">
+      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-purple-100 p-1 sm:p-1.5 shadow-lg">
+        <div 
+          ref={videoContainerRef} 
+          className="aspect-[4/3] relative rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center"
+        >
+          {!imagePreview && !cameraActive && (
+            <div className="text-center px-4 py-6 sm:p-8 animate-fade-in z-0">
+              <div className="rounded-full bg-gradient-to-r from-indigo-600/20 to-purple-600/10 w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 flex items-center justify-center">
+                <Camera className="w-10 h-10 sm:size-12 text-indigo-600 animate-pulse-subtle" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-medium mb-2 sm:mb-3 text-white">
+                Scan Your {selectedProduce ? getProduceName(selectedProduce) : "Produce"}
+              </h3>
+              <p className="text-slate-300 mb-2 sm:mb-4 max-w-xs mx-auto text-sm sm:text-base">
+                Take a clear photo to analyze freshness and ripeness instantly
+              </p>
             </div>
           )}
           
-          <canvas ref={canvasRef} style={{ display: 'none' }}></canvas>
-          
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="hidden"
-            ref={fileInputRef}
+          <video 
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="absolute inset-0 w-full h-full object-cover z-10"
           />
-        </div>
-      )}
-      
-      {/* Image Preview Section */}
-      {imageSrc && (
-        <div className="relative">
-          <img
-            src={imageSrc}
-            alt="Produce to be scanned"
-            className="w-full rounded-xl shadow-md aspect-square object-cover"
-          />
-          <div className="absolute top-2 left-2 flex gap-2">
-            <Button size="sm" variant="secondary" onClick={handleRetake}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Retake
-            </Button>
-            <Button size="sm" variant="ghost" className="bg-red-500/20 hover:bg-red-500/30 text-white" onClick={handleReset}>
-              <X className="mr-2 h-4 w-4" />
-              Reset
-            </Button>
-          </div>
-        </div>
-      )}
-      
-      {/* Error Display */}
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-          <strong className="font-bold">Error:</strong>
-          <span className="block sm:inline">{error}</span>
-        </div>
-      )}
-      
-      {/* Analysis Section */}
-      {imageSrc && !analysisResults && (
-        <div className="flex flex-col items-center space-y-4">
-          <Button onClick={handleScan} disabled={isAnalyzing} className="w-full max-w-md">
-            {isAnalyzing ? (
-              <>
-                Analyzing...
-                <Clock className="ml-2 h-4 w-4 animate-spin" />
-              </>
-            ) : (
-              <>
-                Analyze Produce
-                <ChevronRight className="ml-2 h-4 w-4" />
-              </>
-            )}
-          </Button>
+          <canvas ref={canvasRef} className="hidden" />
           
-          {selectedProduce && (
-            <Link to={`/fruits/avocado`} state={{ scanResults: {
-              produceType: selectedProduce || "Unknown",
-              freshness: ["Perfect", "Good", "Okay"][Math.floor(Math.random() * 3)],
-              ripeness: ["Ripe", "Underripe", "Overripe"][Math.floor(Math.random() * 3)],
-              details: {
-                color: "Vibrant",
-                texture: "Firm",
-                spotting: "Minimal",
-                firmness: "High",
-              },
-              estimate: "Best consumed within 3 days",
-            } }}>
-              <Button variant="link">
-                View {selectedProduce} Guide
+          {cameraActive && !imagePreview && (
+            <>
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
+                <Button 
+                  onClick={captureImage}
+                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-full h-14 w-14 sm:h-16 sm:w-16 flex items-center justify-center shadow-lg"
+                >
+                  <Camera className="h-7 w-7 sm:h-8 sm:w-8" />
+                </Button>
+              </div>
+              
+              <Button 
+                onClick={stopCamera}
+                className="absolute top-4 right-4 bg-slate-800/70 hover:bg-slate-800/90 text-white rounded-full h-9 w-9 sm:h-10 sm:w-10 p-0 z-20"
+              >
+                <CameraOff className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
-            </Link>
+            </>
+          )}
+          
+          {imagePreview && !cameraActive && (
+            <img 
+              src={imagePreview} 
+              alt="Produce preview" 
+              className="w-full h-full object-cover animate-scale-in z-10"
+            />
+          )}
+          
+          {isScanning && (
+            <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center z-30">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 relative">
+                <div className="absolute inset-0 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+                <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-xl">
+                  {scanProgress}%
+                </div>
+              </div>
+              <div className="w-48 sm:w-64 h-2 bg-white/20 rounded-full mt-6 sm:mt-8 overflow-hidden">
+                <div 
+                  className="h-full bg-amber-400 rounded-full transition-all duration-100 ease-out"
+                  style={{ width: `${scanProgress}%` }}
+                ></div>
+              </div>
+              <p className="text-white mt-4 font-medium text-sm sm:text-base">
+                {selectedProduce ? `Analyzing ${getProduceName(selectedProduce)}...` : "Analyzing image..."}
+              </p>
+            </div>
           )}
         </div>
-      )}
-      
-      {/* Analysis Results Section */}
-      {analysisResults && (
-        <AnalysisResults 
-          results={analysisResults} 
-          freshness={analysisResults.freshness} 
-          isCorrectProduce={analysisResults.isCorrectProduce}
-          details={analysisResults.details}
-          onReset={handleReset} 
-        />
-      )}
+        
+        {results ? (
+          <div className="p-4 sm:p-6 animate-fade-in">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h3 className="text-xl sm:text-2xl font-semibold">{results.name}</h3>
+              
+              {results.isCorrectProduce ? (
+                <span className="text-green-600 font-medium bg-green-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
+                  <Check className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
+                  {results.freshness} Fresh
+                </span>
+              ) : (
+                <span className="text-red-600 font-medium bg-red-50 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm flex items-center">
+                  <AlertCircle className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
+                  Incorrect Produce
+                </span>
+              )}
+            </div>
+            
+            {results.isCorrectProduce ? (
+              <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Thermometer className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Ripeness</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.ripeness}</p>
+                  </div>
+                </div>
+                
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Freshness Estimate</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.estimate}</p>
+                  </div>
+                </div>
+                
+                <div className="glass rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-md transition-shadow flex items-start">
+                  <div className="bg-indigo-600/10 p-1.5 sm:p-2 rounded-full mr-2.5 sm:mr-3">
+                    <Archive className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Storage Tip</p>
+                    <p className="text-foreground font-medium text-sm sm:text-base">{results.tips}</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="glass rounded-lg sm:rounded-xl p-4 sm:p-5 mb-4 sm:mb-6 border border-red-200 bg-red-50/50">
+                <div className="flex items-start gap-3">
+                  <div className="bg-red-100 p-2 rounded-full">
+                    <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-red-700 mb-1">Incorrect Produce Detected</h4>
+                    <p className="text-muted-foreground text-sm mb-2">{results.tips}</p>
+                    <p className="text-xs text-red-600/80">
+                      The image you provided doesn't appear to be a {results.name}. Please try again with a correct image.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            <div className="flex gap-2 sm:gap-3">
+              <Button 
+                variant="outline" 
+                className="flex-1 text-xs sm:text-sm border-indigo-600/20 hover:bg-indigo-600/5"
+                onClick={handleReset}
+              >
+                <RefreshCw className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Scan Again
+              </Button>
+              
+              {results.isCorrectProduce && (
+                <Button 
+                  className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                  asChild
+                >
+                  <Link to={`/${selectedCategory === "fruits" ? "fruits" : "vegetables"}/${results.slug}`}>
+                    View Detailed Guide
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 sm:p-6">
+            <div className="flex gap-2 sm:gap-3">
+              <Button 
+                variant="outline" 
+                className="flex-1 text-xs sm:text-sm relative overflow-hidden border-indigo-600/20 hover:bg-indigo-600/5 shadow-sm group"
+                disabled={!selectedProduce}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  disabled={!selectedProduce}
+                />
+                <Upload className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 group-hover:translate-y-[-2px] transition-transform duration-300" />
+                Upload Photo
+              </Button>
+              <Button 
+                className="flex-1 text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md"
+                onClick={handleActivateCamera}
+                disabled={!selectedProduce}
+              >
+                <Camera className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Take Photo
+              </Button>
+            </div>
+            
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex items-center justify-center">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span>{selectedProduce ? `Ready to analyze ${getProduceName(selectedProduce)}` : "Select a produce type first for best results"}</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
 export default ScannerInterface;
+

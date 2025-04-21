@@ -1,4 +1,5 @@
-import React from "react";
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 type Tab = {
@@ -11,7 +12,7 @@ type Tab = {
 };
 
 const InfoTabs = () => {
-  const [activeTab, setActiveTab] = React.useState<string>("ai");
+  const [activeTab, setActiveTab] = useState<string>("ai");
 
   const tabs: Tab[] = [
     {

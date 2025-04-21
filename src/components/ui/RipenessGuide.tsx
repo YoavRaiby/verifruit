@@ -1,4 +1,5 @@
-import React from "react";
+
+import { useState } from "react";
 
 type RipenessStage = {
   id: string;
@@ -30,7 +31,7 @@ const RipenessGuide = ({
   produceType = "fruit",
   qualityDetails 
 }: RipenessGuideProps) => {
-  const [selectedStage, setSelectedStage] = React.useState<string>(defaultStage || stages[0].id);
+  const [selectedStage, setSelectedStage] = useState<string>(defaultStage || stages[0].id);
 
   const currentStage = stages.find(stage => stage.id === selectedStage) || stages[0];
   const accentColor = produceType === "fruit" ? "ring-fruit-yellow" : "ring-vegetable-green";
