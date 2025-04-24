@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { DotLottiePlayer } from '@lottiefiles/dotlottie-react';
+import { DotLottieCommonPlayer as DotLottiePlayer } from '@lottiefiles/dotlottie-react';
 
 const AnimatedLogo = () => {
   return (
