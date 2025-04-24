@@ -1,3 +1,4 @@
+
 // נאבבר - רכיב התפריט העליון של האפליקציה
 // מכיל את הניווט הראשי, כפתורי התחברות והתנתקות, וקישורים לרשתות חברתיות
 import { useState, useEffect } from "react";
@@ -13,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Camera, Leaf, LogOut, Menu, User, X, Instagram } from "lucide-react";
-import AnimatedLogo from '../ui/AnimatedLogo';
 
 const Navbar = () => {
   // מצב האם המשתמש גלל מטה (לשינוי עיצוב הנאבבר)
@@ -53,15 +53,15 @@ const Navbar = () => {
         : "py-4 bg-transparent"
     }`}>
       <div className="container mx-auto px-4 flex items-center justify-between">
-        {/* Logo with link to home page */}
+        {/* לוגו עם קישור לדף הבית */}
         <Link to="/" className="flex items-center gap-2 group">
-          <AnimatedLogo />
           <span className="text-primary font-semibold text-2xl flex items-center">
+            <Leaf className="h-5 w-5 mr-1 group-hover:rotate-12 transition-transform duration-300" />
             VeriFruit
           </span>
         </Link>
         
-        {/* Kitten button */}
+        {/* כפתור פתיחת תפריט בגרסה הניידת */}
         <button 
           className="md:hidden flex items-center" 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -74,13 +74,13 @@ const Navbar = () => {
           )}
         </button>
         
-        {/* Mobile menu */}
+        {/* תפריט נייד - מוצג רק במסכים קטנים */}
         <div className={`fixed md:hidden inset-0 bg-white/95 backdrop-blur-lg z-40 transition-all duration-300 ease-in-out ${
           isMobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-full pointer-events-none"
         }`}>
           <div className="pt-20 p-6 h-full">
             <div className="flex flex-col space-y-4">
-              {/* Links in mobile menu */}
+              {/* קישורי ניווט בתפריט הנייד */}
               <MobileNavLink 
                 to="/" 
                 label="Home" 
@@ -106,7 +106,7 @@ const Navbar = () => {
                 onClick={() => setIsMobileMenuOpen(false)}
               />
               
-              {/* Social links in mobile menu */}
+              {/* קישורים לרשתות חברתיות בתפריט הנייד */}
               <div className="flex items-center gap-4 mt-4">
                 <a
                   href="https://www.instagram.com/vertifriut"
@@ -119,11 +119,11 @@ const Navbar = () => {
                 </a>
               </div>
               
-              {/* Footer of mobile menu - login/logout */}
+              {/* חלק תחתון של התפריט הנייד - התחברות/התנתקות */}
               <div className="pt-4 border-t border-gray-100">
                 {currentUser ? (
                   <div className="flex flex-col space-y-3">
-                    {/* User info in mobile menu */}
+                    {/* מידע על המשתמש המחובר */}
                     <div className="flex items-center space-x-3 px-1">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={currentUser.photoURL || ""} alt={currentUser.displayName || "User"} />
@@ -138,7 +138,7 @@ const Navbar = () => {
                       <span className="font-medium">{currentUser.displayName || currentUser.email}</span>
                     </div>
                     
-                    {/* Profile link in mobile menu */}
+                    {/* קישור לפרופיל */}
                     <Button 
                       variant="ghost" 
                       className="justify-start px-1 py-2 h-auto"
@@ -151,7 +151,7 @@ const Navbar = () => {
                       <span>Profile</span>
                     </Button>
                     
-                    {/* Logout button in mobile menu */}
+                    {/* כפתור התנתקות */}
                     <Button 
                       variant="ghost" 
                       className="justify-start px-1 py-2 h-auto"
@@ -166,7 +166,7 @@ const Navbar = () => {
                   </div>
                 ) : (
                   <div className="flex flex-col space-y-3">
-                    {/* Login/Sign Up buttons in mobile menu */}
+                    {/* כפתורי התחברות והרשמה למשתמש לא מחובר */}
                     <Button
                       variant="ghost"
                       className="justify-start w-full"
@@ -194,7 +194,7 @@ const Navbar = () => {
           </div>
         </div>
         
-        {/* Desktop navigation */}
+        {/* תפריט ניווט - מוצג רק במסכים בינוניים ומעלה */}
         <nav className="hidden md:flex items-center gap-8">
           <NavLink to="/" label="Home" pathname={location.pathname} />
           <NavLink to="/scan" label="Scan" pathname={location.pathname} />
@@ -202,7 +202,7 @@ const Navbar = () => {
           <NavLink to="/about" label="About Us" pathname={location.pathname} />
         </nav>
         
-        {/* Desktop profile section */}
+        {/* אזור הפרופיל וקישורים לרשתות חברתיות - מוצג רק במסכים בינוניים ומעלה */}
         <div className="hidden md:flex items-center gap-4">
           <a
             href="https://www.instagram.com/vertifriut"
@@ -214,7 +214,7 @@ const Navbar = () => {
             <Instagram className="h-6 w-6" />
           </a>
           {currentUser ? (
-            // Dropdown menu for logged-in user
+            // תפריט נפתח למשתמש מחובר
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-primary/10 transition-colors">
@@ -266,7 +266,7 @@ const Navbar = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            // Login/Sign Up buttons for unlogged-in user
+            // כפתורי התחברות והרשמה למשתמש לא מחובר
             <>
               <Button
                 variant="ghost"
@@ -292,9 +292,9 @@ const Navbar = () => {
   );
 };
 
-// NavLink component
+// רכיב קישור ניווט - משמש בתפריט רגיל
 const NavLink = ({ to, label, pathname }: { to: string; label: string; pathname: string }) => {
-  // Check if link is active (matches current pathname)
+  // בדיקה האם הקישור פעיל (מתאים לנתיב הנוכחי)
   const isActive = pathname === to || (to !== "/" && pathname.startsWith(to));
   
   return (
@@ -312,7 +312,7 @@ const NavLink = ({ to, label, pathname }: { to: string; label: string; pathname:
   );
 };
 
-// MobileNavLink component
+// רכיב קישור ניווט נייד - משמש בתפריט הנייד
 const MobileNavLink = ({ 
   to, 
   label, 
@@ -324,7 +324,7 @@ const MobileNavLink = ({
   pathname: string;
   onClick: () => void;
 }) => {
-  // Check if link is active (matches current pathname)
+  // בדיקה האם הקישור פעיל (מתאים לנתיב הנוכחי)
   const isActive = pathname === to || (to !== "/" && pathname.startsWith(to));
   
   return (
