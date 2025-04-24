@@ -23,6 +23,8 @@ type AuthContextType = {
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateUserProfile: (displayName: string, photoURL?: string) => Promise<void>;
+  validatePassword: (password: string) => { isValid: boolean; message: string };
+  validateEmail: (email: string) => boolean;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -41,16 +43,104 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { toast } = useToast();
 
   useEffect(() => {
+    // XSS Protection Headers
+    const meta = document.createElement('meta');
+    meta.httpEquiv = 'X-XSS-Protection';
+    meta.content = '1; mode=block';
+    document.head.appendChild(meta);
+
+    // Content Security Policy
+    const cspMeta = document.createElement('meta');
+    cspMeta.httpEquiv = 'Content-Security-Policy';
+    cspMeta.content = "default-src 'self'; script-src 'self'; object-src 'none'; upgrade-insecure-requests;";
+    document.head.appendChild(cspMeta);
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      document.head.removeChild(meta);
+      document.head.removeChild(cspMeta);
+    };
   }, []);
 
+  // Password validation function
+  const validatePassword = (password: string) => {
+    const minLength = 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    if (password.length < minLength) {
+      return { 
+        isValid: false, 
+        message: `Password must be at least ${minLength} characters long.` 
+      };
+    }
+    
+    if (!hasUppercase || !hasLowercase || !hasNumbers || !hasSpecialChar) {
+      return { 
+        isValid: false, 
+        message: "Password must include uppercase and lowercase letters, numbers, and special characters." 
+      };
+    }
+    
+    return { isValid: true, message: "" };
+  };
+  
+  // Email validation 
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
   const signUp = async (email: string, password: string, displayName?: string) => {
+    // Validate email and password before sign up
+    if (!validateEmail(email)) {
+      toast({
+        title: "Invalid Email",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      throw new Error("Invalid email format");
+    }
+    
+    const passwordCheck = validatePassword(password);
+    if (!passwordCheck.isValid) {
+      toast({
+        title: "Weak Password",
+        description: passwordCheck.message,
+        variant: "destructive",
+      });
+      throw new Error(passwordCheck.message);
+    }
+    
     try {
+      // Store login attempt in sessionStorage to prevent brute force attacks
+      const loginAttempts = JSON.parse(sessionStorage.getItem('loginAttempts') || '[]');
+      const now = new Date().getTime();
+      
+      // Filter attempts from the last hour
+      const recentAttempts = loginAttempts.filter((time: number) => now - time < 3600000);
+      
+      // Check if there are too many attempts
+      if (recentAttempts.length >= 5) {
+        toast({
+          title: "Too Many Attempts",
+          description: "Too many sign-up attempts. Please try again later.",
+          variant: "destructive",
+        });
+        throw new Error("Rate limited");
+      }
+      
+      // Add current attempt
+      recentAttempts.push(now);
+      sessionStorage.setItem('loginAttempts', JSON.stringify(recentAttempts));
+      
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       if (displayName && userCredential.user) {
         await updateProfile(userCredential.user, { displayName });
@@ -190,6 +280,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logout,
     resetPassword,
     updateUserProfile,
+    validatePassword,
+    validateEmail
   };
 
   return (
