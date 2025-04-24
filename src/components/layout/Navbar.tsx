@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ const Navbar = () => {
           <img 
             src="/lovable-uploads/0d854ee9-f696-4de8-ad60-8415e6f7f5a9.png" 
             alt="VeriFruit Logo" 
-            className="h-10 w-auto" 
+            className="h-16 w-auto" 
           />
         </Link>
         
