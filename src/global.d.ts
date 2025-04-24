@@ -24,3 +24,24 @@ declare module 'react/jsx-runtime' {
   export const jsxs: any;
   export const Fragment: React.FC;
 }
+
+declare module 'firebase/app' {
+  interface FirebaseOptions {
+    apiKey: string;
+    authDomain: string;
+    projectId: string;
+    storageBucket: string;
+    messagingSenderId: string;
+    appId: string;
+  }
+}
+
+declare module 'firebase/auth' {
+  interface User {
+    displayName: string | null;
+    email: string | null;
+    photoURL: string | null;
+    emailVerified: boolean;
+    uid: string;
+  }
+}
