@@ -11,11 +11,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Camera, LogOut, Menu, User, X, Instagram } from "lucide-react";
+import { Camera, LogOut, Menu, User, X, Instagram, Leaf, Fruit } from "lucide-react";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [animateLeaf, setAnimateLeaf] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
@@ -27,6 +28,16 @@ const Navbar = () => {
     
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Leaf animation trigger
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setAnimateLeaf(true);
+      setTimeout(() => setAnimateLeaf(false), 2000);
+    }, 6000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   const handleLogout = async () => {
@@ -41,16 +52,26 @@ const Navbar = () => {
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled 
-        ? "py-2 bg-white/90 backdrop-blur-md shadow-sm" 
+        ? "py-2 bg-gradient-to-r from-white/95 via-fruit-green/5 to-white/95 backdrop-blur-md shadow-sm" 
         : "py-4 bg-transparent"
     }`}>
       <div className="container mx-auto px-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 group">
-          <img 
-            src="/lovable-uploads/0d854ee9-f696-4de8-ad60-8415e6f7f5a9.png" 
-            alt="VeriFruit Logo" 
-            className="h-16 w-auto" 
-          />
+        <Link to="/" className="flex items-center gap-2 group relative">
+          <div className="relative">
+            <img 
+              src="/lovable-uploads/0d854ee9-f696-4de8-ad60-8415e6f7f5a9.png" 
+              alt="VeriFruit Logo" 
+              className="h-16 w-auto" 
+            />
+            <div className={`absolute -top-1 -right-1 transition-all duration-300 ${animateLeaf ? 'animate-float' : ''}`}>
+              <Leaf className="h-6 w-6 text-vegetable-green" />
+            </div>
+          </div>
+          <div className="overflow-hidden">
+            <div className="absolute left-16 top-1/2 -translate-y-1/2 hidden md:block">
+              <span className="text-sm font-medium bg-gradient-to-r from-fruit-red via-fruit-orange to-vegetable-green bg-clip-text text-transparent">Fresh. Smart. Real.</span>
+            </div>
+          </div>
         </Link>
         
         <button 
@@ -59,13 +80,13 @@ const Navbar = () => {
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
         >
           {isMobileMenuOpen ? (
-            <X className="h-6 w-6 text-primary" />
+            <X className="h-6 w-6 text-fruit-red" />
           ) : (
-            <Menu className="h-6 w-6 text-primary" />
+            <Menu className="h-6 w-6 text-vegetable-green" />
           )}
         </button>
         
-        <div className={`fixed md:hidden inset-0 bg-white/95 backdrop-blur-lg z-40 transition-all duration-300 ease-in-out ${
+        <div className={`fixed md:hidden inset-0 bg-gradient-to-br from-white/95 via-fruit-yellow/5 to-white/95 backdrop-blur-lg z-40 transition-all duration-300 ease-in-out ${
           isMobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-full pointer-events-none"
         }`}>
           <div className="pt-20 p-6 h-full">
@@ -100,20 +121,20 @@ const Navbar = () => {
                   href="https://www.instagram.com/vertifriut"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:text-fruit-orange transition-colors"
+                  className="text-fruit-orange hover:text-fruit-red transition-colors"
                   aria-label="Instagram"
                 >
                   <Instagram className="h-6 w-6" />
                 </a>
               </div>
               
-              <div className="pt-4 border-t border-gray-100">
+              <div className="pt-4 border-t border-fruit-yellow/20">
                 {currentUser ? (
                   <div className="flex flex-col space-y-3">
                     <div className="flex items-center space-x-3 px-1">
-                      <Avatar className="h-8 w-8">
+                      <Avatar className="h-8 w-8 ring-2 ring-offset-1 ring-vegetable-green/30">
                         <AvatarImage src={currentUser.photoURL || ""} alt={currentUser.displayName || "User"} />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20">
                           {currentUser.displayName
                             ? currentUser.displayName.charAt(0).toUpperCase()
                             : currentUser.email
@@ -126,7 +147,7 @@ const Navbar = () => {
                     
                     <Button 
                       variant="ghost" 
-                      className="justify-start px-1 py-2 h-auto"
+                      className="justify-start px-1 py-2 h-auto text-vegetable-green hover:text-vegetable-green/80 hover:bg-vegetable-green/10"
                       onClick={() => {
                         setIsMobileMenuOpen(false);
                         navigate("/profile");
@@ -138,7 +159,7 @@ const Navbar = () => {
                     
                     <Button 
                       variant="ghost" 
-                      className="justify-start px-1 py-2 h-auto"
+                      className="justify-start px-1 py-2 h-auto text-fruit-red hover:text-fruit-red/80 hover:bg-fruit-red/10"
                       onClick={() => {
                         handleLogout();
                         setIsMobileMenuOpen(false);
@@ -152,7 +173,7 @@ const Navbar = () => {
                   <div className="flex flex-col space-y-3">
                     <Button
                       variant="ghost"
-                      className="justify-start w-full"
+                      className="justify-start w-full text-vegetable-green hover:bg-vegetable-green/10"
                       onClick={() => {
                         setIsMobileMenuOpen(false);
                         navigate("/login");
@@ -162,7 +183,7 @@ const Navbar = () => {
                     </Button>
                     
                     <Button
-                      className="w-full bg-primary text-white hover:bg-primary/90"
+                      className="w-full bg-gradient-to-r from-vegetable-green to-fruit-yellow hover:opacity-90 text-white shadow-md"
                       onClick={() => {
                         setIsMobileMenuOpen(false);
                         navigate("/register");
@@ -189,7 +210,7 @@ const Navbar = () => {
             href="https://www.instagram.com/vertifriut"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-fruit-orange transition-colors"
+            className="text-fruit-orange hover:text-fruit-red transition-colors"
             aria-label="Instagram"
           >
             <Instagram className="h-6 w-6" />
@@ -197,10 +218,10 @@ const Navbar = () => {
           {currentUser ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-primary/10 transition-colors">
-                  <Avatar className="h-10 w-10">
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-vegetable-green/10 transition-colors">
+                  <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
                     <AvatarImage src={currentUser.photoURL || ""} alt={currentUser.displayName || "User"} />
-                    <AvatarFallback className="bg-primary/10 text-primary">
+                    <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
                       {currentUser.displayName
                         ? currentUser.displayName.charAt(0).toUpperCase()
                         : currentUser.email
@@ -225,20 +246,20 @@ const Navbar = () => {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <div className="cursor-pointer flex items-center" onClick={() => navigate("/profile")}>
+                  <div className="cursor-pointer flex items-center text-vegetable-green" onClick={() => navigate("/profile")}>
                     <User className="mr-2 h-4 w-4" />
                     <span>Profile</span>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <div className="cursor-pointer flex items-center" onClick={() => navigate("/scan")}>
+                  <div className="cursor-pointer flex items-center text-fruit-orange" onClick={() => navigate("/scan")}>
                     <Camera className="mr-2 h-4 w-4" />
                     <span>Scan</span>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <div className="cursor-pointer flex items-center" onClick={handleLogout}>
+                  <div className="cursor-pointer flex items-center text-fruit-red" onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                   </div>
@@ -250,7 +271,7 @@ const Navbar = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="hover:bg-primary/10 hover:text-primary"
+                className="hover:bg-vegetable-green/10 hover:text-vegetable-green text-vegetable-green/80"
                 onClick={() => navigate("/login")}
               >
                 Sign In
@@ -258,7 +279,7 @@ const Navbar = () => {
               
               <Button
                 size="sm"
-                className="bg-primary text-white hover:bg-primary/90 shadow-sm"
+                className="bg-gradient-to-r from-vegetable-green to-fruit-yellow hover:opacity-90 text-white shadow-sm"
                 onClick={() => navigate("/register")}
               >
                 Get Started
@@ -278,12 +299,14 @@ const NavLink = ({ to, label, pathname }: { to: string; label: string; pathname:
     <Link
       to={to}
       className={`relative py-1 text-base transition-colors duration-200 ${
-        isActive ? "text-primary font-medium" : "text-foreground/80 hover:text-foreground"
+        isActive 
+          ? "text-vegetable-green font-medium" 
+          : "text-foreground/80 hover:text-fruit-orange"
       }`}
     >
       {label}
       {isActive && (
-        <span className="absolute -bottom-1 left-0 h-0.5 bg-primary w-full rounded-full" />
+        <span className="absolute -bottom-1 left-0 h-0.5 bg-gradient-to-r from-vegetable-green to-fruit-yellow w-full rounded-full" />
       )}
     </Link>
   );
@@ -306,11 +329,16 @@ const MobileNavLink = ({
     <Link
       to={to}
       className={`flex items-center py-2 px-1 text-lg transition-colors duration-200 ${
-        isActive ? "text-primary font-medium" : "text-foreground/80 hover:text-foreground"
+        isActive 
+          ? "text-vegetable-green font-medium" 
+          : "text-foreground/80 hover:text-fruit-orange"
       }`}
       onClick={onClick}
     >
       {label}
+      {isActive && (
+        <Leaf className="ml-2 h-4 w-4 text-vegetable-green animate-pulse-subtle" />
+      )}
     </Link>
   );
 };
