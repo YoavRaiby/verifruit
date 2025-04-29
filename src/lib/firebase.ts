@@ -6,7 +6,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyA1Rux85FlAw1BUoqNk8gC5WdjiYKXoTck",
   authDomain: "verifruit-5bd5c.firebaseapp.com",
   projectId: "verifruit-5bd5c",
-  storageBucket: "verifruit-5bd5c.appspot.com", // Fixed: was incorrectly .firebasestorage.app
+  storageBucket: "verifruit-5bd5c.firebasestorage.app",
   messagingSenderId: "303549264765",
   appId: "1:303549264765:web:dbd7c450d6b0bddb315214"
 };
@@ -18,6 +18,7 @@ const googleProvider = new GoogleAuthProvider();
 // Configure Google provider
 googleProvider.setCustomParameters({
   prompt: 'select_account',
+  login_hint: 'user@example.com'
 });
 
 export { auth, googleProvider };

@@ -52,7 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Content Security Policy
     const cspMeta = document.createElement('meta');
     cspMeta.httpEquiv = 'Content-Security-Policy';
-    cspMeta.content = "default-src 'self' *.googleapis.com *.firebase.com *.firebaseio.com *.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' *.googleapis.com *.firebase.com *.firebaseio.com *.gstatic.com; img-src 'self' data: blob:;";
+    cspMeta.content = "default-src 'self'; script-src 'self'; object-src 'none'; upgrade-insecure-requests;";
     document.head.appendChild(cspMeta);
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -151,16 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Sign up error:", error);
-      
-      let errorMessage = "Failed to create account";
-      if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-      } else if (error.code === "auth/email-already-in-use") {
-        errorMessage = "This email is already in use. Please try with a different email.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
+      const errorMessage = error.message || "Failed to create account";
       toast({
         title: "Registration Failed",
         description: errorMessage,
@@ -179,16 +170,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Sign in error:", error);
-      
-      let errorMessage = "Failed to sign in";
-      if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-      } else if (error.code === "auth/wrong-password" || error.code === "auth/user-not-found") {
-        errorMessage = "Invalid email or password";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
+      const errorMessage = error.message || "Failed to sign in";
       toast({
         title: "Sign In Failed",
         description: errorMessage,
@@ -207,14 +189,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Google sign in error:", error);
+      let errorMessage = error.message || "Failed to sign in with Google";
       
-      let errorMessage = "Failed to sign in with Google";
+      // Handle the common unauthorized domain error
       if (error.code === "auth/unauthorized-domain") {
         errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
-      } else if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-      } else if (error.message) {
-        errorMessage = error.message;
       }
       
       toast({
