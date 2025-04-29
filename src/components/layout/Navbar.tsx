@@ -132,16 +132,18 @@ const Navbar = () => {
                 {currentUser ? (
                   <div className="flex flex-col space-y-3">
                     <div className="flex items-center space-x-3 px-1">
-                      <Avatar className="h-8 w-8 ring-2 ring-offset-1 ring-vegetable-green/30">
-                        <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
-                        <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20">
-                          {currentUser.displayName
-                            ? currentUser.displayName.charAt(0).toUpperCase()
-                            : currentUser.email
-                            ? currentUser.email.charAt(0).toUpperCase()
-                            : "U"}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="h-8 w-8">
+                        <Avatar className="h-8 w-8 ring-2 ring-offset-1 ring-vegetable-green/30">
+                          <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
+                          <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20">
+                            {currentUser.displayName
+                              ? currentUser.displayName.charAt(0).toUpperCase()
+                              : currentUser.email
+                              ? currentUser.email.charAt(0).toUpperCase()
+                              : "U"}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
                       <span className="font-medium">{currentUser.displayName || currentUser.email}</span>
                     </div>
                     
@@ -217,18 +219,20 @@ const Navbar = () => {
           </a>
           {currentUser ? (
             <DropdownMenu>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-vegetable-green/10 transition-colors">
-                  <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
-                    <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
-                    <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
-                      {currentUser.displayName
-                        ? currentUser.displayName.charAt(0).toUpperCase()
-                        : currentUser.email
-                        ? currentUser.email.charAt(0).toUpperCase()
-                        : "U"}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="h-10 w-10">
+                    <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
+                      <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
+                      <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
+                        {currentUser.displayName
+                          ? currentUser.displayName.charAt(0).toUpperCase()
+                          : currentUser.email
+                          ? currentUser.email.charAt(0).toUpperCase()
+                          : "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -245,24 +249,33 @@ const Navbar = () => {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate("/profile")}>
-                  <div className="flex items-center text-vegetable-green">
+                <DropdownMenuItem asChild>
+                  <button 
+                    className="flex w-full items-center text-vegetable-green cursor-pointer"
+                    onClick={() => navigate("/profile")}
+                  >
                     <User className="mr-2 h-4 w-4" />
                     <span>Profile</span>
-                  </div>
+                  </button>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/scan")}>
-                  <div className="flex items-center text-fruit-orange">
+                <DropdownMenuItem asChild>
+                  <button 
+                    className="flex w-full items-center text-fruit-orange cursor-pointer"
+                    onClick={() => navigate("/scan")}
+                  >
                     <Camera className="mr-2 h-4 w-4" />
                     <span>Scan</span>
-                  </div>
+                  </button>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                  <div className="flex items-center text-fruit-red">
+                <DropdownMenuItem asChild>
+                  <button 
+                    className="flex w-full items-center text-fruit-red cursor-pointer"
+                    onClick={handleLogout}
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
-                  </div>
+                  </button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
