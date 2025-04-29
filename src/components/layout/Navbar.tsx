@@ -219,20 +219,18 @@ const Navbar = () => {
           </a>
           {currentUser ? (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-vegetable-green/10 transition-colors">
-                  <div className="h-10 w-10">
-                    <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
-                      <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
-                      <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
-                        {currentUser.displayName
-                          ? currentUser.displayName.charAt(0).toUpperCase()
-                          : currentUser.email
-                          ? currentUser.email.charAt(0).toUpperCase()
-                          : "U"}
-                      </AvatarFallback>
-                    </Avatar>
-                  </div>
+                  <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
+                    <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
+                    <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
+                      {currentUser.displayName
+                        ? currentUser.displayName.charAt(0).toUpperCase()
+                        : currentUser.email
+                        ? currentUser.email.charAt(0).toUpperCase()
+                        : "U"}
+                    </AvatarFallback>
+                  </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -249,33 +247,18 @@ const Navbar = () => {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <button 
-                    className="flex w-full items-center text-vegetable-green cursor-pointer"
-                    onClick={() => navigate("/profile")}
-                  >
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </button>
+                <DropdownMenuItem onClick={() => navigate("/profile")}>
+                  <User className="mr-2 h-4 w-4 text-vegetable-green" />
+                  <span>Profile</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <button 
-                    className="flex w-full items-center text-fruit-orange cursor-pointer"
-                    onClick={() => navigate("/scan")}
-                  >
-                    <Camera className="mr-2 h-4 w-4" />
-                    <span>Scan</span>
-                  </button>
+                <DropdownMenuItem onClick={() => navigate("/scan")}>
+                  <Camera className="mr-2 h-4 w-4 text-fruit-orange" />
+                  <span>Scan</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <button 
-                    className="flex w-full items-center text-fruit-red cursor-pointer"
-                    onClick={handleLogout}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </button>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4 text-fruit-red" />
+                  <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
