@@ -133,7 +133,7 @@ const Navbar = () => {
                   <div className="flex flex-col space-y-3">
                     <div className="flex items-center space-x-3 px-1">
                       <Avatar className="h-8 w-8 ring-2 ring-offset-1 ring-vegetable-green/30">
-                        <AvatarImage src={currentUser.photoURL || ""} />
+                        <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
                         <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20">
                           {currentUser.displayName
                             ? currentUser.displayName.charAt(0).toUpperCase()
@@ -220,7 +220,7 @@ const Navbar = () => {
               <DropdownMenuTrigger>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-vegetable-green/10 transition-colors">
                   <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
-                    <AvatarImage src={currentUser.photoURL || ""} />
+                    <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
                     <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
                       {currentUser.displayName
                         ? currentUser.displayName.charAt(0).toUpperCase()
@@ -245,21 +245,21 @@ const Navbar = () => {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <div className="cursor-pointer flex items-center text-vegetable-green" onClick={() => navigate("/profile")}>
+                <DropdownMenuItem onClick={() => navigate("/profile")}>
+                  <div className="flex items-center text-vegetable-green">
                     <User className="mr-2 h-4 w-4" />
                     <span>Profile</span>
                   </div>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <div className="cursor-pointer flex items-center text-fruit-orange" onClick={() => navigate("/scan")}>
+                <DropdownMenuItem onClick={() => navigate("/scan")}>
+                  <div className="flex items-center text-fruit-orange">
                     <Camera className="mr-2 h-4 w-4" />
                     <span>Scan</span>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <div className="cursor-pointer flex items-center text-fruit-red" onClick={handleLogout}>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <div className="flex items-center text-fruit-red">
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                   </div>
