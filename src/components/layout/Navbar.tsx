@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -133,8 +132,8 @@ const Navbar = () => {
                   <div className="flex flex-col space-y-3">
                     <div className="flex items-center space-x-3 px-1">
                       <div className="h-8 w-8">
-                        <Avatar className="h-8 w-8 ring-2 ring-offset-1 ring-vegetable-green/30">
-                          <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
+                        <Avatar>
+                          <AvatarImage alt="User avatar" src={currentUser.photoURL || ""} />
                           <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20">
                             {currentUser.displayName
                               ? currentUser.displayName.charAt(0).toUpperCase()
@@ -221,8 +220,8 @@ const Navbar = () => {
             <DropdownMenu>
               <DropdownMenuTrigger>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full overflow-hidden hover:bg-vegetable-green/10 transition-colors">
-                  <Avatar className="h-10 w-10 ring-2 ring-offset-1 ring-vegetable-green/30">
-                    <AvatarImage src={currentUser.photoURL || ""} alt="User avatar" />
+                  <Avatar>
+                    <AvatarImage alt="User avatar" src={currentUser.photoURL || ""} />
                     <AvatarFallback className="bg-gradient-to-br from-vegetable-green/20 to-fruit-yellow/20 text-vegetable-green">
                       {currentUser.displayName
                         ? currentUser.displayName.charAt(0).toUpperCase()
