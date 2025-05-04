@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { 
   User, 
@@ -10,13 +11,12 @@ import {
   sendPasswordResetEmail,
   updateProfile
 } from "firebase/auth";
-import { auth, googleProvider, isFirebaseConnected } from "@/lib/firebase";
+import { auth, googleProvider } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
 type AuthContextType = {
   currentUser: User | null;
   loading: boolean;
-  networkError: boolean;
   signUp: (email: string, password: string, displayName?: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
@@ -40,100 +40,32 @@ export const useAuth = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [networkError, setNetworkError] = useState(false);
   const { toast } = useToast();
 
-  // Handle internet connection status
   useEffect(() => {
-    const handleOnline = () => {
-      setNetworkError(false);
-      toast({
-        title: "Back Online",
-        description: "Your internet connection has been restored.",
-      });
-    };
-    
-    const handleOffline = () => {
-      setNetworkError(true);
-      toast({
-        title: "Network Error",
-        description: "You are currently offline. Some features may not work properly.",
-        variant: "destructive",
-      });
-    };
-    
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    
-    // Check initial online status
-    if (!navigator.onLine) {
-      setNetworkError(true);
-    }
-    
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, [toast]);
-
-  // Firebase auth state management
-  useEffect(() => {
-    // Security headers setup
+    // XSS Protection Headers
     const meta = document.createElement('meta');
     meta.httpEquiv = 'X-XSS-Protection';
     meta.content = '1; mode=block';
     document.head.appendChild(meta);
 
-    // Add timeout for Firebase connection
-    const connectionTimeout = setTimeout(() => {
-      if (!isFirebaseConnected) {
-        console.error("Firebase connection timeout");
-        setNetworkError(true);
-        setLoading(false);
-        toast({
-          title: "Connection Timeout",
-          description: "Unable to connect to the authentication service. Please check your internet connection.",
-          variant: "destructive",
-        });
-      }
-    }, 10000); // 10 seconds timeout
+    // Content Security Policy
+    const cspMeta = document.createElement('meta');
+    cspMeta.httpEquiv = 'Content-Security-Policy';
+    cspMeta.content = "default-src 'self'; script-src 'self'; object-src 'none'; upgrade-insecure-requests;";
+    document.head.appendChild(cspMeta);
 
-    // Auth state listener with error handling
-    let unsubscribe = () => {};
-    
-    try {
-      unsubscribe = onAuthStateChanged(
-        auth, 
-        (user) => {
-          clearTimeout(connectionTimeout);
-          setCurrentUser(user);
-          setLoading(false);
-          console.log("Auth state changed, user:", user ? "logged in" : "not logged in");
-        },
-        (error) => {
-          console.error("Auth state change error:", error);
-          setLoading(false);
-          setNetworkError(true);
-          toast({
-            title: "Authentication Error",
-            description: "There was a problem connecting to the authentication service.",
-            variant: "destructive",
-          });
-        }
-      );
-    } catch (error) {
-      console.error("Auth setup error:", error);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
       setLoading(false);
-      setNetworkError(true);
-      clearTimeout(connectionTimeout);
-    }
+    });
 
     return () => {
-      clearTimeout(connectionTimeout);
       unsubscribe();
       document.head.removeChild(meta);
+      document.head.removeChild(cspMeta);
     };
-  }, [toast]);
+  }, []);
 
   // Password validation function
   const validatePassword = (password: string) => {
@@ -167,15 +99,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signUp = async (email: string, password: string, displayName?: string) => {
-    if (networkError || !navigator.onLine) {
-      toast({
-        title: "Network Error",
-        description: "You appear to be offline. Please check your internet connection and try again.",
-        variant: "destructive",
-      });
-      throw new Error("Network unavailable");
-    }
-    
     // Validate email and password before sign up
     if (!validateEmail(email)) {
       toast({
@@ -228,21 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Sign up error:", error);
-      
-      let errorMessage = "Failed to create account";
-      
-      if (!navigator.onLine) {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/email-already-in-use') {
-        errorMessage = "This email is already in use. Please try signing in instead.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
+      const errorMessage = error.message || "Failed to create account";
       toast({
         title: "Registration Failed",
         description: errorMessage,
@@ -253,40 +162,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signIn = async (email: string, password: string) => {
-    if (networkError || !navigator.onLine) {
-      toast({
-        title: "Network Error",
-        description: "You appear to be offline. Please check your internet connection and try again.",
-        variant: "destructive",
-      });
-      throw new Error("Network unavailable");
-    }
-    
     try {
-      console.log("Attempting to sign in with email:", email);
       await signInWithEmailAndPassword(auth, email, password);
-      console.log("Sign in successful");
       toast({
         title: "Signed In",
         description: "You have successfully signed in",
       });
     } catch (error: any) {
       console.error("Sign in error:", error);
-      
-      let errorMessage = "Failed to sign in";
-      
-      if (!navigator.onLine) {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-        errorMessage = "Invalid email or password. Please try again.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
+      const errorMessage = error.message || "Failed to sign in";
       toast({
         title: "Sign In Failed",
         description: errorMessage,
@@ -297,42 +181,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithGoogle = async () => {
-    if (networkError || !navigator.onLine) {
-      toast({
-        title: "Network Error",
-        description: "You appear to be offline. Please check your internet connection and try again.",
-        variant: "destructive",
-      });
-      throw new Error("Network unavailable");
-    }
-    
     try {
-      console.log("Attempting to sign in with Google");
       await signInWithPopup(auth, googleProvider);
-      console.log("Google sign in successful");
       toast({
         title: "Signed In",
         description: "You have successfully signed in with Google",
       });
     } catch (error: any) {
       console.error("Google sign in error:", error);
+      let errorMessage = error.message || "Failed to sign in with Google";
       
-      let errorMessage = "Failed to sign in with Google";
-      
-      if (!navigator.onLine) {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === "auth/unauthorized-domain") {
+      // Handle the common unauthorized domain error
+      if (error.code === "auth/unauthorized-domain") {
         errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
-      } else if (error.code === "auth/popup-closed-by-user") {
-        errorMessage = "Sign in was cancelled. Please try again.";
-      } else if (error.code === "auth/popup-blocked") {
-        errorMessage = "Pop-up was blocked by your browser. Please allow pop-ups for this site.";
-      } else if (error.message) {
-        errorMessage = error.message;
       }
       
       toast({
@@ -364,15 +225,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetPassword = async (email: string) => {
-    if (networkError || !navigator.onLine) {
-      toast({
-        title: "Network Error",
-        description: "You appear to be offline. Please check your internet connection and try again.",
-        variant: "destructive",
-      });
-      throw new Error("Network unavailable");
-    }
-    
     try {
       await sendPasswordResetEmail(auth, email);
       toast({
@@ -381,21 +233,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (error: any) {
       console.error("Reset password error:", error);
-      
-      let errorMessage = "Failed to send password reset email";
-      
-      if (!navigator.onLine) {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = "Network error. Please check your internet connection and try again.";
-        setNetworkError(true);
-      } else if (error.code === 'auth/user-not-found') {
-        errorMessage = "No account found with that email address.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
+      const errorMessage = error.message || "Failed to send password reset email";
       toast({
         title: "Password Reset Failed",
         description: errorMessage,
@@ -436,7 +274,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = {
     currentUser,
     loading,
-    networkError,
     signUp,
     signIn,
     signInWithGoogle,
