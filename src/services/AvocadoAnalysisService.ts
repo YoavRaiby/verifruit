@@ -1,4 +1,3 @@
-
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -127,13 +126,7 @@ export class AvocadoAnalysisService {
     console.log('Loading MobileNet model for avocado analysis...');
     this.isModelLoading = true;
     
-    // Fix: Use a simple Promise-based initialization approach
-    this.modelLoadPromise = Promise.resolve()
-      .then(() => {
-        // Ensure TensorFlow is initialized before loading model
-        // No explicit initialization needed, will initialize on first use
-        return Promise.resolve();
-      })
+    this.modelLoadPromise = tf.ready()
       .then(() => mobilenet.load({ version: 2, alpha: 1.0 }))
       .then((loadedModel) => {
         console.log('MobileNet model loaded successfully');
