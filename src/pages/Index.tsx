@@ -105,14 +105,35 @@ const Index = () => {
             </div>
             
             <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
-              <div className="relative w-full pt-[56.25%]">
-                <iframe 
-                  src="https://www.youtube-nocookie.com/embed/r3ny3GjuvZM" 
-                  title="VeriFruit Promotional Video"
-                  className="absolute top-0 left-0 w-full h-full"
-                  allowFullScreen
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                ></iframe>
+              <div className="relative w-full pt-[56.25%] bg-muted">
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6">
+                  <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    width="48" 
+                    height="48" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round"
+                    className="text-primary/60 mb-4"
+                  >
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="10 8 16 12 10 16 10 8"/>
+                  </svg>
+                  <p className="text-center text-muted-foreground">
+                    See how our app analyzes fruits and vegetables to determine their freshness and optimal ripeness.
+                  </p>
+                  <Button 
+                    asChild
+                    size="lg" 
+                    variant="secondary"
+                    className="mt-4 rounded-full"
+                  >
+                    <Link to="/scan">Try it yourself</Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
