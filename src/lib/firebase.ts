@@ -3,55 +3,51 @@ import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence } from "firebase/auth";
 import { getAnalytics } from "firebase/analytics";
 
+// Corrected Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyA1Rux85FlAw1BUoqNk8gC5WdjiYKXoTck",
   authDomain: "verifruit-5bd5c.firebaseapp.com",
   projectId: "verifruit-5bd5c",
-  storageBucket: "verifruit-5bd5c.appspot.com", // Fixed storage bucket URL format
+  storageBucket: "verifruit-5bd5c.appspot.com", // Using the correct format for storage bucket
   messagingSenderId: "303549264765",
   appId: "1:303549264765:web:dbd7c450d6b0bddb315214",
   measurementId: "G-TP9ZG38G69"
 };
 
-// Initialize Firebase with offline capabilities
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Configure for offline operation with graceful error handling
-auth.useDeviceLanguage();
+// Setting up local persistence for improved offline experience
+setPersistence(auth, browserLocalPersistence).catch((error) => {
+  console.error("Firebase persistence error:", error);
+});
 
-// Configure Google provider
+// Set up Google authentication provider
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
 
-// Set persistence to local with error handling
-setPersistence(auth, browserLocalPersistence)
-  .catch((error) => {
-    console.error("Firebase persistence error:", error);
-  });
-
-// Initialize analytics in browser environment only
+// Initialize analytics only in browser environment
 let analytics = null;
-try {
-  if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined') {
+  try {
     analytics = getAnalytics(app);
+  } catch (error) {
+    console.error("Analytics initialization error:", error);
   }
-} catch (error) {
-  console.error("Analytics initialization error:", error);
 }
 
-// Add connection status checking
+// Connection status tracking
 let isFirebaseConnected = false;
-try {
-  // Simple connection check
-  auth.onAuthStateChanged(() => {
-    isFirebaseConnected = true;
-  });
-} catch (error) {
+
+// Simple connection check
+auth.onAuthStateChanged(() => {
+  isFirebaseConnected = true;
+}).catch(error => {
   console.error("Firebase connection error:", error);
-}
+});
 
 export { auth, googleProvider, analytics, isFirebaseConnected };
 export default app;

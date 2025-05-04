@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,8 +17,29 @@ const Login = () => {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const { signIn, signInWithGoogle, validateEmail, networkError } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const { toast } = useToast();
+
+  // Check for network status on component load
+  useEffect(() => {
+    const checkNetwork = () => {
+      if (!navigator.onLine) {
+        toast({
+          title: "Network Issue",
+          description: "You appear to be offline. Please check your internet connection.",
+          variant: "destructive",
+        });
+      }
+    };
+    
+    checkNetwork();
+    window.addEventListener('online', checkNetwork);
+    window.addEventListener('offline', checkNetwork);
+    
+    return () => {
+      window.removeEventListener('online', checkNetwork);
+      window.removeEventListener('offline', checkNetwork);
+    };
+  }, [toast]);
 
   useEffect(() => {
     const attemptsData = localStorage.getItem("loginAttempts");
@@ -62,6 +83,15 @@ const Login = () => {
       return;
     }
     
+    if (!navigator.onLine) {
+      toast({
+        title: "No Internet Connection",
+        description: "You appear to be offline. Please check your internet connection and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     const sanitizedEmail = email.trim();
     
     if (!sanitizedEmail || !password) {
@@ -85,8 +115,7 @@ const Login = () => {
     
     try {
       setIsLoading(true);
-      const csrfToken = Math.random().toString(36).substring(2);
-      sessionStorage.setItem("csrfToken", csrfToken);
+      console.log("Attempting to sign in with email:", sanitizedEmail);
       
       await signIn(sanitizedEmail, password);
       
@@ -99,10 +128,25 @@ const Login = () => {
         title: "Welcome back!",
         description: "You've successfully logged in",
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Sign in error:", error);
       
       const attempts = updateLoginAttempts();
+      
+      let errorMessage = "Failed to sign in";
+      if (error.code === 'auth/network-request-failed') {
+        errorMessage = "Network error. Please check your internet connection and try again.";
+      } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+        errorMessage = "Invalid email or password. Please try again.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast({
+        title: "Sign In Failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
       
       if (attempts >= 5) {
         toast({
@@ -117,10 +161,18 @@ const Login = () => {
   };
 
   const handleGoogleLogin = async () => {
+    if (!navigator.onLine) {
+      toast({
+        title: "No Internet Connection",
+        description: "You appear to be offline. Please check your internet connection and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     try {
       setIsLoading(true);
-      const csrfToken = Math.random().toString(36).substring(2);
-      sessionStorage.setItem("csrfToken", csrfToken);
+      console.log("Attempting to sign in with Google");
       
       await signInWithGoogle();
       
@@ -131,8 +183,25 @@ const Login = () => {
         title: "Welcome!",
         description: "You've successfully logged in with Google",
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Google sign in error:", error);
+      
+      let errorMessage = "Failed to sign in with Google";
+      if (error.code === 'auth/network-request-failed') {
+        errorMessage = "Network error. Please check your internet connection and try again.";
+      } else if (error.code === "auth/popup-blocked") {
+        errorMessage = "Pop-up was blocked by your browser. Please allow pop-ups for this site.";
+      } else if (error.code === "auth/popup-closed-by-user") {
+        errorMessage = "Sign in was cancelled. Please try again.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast({
+        title: "Google Sign In Failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }

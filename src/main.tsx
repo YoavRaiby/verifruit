@@ -10,12 +10,11 @@ import './lib/firebase';
 // Add error boundary for better error handling
 const root = createRoot(document.getElementById("root")!);
 
-// Global error handler
+// Global error handler for improved debugging
 window.addEventListener('error', (event) => {
   console.error('Global error caught:', event.error);
 });
 
-// Render with strict mode for better development experience
 root.render(
   <React.StrictMode>
     <App />
