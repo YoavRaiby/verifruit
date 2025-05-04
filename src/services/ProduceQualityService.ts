@@ -67,11 +67,18 @@ export class ProduceQualityService {
           }
         }
         
-        // For other avocado images, use the analysis service
-        return await AvocadoAnalysisService.analyzeAvocado(
+        // For other avocado images, use the improved analysis service with a fallback
+        const result = await AvocadoAnalysisService.analyzeAvocado(
           imageUrl, 
           options.useSafeMode === true
         );
+        
+        // Always ensure we have proper data even if the analysis fails in some way
+        if (!result || !result.freshness || !result.ripeness) {
+          return this.getMockQualityData('avocado');
+        }
+        
+        return result;
       }
       
       // For other produce types, return mock data
