@@ -14,6 +14,22 @@ declare namespace React {
   interface RefAttributes<T> extends Attributes {
     ref?: React.Ref<T>;
   }
+
+  // Add missing ReactNode type
+  type ReactNode = 
+    | ReactElement
+    | ReactFragment
+    | ReactPortal
+    | string
+    | number
+    | boolean
+    | null
+    | undefined;
+  
+  // Add missing ChangeEvent type
+  interface ChangeEvent<T = Element> extends SyntheticEvent<T> {
+    target: EventTarget & T;
+  }
 }
 
 declare module 'react/jsx-runtime' {
@@ -67,7 +83,7 @@ declare module 'react-router-dom' {
     className?: string;
     [key: string]: any;
   }): JSX.Element;
-  export function useNavigate(): (path: string) => void;
+  export function useNavigate(): (path: string | number) => void;
   export function useLocation(): { pathname: string; search: string; hash: string; state: any };
   export function useParams<T = {}>(): T;
 }
@@ -82,15 +98,42 @@ declare module 'lucide-react' {
     [key: string]: any;
   }
   
+  // Add all needed icons
   export const ArrowLeft: React.FC<IconProps>;
+  export const ArrowRight: React.FC<IconProps>;
   export const ChevronDown: React.FC<IconProps>;
   export const ChevronRight: React.FC<IconProps>;
   export const ChevronLeft: React.FC<IconProps>;
+  export const Check: React.FC<IconProps>;
+  export const X: React.FC<IconProps>;
+  export const AlertCircle: React.FC<IconProps>;
+  export const Info: React.FC<IconProps>;
+  export const Menu: React.FC<IconProps>;
+  export const User: React.FC<IconProps>;
+  export const LogOut: React.FC<IconProps>;
+  export const Instagram: React.FC<IconProps>;
+  export const Youtube: React.FC<IconProps>;
+  export const Camera: React.FC<IconProps>;
+  export const BookOpen: React.FC<IconProps>;
+  export const Refrigerator: React.FC<IconProps>;
+  export const ShoppingBag: React.FC<IconProps>;
+  export const BarChart3: React.FC<IconProps>;
+  export const Upload: React.FC<IconProps>;
+  export const RefreshCw: React.FC<IconProps>;
+  export const Thermometer: React.FC<IconProps>;
+  export const Archive: React.FC<IconProps>;
+  export const CameraOff: React.FC<IconProps>;
+  export const Brain: React.FC<IconProps>;
+  export const Image: React.FC<IconProps>;
+  export const BarChart: React.FC<IconProps>;
+  export const Beaker: React.FC<IconProps>;
+  export const Search: React.FC<IconProps>;
+  export const Circle: React.FC<IconProps>;
+  export const Leaf: React.FC<IconProps>;
+  export const ShieldAlert: React.FC<IconProps>;
   export const Clock: React.FC<IconProps>;
-  export const Eye: React.FC<IconProps>;
   export const Trash2: React.FC<IconProps>;
   export const MoreHorizontal: React.FC<IconProps>;
-  // Add any other icons you're using
 }
 
 declare module 'uuid' {
@@ -112,49 +155,67 @@ declare module '@radix-ui/react-slot' {
   export const Slot: React.FC<SlotProps>;
 }
 
-declare module '@radix-ui/react-aspect-ratio' {
-  export const Root: React.FC<{ ratio?: number; children?: React.ReactNode }>;
-}
-
-declare module '@radix-ui/react-avatar' {
-  export const Root: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Image: React.FC<React.ImgHTMLAttributes<HTMLImageElement>>;
-  export const Fallback: React.FC<React.HTMLAttributes<HTMLSpanElement>>;
-}
-
-declare module '@radix-ui/react-accordion' {
-  export const Root: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Item: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Header: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Trigger: React.FC<React.HTMLAttributes<HTMLButtonElement>>;
-  export const Content: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-}
-
-declare module '@radix-ui/react-alert-dialog' {
-  export const Root: React.FC<{ children: React.ReactNode }>;
-  export const Trigger: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>>;
-  export const Portal: React.FC<{ children: React.ReactNode }>;
-  export const Overlay: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Content: React.FC<React.HTMLAttributes<HTMLDivElement>>;
-  export const Title: React.FC<React.HTMLAttributes<HTMLHeadingElement>>;
-  export const Description: React.FC<React.HTMLAttributes<HTMLParagraphElement>>;
-  export const Action: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>>;
-  export const Cancel: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>>;
-}
-
-declare module 'class-variance-authority' {
-  export function cva(base: string, config: any): (...args: any[]) => string;
-  export type VariantProps<T> = Record<string, any>;
-}
-
-declare module 'sonner' {
-  export interface ToasterProps {
-    theme?: string;
-    className?: string;
-    toastOptions?: {
-      classNames?: Record<string, string>;
-    };
+declare module 'cmdk' {
+  export interface CommandProps {
+    children: React.ReactNode;
     [key: string]: any;
   }
-  export const Toaster: React.FC<ToasterProps>;
+  export const Command: React.FC<CommandProps>;
+  export namespace Command {
+    export const Input: React.FC<any>;
+    export const List: React.FC<any>;
+    export const Empty: React.FC<any>;
+    export const Group: React.FC<any>;
+    export const Item: React.FC<any>;
+    export const Separator: React.FC<any>;
+    export const Dialog: React.FC<any>;
+  }
+}
+
+declare module 'react-day-picker' {
+  export interface DayPickerProps {
+    [key: string]: any;
+  }
+  export const DayPicker: React.FC<DayPickerProps>;
+}
+
+declare module 'embla-carousel-react' {
+  export default function useEmblaCarousel(
+    options?: any,
+    plugins?: any[]
+  ): [
+    (node: HTMLElement | null) => void,
+    any | undefined
+  ];
+}
+
+declare module 'recharts' {
+  export const LineChart: React.FC<any>;
+  export const Line: React.FC<any>;
+  export const XAxis: React.FC<any>;
+  export const YAxis: React.FC<any>;
+  export const CartesianGrid: React.FC<any>;
+  export const Tooltip: React.FC<any>;
+  export const Legend: React.FC<any>;
+  export const ResponsiveContainer: React.FC<any>;
+  export const PieChart: React.FC<any>;
+  export const Pie: React.FC<any>;
+  export const Cell: React.FC<any>;
+  export const BarChart: React.FC<any>;
+  export const Bar: React.FC<any>;
+}
+
+declare module 'vaul' {
+  export const Drawer: any;
+  export namespace Drawer {
+    export const Root: React.FC<any>;
+    export const Trigger: React.FC<any>;
+    export const Portal: React.FC<any>;
+    export const Overlay: React.FC<any>;
+    export const Content: React.FC<any>;
+    export const Title: React.FC<any>;
+    export const Description: React.FC<any>;
+    export const Close: React.FC<any>;
+  }
+  export type DrawerContentProps = any;
 }
