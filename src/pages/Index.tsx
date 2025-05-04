@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import FruitAnimation from "@/components/ui/FruitAnimation";
@@ -108,12 +107,11 @@ const Index = () => {
             <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
               <div className="relative w-full pt-[56.25%]">
                 <iframe 
-                  src="https://www.youtube.com/embed/Mt7D_LdzJYs" 
+                  src="https://www.youtube-nocookie.com/embed/r3ny3GjuvZM" 
                   title="VeriFruit Promotional Video"
                   className="absolute top-0 left-0 w-full h-full"
                   allowFullScreen
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  style={{ border: 0 }}
                 ></iframe>
               </div>
             </div>
