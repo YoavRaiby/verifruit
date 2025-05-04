@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import FruitAnimation from "@/components/ui/FruitAnimation";
@@ -82,6 +83,37 @@ const Index = () => {
                     <div key={i} className="h-6 md:h-8 w-20 md:w-24 rounded-md bg-muted animate-pulse"></div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        {/* Promotional Video Section */}
+        <section className="py-12 md:py-20 px-4 md:px-8 bg-gradient-to-b from-white to-secondary">
+          <div className="container mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-10">
+              <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium">
+                Watch How It Works
+              </span>
+              
+              <h2 className="text-2xl md:text-4xl font-bold mt-6 mb-4">
+                See VeriFruit in Action
+              </h2>
+              
+              <p className="text-sm md:text-lg text-muted-foreground">
+                Discover how our technology detects freshness and helps you make smarter choices
+              </p>
+            </div>
+            
+            <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
+              <div className="aspect-w-16 aspect-h-9 w-full">
+                <iframe 
+                  className="w-full h-full"
+                  src="https://www.youtube.com/embed/Mt7D_LdzJYs" 
+                  title="VeriFruit Promotional Video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
           </div>
