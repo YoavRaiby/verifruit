@@ -1,3 +1,4 @@
+
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
@@ -126,7 +127,8 @@ export class AvocadoAnalysisService {
     console.log('Loading MobileNet model for avocado analysis...');
     this.isModelLoading = true;
     
-    this.modelLoadPromise = tf.ready()
+    // Fix: Replace tf.ready() with tf.setBackend() and tf.ready()
+    this.modelLoadPromise = tf.setBackend('webgl')
       .then(() => mobilenet.load({ version: 2, alpha: 1.0 }))
       .then((loadedModel) => {
         console.log('MobileNet model loaded successfully');
