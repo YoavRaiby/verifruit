@@ -1,25 +1,19 @@
 
 import * as React from "react";
 
-const MOBILE_BREAKPOINT = 640; // Matched to Tailwind's 'sm' breakpoint
+const MOBILE_BREAKPOINT = 640; // Changed from 768 to 640 to match Tailwind's 'sm' breakpoint
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean>(() => {
-    // Initialize based on window width if in browser environment
-    if (typeof window !== 'undefined') {
-      return window.innerWidth < MOBILE_BREAKPOINT;
-    }
-    return true; // Default to true for SSR
-  });
+  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
 
   React.useEffect(() => {
-    // Skip effect if not in browser environment
-    if (typeof window === 'undefined') return;
-
-    // Check if mobile
+    // Initial check
     const checkMobile = () => {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
+
+    // Run once on mount
+    checkMobile();
 
     // Set up event listener
     window.addEventListener("resize", checkMobile);
@@ -28,5 +22,5 @@ export function useIsMobile() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  return isMobile;
+  return isMobile === undefined ? true : isMobile; // Default to true if undefined (for SSR)
 }
