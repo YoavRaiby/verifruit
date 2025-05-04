@@ -10,6 +10,7 @@ import {
 
 interface AnalysisResultsProps {
   freshness: string;
+  ripeness: string;
   isCorrectProduce: boolean;
   details?: {
     color: string;
@@ -19,7 +20,7 @@ interface AnalysisResultsProps {
   };
 }
 
-const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResultsProps) => {
+const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: AnalysisResultsProps) => {
   // Convert freshness string to a number
   const freshnessPercentage = parseInt(freshness.replace('%', ''));
   
@@ -55,6 +56,12 @@ const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResul
     return "Unsafe";
   };
   
+  // Check for damaged produce based on ripeness status and details
+  const isDamaged = ripeness.toLowerCase().includes("damaged") || 
+                     ripeness.toLowerCase().includes("disease") ||
+                     (details?.spotting && details.spotting.toLowerCase().includes("disease")) ||
+                     (details?.texture && details.texture.toLowerCase().includes("disease"));
+  
   // If produce is incorrect, show error
   if (!isCorrectProduce) {
     return (
@@ -76,28 +83,24 @@ const AnalysisResults = ({ freshness, isCorrectProduce, details }: AnalysisResul
     );
   }
   
-  // For potentially unsafe produce (rotten or with disease)
-  if (freshnessPercentage < 40) {
-    const isDiseased = details?.spotting.toLowerCase().includes("fungal") || 
-                       details?.spotting.toLowerCase().includes("disease") ||
-                       details?.texture.toLowerCase().includes("disease");
-                       
+  // For potentially unsafe produce (rotten, damaged, or with disease)
+  if (freshnessPercentage < 40 || isDamaged) {
     return (
       <div className="space-y-4">
         <div className="rounded-lg border border-red-300 bg-red-50 p-4">
           <div className="flex items-center gap-3 mb-2">
-            {isDiseased ? (
+            {isDamaged ? (
               <ShieldAlert className="text-red-600 h-5 w-5 flex-shrink-0" />
             ) : (
               <Trash2 className="text-red-600 h-5 w-5 flex-shrink-0" />
             )}
             <h3 className="font-medium text-red-700">
-              {isDiseased ? "Unsafe - Disease Detected" : "Potentially Unsafe Produce"}
+              {isDamaged ? "Unsafe - Disease Detected" : "Potentially Unsafe Produce"}
             </h3>
           </div>
           <p className="mb-3 text-sm text-red-600">
-            {isDiseased 
-              ? "This produce shows signs of disease or fungal infection and should not be consumed."
+            {isDamaged 
+              ? "This produce shows signs of disease or damage and should not be consumed."
               : "This produce appears to be past its prime and may not be safe for consumption."}
           </p>
           
