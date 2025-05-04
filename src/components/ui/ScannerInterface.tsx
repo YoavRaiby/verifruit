@@ -349,7 +349,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                 description: "Beginning analysis of your produce",
                 duration: 3000,
               });
-            }, 100);
+            }, 300); // Increased delay to ensure rendering completes
           } else {
             throw new Error('Invalid image data captured');
           }
@@ -431,6 +431,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     return produce?.name || "Unknown Produce";
   };
   
+  // Updated getProduceImage function to ensure images are properly loaded
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
       avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
@@ -515,7 +516,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             autoPlay
             playsInline
             muted
-            className="absolute inset-0 w-full h-full object-cover z-10 hidden"
+            style={{ display: 'none' }} 
+            className="absolute inset-0 w-full h-full object-cover z-10"
           />
           
           {/* Hidden canvas for image capture */}
@@ -548,6 +550,16 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
               src={imagePreview} 
               alt="Produce preview" 
               className="w-full h-full object-cover animate-scale-in z-10"
+              onError={() => {
+                console.error("Image failed to load:", imagePreview);
+                setImagePreview(null);
+                toast({
+                  title: "Image error",
+                  description: "Could not display the captured image. Please try again.",
+                  variant: "destructive",
+                  duration: 3000,
+                });
+              }}
             />
           )}
           
