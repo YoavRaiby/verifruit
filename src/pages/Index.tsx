@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import FruitAnimation from "@/components/ui/FruitAnimation";
@@ -11,34 +12,34 @@ const Index = () => {
       <Navbar />
       
       <main className="overflow-hidden">
-        {/* Hero Section - improved mobile spacing */}
-        <section className="relative min-h-[90vh] pt-20 md:pt-32 pb-12 md:pb-20 flex items-center">
+        {/* Hero Section */}
+        <section className="relative min-h-screen pt-32 pb-20 flex items-center">
           <FruitAnimation />
           
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-3xl mx-auto text-center">
-              <div className="animate-fade-in space-y-6 md:space-y-8">
-                <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium">
+              <div className="animate-fade-in">
+                <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-medium text-sm mb-6">
                   AI-Powered Freshness Detection
                 </span>
                 
-                <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight px-4">
-                  Know Your Produce's <br className="hidden sm:block" />
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight">
+                  Know Your Produce's <br />
                   <span className="text-primary">Freshness</span> Instantly
                 </h1>
                 
-                <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
+                <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
                   VeriFruit uses advanced AI to analyze your fruits and vegetables, 
                   telling you exactly how fresh they are and when they'll be at their peak ripeness.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 px-4">
+                <div className="flex flex-wrap justify-center gap-4">
                   <Button 
                     asChild
                     size="lg" 
-                    className="w-full sm:w-auto rounded-full bg-primary hover:bg-primary/90 px-6 py-6 sm:px-8 text-base"
+                    className="rounded-full bg-primary hover:bg-primary/90 px-8"
                   >
-                    <Link to="/scan" className="flex items-center justify-center">
+                    <Link to="/scan">
                       <svg 
                         xmlns="http://www.w3.org/2000/svg" 
                         width="24" 
@@ -64,7 +65,7 @@ const Index = () => {
                     asChild
                     size="lg" 
                     variant="outline" 
-                    className="w-full sm:w-auto rounded-full border-primary/20 text-foreground px-6 py-6 sm:px-8 text-base"
+                    className="rounded-full border-primary/20 text-foreground px-8"
                   >
                     <Link to="/fruits/avocado">
                       View Guides
@@ -73,13 +74,11 @@ const Index = () => {
                 </div>
               </div>
               
-              <div className="mt-12 md:mt-24 animate-fade-in animation-delay-200">
-                <p className="text-xs md:text-sm text-muted-foreground mb-6">
-                  Trusted by produce enthusiasts everywhere
-                </p>
-                <div className="flex flex-wrap justify-center gap-4 md:gap-8 px-4">
+              <div className="mt-16 md:mt-24 animate-fade-in animation-delay-200">
+                <p className="text-sm text-muted-foreground mb-6">Trusted by produce enthusiasts everywhere</p>
+                <div className="flex flex-wrap justify-center gap-8 md:gap-16">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="h-6 md:h-8 w-20 md:w-24 rounded-md bg-muted animate-pulse"></div>
+                    <div key={i} className="h-8 w-24 rounded-md bg-muted animate-pulse"></div>
                   ))}
                 </div>
               </div>
@@ -87,19 +86,19 @@ const Index = () => {
           </div>
         </section>
         
-        {/* Features Section - improved mobile layout */}
-        <section className="py-12 md:py-16 px-4 md:px-8 bg-secondary">
+        {/* Features Section */}
+        <section className="section-padding bg-secondary">
           <div className="container mx-auto">
-            <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-              <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-medium text-sm mb-6">
                 Key Features
               </span>
               
-              <h2 className="text-2xl md:text-4xl font-bold mt-6 mb-4">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">
                 Smart Tools for Smarter Produce Choices
               </h2>
               
-              <p className="text-sm md:text-lg text-muted-foreground">
+              <p className="text-muted-foreground text-lg">
                 Our technology helps you reduce food waste, save money, and enjoy 
                 fruits and vegetables at their peak ripeness every time.
               </p>
@@ -109,19 +108,19 @@ const Index = () => {
           </div>
         </section>
         
-        {/* How It Works - improved mobile spacing */}
-        <section className="py-12 md:py-20 px-4 md:px-8">
+        {/* How It Works */}
+        <section className="section-padding">
           <div className="container mx-auto">
-            <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-              <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-medium text-sm mb-6">
                 Simple Process
               </span>
               
-              <h2 className="text-2xl md:text-4xl font-bold mt-6 mb-4">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">
                 How VeriFruit Works
               </h2>
               
-              <p className="text-sm md:text-lg text-muted-foreground">
+              <p className="text-muted-foreground text-lg">
                 Get instant freshness analysis in three easy steps
               </p>
             </div>
@@ -220,18 +219,18 @@ const Index = () => {
           </div>
         </section>
         
-        {/* CTA Section - improved mobile spacing */}
-        <section className="py-12 md:py-16 px-4 md:px-8 bg-secondary">
+        {/* CTA Section */}
+        <section className="section-padding bg-secondary">
           <div className="container mx-auto">
-            <div className="max-w-4xl mx-auto bg-primary rounded-xl md:rounded-2xl p-6 md:p-12 text-center text-white relative overflow-hidden">
+            <div className="max-w-4xl mx-auto bg-primary rounded-2xl p-8 md:p-12 text-center text-white relative overflow-hidden">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent)]"></div>
               
-              <div className="relative z-10 space-y-4 md:space-y-6">
-                <h2 className="text-2xl md:text-4xl font-bold">
+              <div className="relative z-10">
+                <h2 className="text-3xl md:text-4xl font-bold mb-4">
                   Ready to Check Your Produce?
                 </h2>
                 
-                <p className="text-primary-foreground/80 text-sm md:text-lg max-w-2xl mx-auto">
+                <p className="text-primary-foreground/80 text-lg mb-8 max-w-2xl mx-auto">
                   Start using VeriFruit today and never waste money on bad produce again.
                   Get detailed freshness analysis in seconds.
                 </p>
@@ -239,7 +238,7 @@ const Index = () => {
                 <Button 
                   asChild
                   size="lg" 
-                  className="w-full sm:w-auto rounded-full bg-white text-primary hover:bg-white/90 px-6 py-6 sm:px-8 text-base mt-4"
+                  className="rounded-full bg-white text-primary hover:bg-white/90 px-8"
                 >
                   <Link to="/scan">
                     Get Started — It's Free

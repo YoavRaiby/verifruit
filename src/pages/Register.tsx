@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import FruitAnimation from "@/components/ui/FruitAnimation";
-import { AlertCircle } from "lucide-react";
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -15,69 +14,17 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [passwordStrength, setPasswordStrength] = useState({ score: 0, message: "" });
-  const { signUp, signInWithGoogle, validatePassword, validateEmail } = useAuth();
+  const { signUp, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (password) {
-      const validation = validatePassword(password);
-      let score = 0;
-      
-      if (password.length >= 8) score += 1;
-      if (/[A-Z]/.test(password)) score += 1;
-      if (/[a-z]/.test(password)) score += 1;
-      if (/[0-9]/.test(password)) score += 1;
-      if (/[^A-Za-z0-9]/.test(password)) score += 1;
-      
-      let message = "";
-      switch (score) {
-        case 0:
-        case 1:
-          message = "Very Weak";
-          break;
-        case 2:
-          message = "Weak";
-          break;
-        case 3:
-          message = "Moderate";
-          break;
-        case 4:
-          message = "Strong";
-          break;
-        case 5:
-          message = "Very Strong";
-          break;
-        default:
-          message = "";
-      }
-      
-      setPasswordStrength({ score, message });
-    } else {
-      setPasswordStrength({ score: 0, message: "" });
-    }
-  }, [password, validatePassword]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const sanitizedName = name.replace(/<\/?[^>]+(>|$)/g, "");
-    const sanitizedEmail = email.trim();
-    
-    if (!sanitizedName || !sanitizedEmail || !password || !confirmPassword) {
+    if (!name || !email || !password || !confirmPassword) {
       toast({
         title: "Missing Information",
         description: "Please fill in all fields",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!validateEmail(sanitizedEmail)) {
-      toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address",
         variant: "destructive",
       });
       return;
@@ -92,11 +39,10 @@ const Register = () => {
       return;
     }
     
-    const passwordValidation = validatePassword(password);
-    if (!passwordValidation.isValid) {
+    if (password.length < 6) {
       toast({
         title: "Weak Password",
-        description: passwordValidation.message,
+        description: "Password should be at least 6 characters long",
         variant: "destructive",
       });
       return;
@@ -104,14 +50,8 @@ const Register = () => {
     
     try {
       setIsLoading(true);
-      const csrfToken = Math.random().toString(36).substring(2);
-      sessionStorage.setItem("csrfToken", csrfToken);
-      
-      await signUp(sanitizedEmail, password, sanitizedName);
-      
-      const intendedPath = sessionStorage.getItem("intendedPath") || "/";
-      navigate(intendedPath);
-      
+      await signUp(email, password, name);
+      navigate("/");
       toast({
         title: "Account Created",
         description: "Welcome to VeriFruit!",
@@ -141,6 +81,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
+      {/* Left Side - Illustration */}
       <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-green-50 to-green-100 p-10 items-center justify-center">
         <div className="max-w-md">
           <h1 className="text-4xl font-bold mb-6 text-primary">Join VeriFruit Today</h1>
@@ -154,6 +95,7 @@ const Register = () => {
         </div>
       </div>
 
+      {/* Right Side - Registration Form */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
@@ -174,8 +116,6 @@ const Register = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  autoComplete="name"
-                  aria-autocomplete="both"
                 />
               </div>
 
@@ -188,8 +128,6 @@ const Register = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  autoComplete="email"
-                  aria-autocomplete="both"
                 />
               </div>
 
@@ -202,36 +140,7 @@ const Register = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  autoComplete="new-password"
                 />
-                {password && (
-                  <div className="mt-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs">Password strength:</span>
-                      <span className={`text-xs font-medium ${
-                        passwordStrength.score <= 2 ? 'text-red-500' : 
-                        passwordStrength.score === 3 ? 'text-yellow-500' : 'text-green-500'
-                      }`}>
-                        {passwordStrength.message}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full bg-gray-200 rounded-full">
-                      <div 
-                        className={`h-full rounded-full ${
-                          passwordStrength.score <= 2 ? 'bg-red-500' : 
-                          passwordStrength.score === 3 ? 'bg-yellow-500' : 'bg-green-500'
-                        }`}
-                        style={{ width: `${passwordStrength.score * 20}%` }}
-                      ></div>
-                    </div>
-                    {passwordStrength.score < 3 && (
-                      <div className="flex items-center gap-1 mt-2 text-red-500 text-xs">
-                        <AlertCircle className="h-3 w-3" />
-                        <span>Password must have at least 8 characters with uppercase, lowercase, numbers, and special characters</span>
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
 
               <div className="space-y-2">
@@ -243,7 +152,6 @@ const Register = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  autoComplete="new-password"
                 />
               </div>
             </div>

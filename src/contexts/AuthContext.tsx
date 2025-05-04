@@ -23,8 +23,6 @@ type AuthContextType = {
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateUserProfile: (displayName: string, photoURL?: string) => Promise<void>;
-  validatePassword: (password: string) => { isValid: boolean; message: string };
-  validateEmail: (email: string) => boolean;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -43,104 +41,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { toast } = useToast();
 
   useEffect(() => {
-    // XSS Protection Headers
-    const meta = document.createElement('meta');
-    meta.httpEquiv = 'X-XSS-Protection';
-    meta.content = '1; mode=block';
-    document.head.appendChild(meta);
-
-    // Content Security Policy
-    const cspMeta = document.createElement('meta');
-    cspMeta.httpEquiv = 'Content-Security-Policy';
-    cspMeta.content = "default-src 'self'; script-src 'self'; object-src 'none'; upgrade-insecure-requests;";
-    document.head.appendChild(cspMeta);
-
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setLoading(false);
     });
 
-    return () => {
-      unsubscribe();
-      document.head.removeChild(meta);
-      document.head.removeChild(cspMeta);
-    };
+    return unsubscribe;
   }, []);
 
-  // Password validation function
-  const validatePassword = (password: string) => {
-    const minLength = 8;
-    const hasUppercase = /[A-Z]/.test(password);
-    const hasLowercase = /[a-z]/.test(password);
-    const hasNumbers = /\d/.test(password);
-    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-    
-    if (password.length < minLength) {
-      return { 
-        isValid: false, 
-        message: `Password must be at least ${minLength} characters long.` 
-      };
-    }
-    
-    if (!hasUppercase || !hasLowercase || !hasNumbers || !hasSpecialChar) {
-      return { 
-        isValid: false, 
-        message: "Password must include uppercase and lowercase letters, numbers, and special characters." 
-      };
-    }
-    
-    return { isValid: true, message: "" };
-  };
-  
-  // Email validation 
-  const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
   const signUp = async (email: string, password: string, displayName?: string) => {
-    // Validate email and password before sign up
-    if (!validateEmail(email)) {
-      toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address.",
-        variant: "destructive",
-      });
-      throw new Error("Invalid email format");
-    }
-    
-    const passwordCheck = validatePassword(password);
-    if (!passwordCheck.isValid) {
-      toast({
-        title: "Weak Password",
-        description: passwordCheck.message,
-        variant: "destructive",
-      });
-      throw new Error(passwordCheck.message);
-    }
-    
     try {
-      // Store login attempt in sessionStorage to prevent brute force attacks
-      const loginAttempts = JSON.parse(sessionStorage.getItem('loginAttempts') || '[]');
-      const now = new Date().getTime();
-      
-      // Filter attempts from the last hour
-      const recentAttempts = loginAttempts.filter((time: number) => now - time < 3600000);
-      
-      // Check if there are too many attempts
-      if (recentAttempts.length >= 5) {
-        toast({
-          title: "Too Many Attempts",
-          description: "Too many sign-up attempts. Please try again later.",
-          variant: "destructive",
-        });
-        throw new Error("Rate limited");
-      }
-      
-      // Add current attempt
-      recentAttempts.push(now);
-      sessionStorage.setItem('loginAttempts', JSON.stringify(recentAttempts));
-      
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       if (displayName && userCredential.user) {
         await updateProfile(userCredential.user, { displayName });
@@ -163,43 +73,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     try {
-      // Check for network connectivity first
-      const online = navigator.onLine;
-      if (!online) {
-        throw new Error("You appear to be offline. Please check your internet connection.");
-      }
-      
-      // Add a timeout to handle slow connections
-      const signInPromise = signInWithEmailAndPassword(auth, email, password);
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error("Login request timed out. Please try again.")), 15000); // 15 seconds timeout
-      });
-      
-      await Promise.race([signInPromise, timeoutPromise]);
-      
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Signed In",
         description: "You have successfully signed in",
       });
     } catch (error: any) {
       console.error("Sign in error:", error);
-      
-      // Adding more descriptive error handling
-      let errorMessage = error.message || "Failed to sign in";
-      
-      // Handle specific Firebase error codes
-      if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network connection error. Please check your internet connection and try again.";
-      } else if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
-        errorMessage = "Invalid email or password.";
-      } else if (error.code === "auth/too-many-requests") {
-        errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts.";
-      } else if (error.code === "auth/user-disabled") {
-        errorMessage = "This account has been disabled.";
-      } else if (error.code === "auth/invalid-credential") {
-        errorMessage = "The provided credentials are invalid.";
-      }
-      
+      const errorMessage = error.message || "Failed to sign in";
       toast({
         title: "Sign In Failed",
         description: errorMessage,
@@ -209,15 +90,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Update Google sign-in with better error handling too
   const signInWithGoogle = async () => {
     try {
-      // Check for network connectivity first
-      const online = navigator.onLine;
-      if (!online) {
-        throw new Error("You appear to be offline. Please check your internet connection.");
-      }
-      
       await signInWithPopup(auth, googleProvider);
       toast({
         title: "Signed In",
@@ -227,15 +101,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.error("Google sign in error:", error);
       let errorMessage = error.message || "Failed to sign in with Google";
       
-      // Handle specific unauthorized domain error
+      // Handle the common unauthorized domain error
       if (error.code === "auth/unauthorized-domain") {
         errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
-      } else if (error.code === "auth/popup-closed-by-user") {
-        errorMessage = "Sign-in popup was closed before completing. Please try again.";
-      } else if (error.code === "auth/cancelled-popup-request") {
-        errorMessage = "The authentication request was cancelled. Please try again.";
-      } else if (error.code === "auth/network-request-failed") {
-        errorMessage = "Network connection error. Please check your internet connection and try again.";
       }
       
       toast({
@@ -322,8 +190,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logout,
     resetPassword,
     updateUserProfile,
-    validatePassword,
-    validateEmail
   };
 
   return (
