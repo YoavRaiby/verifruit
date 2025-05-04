@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => ({
     allowedHosts: [
       '5688c1ef-7766-4ad2-ae4f-06d4085de41b.lovableproject.com'
     ],
+    fs: {
+      // Allow serving files from one level up to the project root
+      strict: false
+    },
   },
   plugins: [
     react({
@@ -26,6 +30,7 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    extensions: ['.mjs', '.js', '.jsx', '.ts', '.tsx', '.json']
   },
   optimizeDeps: {
     include: [
@@ -35,5 +40,17 @@ export default defineConfig(({ mode }) => ({
       '@tanstack/react-query',
       'lucide-react',
     ],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          query: ['@tanstack/react-query'],
+          ui: ['lucide-react']
+        }
+      }
+    }
   },
 }));
