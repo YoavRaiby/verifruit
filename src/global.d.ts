@@ -24,3 +24,15 @@ declare module 'react/jsx-runtime' {
   export const jsxs: any;
   export const Fragment: React.FC;
 }
+
+// Add missing module declarations
+declare module 'react-router-dom';
+declare module '@tanstack/react-query';
+declare module 'lucide-react';
+declare module '@radix-ui/react-accordion';
+declare module '@radix-ui/react-alert-dialog';
+declare module '@radix-ui/react-aspect-ratio';
+declare module '@radix-ui/react-avatar';
+declare module '@radix-ui/react-slot';
+declare module 'class-variance-authority';
+declare module 'uuid';
