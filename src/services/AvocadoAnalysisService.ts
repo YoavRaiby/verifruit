@@ -127,11 +127,12 @@ export class AvocadoAnalysisService {
     console.log('Loading MobileNet model for avocado analysis...');
     this.isModelLoading = true;
     
-    // Fix: Simplified TensorFlow.js initialization approach
+    // Fix: Use a simple Promise-based initialization approach
     this.modelLoadPromise = Promise.resolve()
       .then(() => {
         // Ensure TensorFlow is initialized before loading model
-        return tf.ready();
+        // No explicit initialization needed, will initialize on first use
+        return Promise.resolve();
       })
       .then(() => mobilenet.load({ version: 2, alpha: 1.0 }))
       .then((loadedModel) => {
