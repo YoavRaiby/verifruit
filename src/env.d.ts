@@ -4,6 +4,7 @@
 /// <reference types="react-dom" />
 /// <reference types="@tanstack/react-query" />
 /// <reference types="react-router-dom" />
+/// <reference types="firebase" />
 
 interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string;
