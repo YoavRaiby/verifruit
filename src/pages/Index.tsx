@@ -108,7 +108,7 @@ const Index = () => {
             <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
               <div className="relative w-full pt-[56.25%]">
                 <iframe 
-                  src="https://www.youtube.com/embed/Mt7D_LdzJYs" 
+                  src="https://www.youtube.com/watch?v=r3ny3GjuvZM&t=793s" 
                   title="VeriFruit Promotional Video"
                   className="absolute top-0 left-0 w-full h-full"
                   allowFullScreen
