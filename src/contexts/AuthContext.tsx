@@ -163,14 +163,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      // Check for network connectivity first
+      const online = navigator.onLine;
+      if (!online) {
+        throw new Error("You appear to be offline. Please check your internet connection.");
+      }
+      
+      // Add a timeout to handle slow connections
+      const signInPromise = signInWithEmailAndPassword(auth, email, password);
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Login request timed out. Please try again.")), 15000); // 15 seconds timeout
+      });
+      
+      await Promise.race([signInPromise, timeoutPromise]);
+      
       toast({
         title: "Signed In",
         description: "You have successfully signed in",
       });
     } catch (error: any) {
       console.error("Sign in error:", error);
-      const errorMessage = error.message || "Failed to sign in";
+      
+      // Adding more descriptive error handling
+      let errorMessage = error.message || "Failed to sign in";
+      
+      // Handle specific Firebase error codes
+      if (error.code === "auth/network-request-failed") {
+        errorMessage = "Network connection error. Please check your internet connection and try again.";
+      } else if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
+        errorMessage = "Invalid email or password.";
+      } else if (error.code === "auth/too-many-requests") {
+        errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts.";
+      } else if (error.code === "auth/user-disabled") {
+        errorMessage = "This account has been disabled.";
+      } else if (error.code === "auth/invalid-credential") {
+        errorMessage = "The provided credentials are invalid.";
+      }
+      
       toast({
         title: "Sign In Failed",
         description: errorMessage,
@@ -180,8 +209,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // Update Google sign-in with better error handling too
   const signInWithGoogle = async () => {
     try {
+      // Check for network connectivity first
+      const online = navigator.onLine;
+      if (!online) {
+        throw new Error("You appear to be offline. Please check your internet connection.");
+      }
+      
       await signInWithPopup(auth, googleProvider);
       toast({
         title: "Signed In",
@@ -191,9 +227,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.error("Google sign in error:", error);
       let errorMessage = error.message || "Failed to sign in with Google";
       
-      // Handle the common unauthorized domain error
+      // Handle specific unauthorized domain error
       if (error.code === "auth/unauthorized-domain") {
         errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
+      } else if (error.code === "auth/popup-closed-by-user") {
+        errorMessage = "Sign-in popup was closed before completing. Please try again.";
+      } else if (error.code === "auth/cancelled-popup-request") {
+        errorMessage = "The authentication request was cancelled. Please try again.";
+      } else if (error.code === "auth/network-request-failed") {
+        errorMessage = "Network connection error. Please check your internet connection and try again.";
       }
       
       toast({

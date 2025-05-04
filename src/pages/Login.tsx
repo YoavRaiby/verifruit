@@ -98,10 +98,29 @@ const Login = () => {
         title: "Welcome back!",
         description: "You've successfully logged in",
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Login error:", error);
       
       const attempts = updateLoginAttempts();
+      
+      // Handle specific error types
+      let errorMessage = "Failed to sign in. Please try again.";
+      
+      if (error.code === "auth/network-request-failed") {
+        errorMessage = "Network error. Please check your internet connection and try again.";
+      } else if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password") {
+        errorMessage = "Invalid email or password. Please try again.";
+      } else if (error.code === "auth/too-many-requests") {
+        errorMessage = "Too many failed login attempts. Please try again later.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast({
+        title: "Sign In Failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
       
       if (attempts >= 5) {
         toast({
