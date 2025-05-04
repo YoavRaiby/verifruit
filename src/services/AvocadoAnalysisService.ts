@@ -127,8 +127,12 @@ export class AvocadoAnalysisService {
     console.log('Loading MobileNet model for avocado analysis...');
     this.isModelLoading = true;
     
-    // Fix: Use tf.ready() instead of setBackend, which isn't available in this context
-    this.modelLoadPromise = tf.ready()
+    // Fix: Initialize TensorFlow.js properly before loading the model
+    this.modelLoadPromise = Promise.resolve()
+      .then(() => {
+        // Ensure TensorFlow is initialized before loading model
+        return tf.getBackend() ? Promise.resolve() : tf.setBackend('webgl');
+      })
       .then(() => mobilenet.load({ version: 2, alpha: 1.0 }))
       .then((loadedModel) => {
         console.log('MobileNet model loaded successfully');
