@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => ({
     allowedHosts: [
       '5688c1ef-7766-4ad2-ae4f-06d4085de41b.lovableproject.com'
     ],
+    headers: {
+      // Add Content-Security-Policy headers to allow YouTube iframe
+      'Content-Security-Policy': "frame-src 'self' https://www.youtube.com https://youtube.com;",
+    },
   },
   plugins: [
     react({
