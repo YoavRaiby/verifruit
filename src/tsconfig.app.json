@@ -3,7 +3,8 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "types": ["node", "react", "react-dom", "uuid"],
+    "jsxImportSource": "react",
+    "types": ["node", "react", "react-dom", "uuid", "@tanstack/react-query", "react-router-dom", "lucide-react", "vite/client"],
     "allowImportingTsExtensions": false,
     "resolveJsonModule": true,
     "isolatedModules": true,
