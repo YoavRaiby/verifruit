@@ -1,4 +1,3 @@
-
 // נאבבר - רכיב התפריט העליון של האפליקציה
 // מכיל את הניווט הראשי, כפתורי התחברות והתנתקות, וקישורים לרשתות חברתיות
 import { useState, useEffect } from "react";
@@ -119,7 +118,7 @@ const Navbar = () => {
               {/* קישורים לרשתות חברתיות בתפריט הנייד */}
               <div className="flex items-center gap-4 mt-4">
                 <a
-                  href="https://www.instagram.com/vertifriut"
+                  href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:text-fruit-orange transition-colors"
@@ -215,7 +214,7 @@ const Navbar = () => {
         {/* אזור הפרופיל וקישורים לרשתות חברתיות - מוצג רק במסכים בינוניים ומעלה */}
         <div className="hidden md:flex items-center gap-4">
           <a
-            href="https://www.instagram.com/vertifriut"
+            href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:text-fruit-orange transition-colors"

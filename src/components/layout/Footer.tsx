@@ -58,7 +58,7 @@ const Footer = () => {
               Twitter
             </Link>
             <a 
-              href="https://www.instagram.com/vertifriut" 
+              href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="text-indigo-200 hover:text-fruit-orange transition-colors flex items-center gap-1"
