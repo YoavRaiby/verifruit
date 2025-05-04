@@ -242,8 +242,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       const constraints = {
         video: {
           facingMode: 'environment',
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
         }
       };
       
@@ -253,8 +253,9 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        
         videoRef.current.style.display = 'block';
+        
+        // Make sure video element is fully visible and properly styled
         videoRef.current.style.width = '100%';
         videoRef.current.style.height = '100%';
         videoRef.current.style.objectFit = 'cover';
@@ -312,23 +313,48 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         const video = videoRef.current;
         const canvas = canvasRef.current;
         
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+        // Set canvas dimensions to match video dimensions for proper capture
+        const videoWidth = video.videoWidth || video.offsetWidth;
+        const videoHeight = video.videoHeight || video.offsetHeight;
+        
+        canvas.width = videoWidth;
+        canvas.height = videoHeight;
+        
         const ctx = canvas.getContext('2d');
         
         if (ctx) {
+          // Clear canvas before drawing to prevent artifacts
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          
+          // Draw the video frame to the canvas
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
           
-          setImagePreview(imageDataUrl);
-          startScanning();
-          stopCamera();
+          // Convert canvas to data URL with high quality
+          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.95);
           
-          toast({
-            title: "Photo captured",
-            description: "Beginning analysis of your produce",
-            duration: 3000,
-          });
+          // Ensure we have valid data before proceeding
+          if (imageDataUrl && imageDataUrl.length > 100) {
+            console.log('Image captured successfully, size:', imageDataUrl.length);
+            
+            // Stop the camera before showing the preview
+            stopCamera();
+            
+            // Set the preview with a slight delay to ensure proper rendering
+            setTimeout(() => {
+              setImagePreview(imageDataUrl);
+              startScanning();
+              
+              toast({
+                title: "Photo captured",
+                description: "Beginning analysis of your produce",
+                duration: 3000,
+              });
+            }, 100);
+          } else {
+            throw new Error('Invalid image data captured');
+          }
+        } else {
+          throw new Error('Could not get canvas context');
         }
       } catch (error) {
         console.error('Error capturing image:', error);
@@ -483,15 +509,19 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             </div>
           )}
           
+          {/* Video element for camera feed */}
           <video 
             ref={videoRef}
             autoPlay
             playsInline
             muted
-            className="absolute inset-0 w-full h-full object-cover z-10"
+            className="absolute inset-0 w-full h-full object-cover z-10 hidden"
           />
+          
+          {/* Hidden canvas for image capture */}
           <canvas ref={canvasRef} className="hidden" />
           
+          {/* Camera controls overlay */}
           {cameraActive && !imagePreview && (
             <>
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
@@ -512,6 +542,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             </>
           )}
           
+          {/* Image preview */}
           {imagePreview && !cameraActive && (
             <img 
               src={imagePreview} 
@@ -520,6 +551,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             />
           )}
           
+          {/* Scanning overlay */}
           {isScanning && (
             <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center z-30">
               <div className="w-24 h-24 sm:w-32 sm:h-32 relative">
