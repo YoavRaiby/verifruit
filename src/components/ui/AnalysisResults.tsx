@@ -24,6 +24,14 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
   // Convert freshness string to a number
   const freshnessPercentage = parseInt(freshness.replace('%', ''));
   
+  // Detect disease/damaged condition from ripeness or details
+  const isDiseased = ripeness.toLowerCase().includes("disease") || 
+                     ripeness.toLowerCase().includes("damaged") || 
+                     (details?.spotting && details.spotting.toLowerCase().includes("disease"));
+  
+  // Force lower freshness for diseased produce
+  const adjustedFreshness = isDiseased ? Math.min(freshnessPercentage, 45) : freshnessPercentage;
+  
   // Determine color based on freshness with enhanced thresholds
   const getStatusColor = (percentage: number) => {
     if (percentage >= 90) return "text-green-600";
@@ -56,11 +64,8 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
     return "Unsafe";
   };
   
-  // Check for damaged produce based on ripeness status and details
-  const isDamaged = ripeness.toLowerCase().includes("damaged") || 
-                     ripeness.toLowerCase().includes("disease") ||
-                     (details?.spotting && details.spotting.toLowerCase().includes("disease")) ||
-                     (details?.texture && details.texture.toLowerCase().includes("disease"));
+  // Display health warning for diseased produce or very low quality
+  const isBadQuality = adjustedFreshness < 50 || isDiseased;
   
   // If produce is incorrect, show error
   if (!isCorrectProduce) {
@@ -84,24 +89,26 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
   }
   
   // For potentially unsafe produce (rotten, damaged, or with disease)
-  if (freshnessPercentage < 40 || isDamaged) {
+  if (isBadQuality) {
+    const severity = isDiseased ? "Unsafe - Disease Detected" : 
+                      (adjustedFreshness < 30 ? "Unsafe - Poor Quality" : 
+                      "Low Quality Produce");
+    
     return (
       <div className="space-y-4">
         <div className="rounded-lg border border-red-300 bg-red-50 p-4">
           <div className="flex items-center gap-3 mb-2">
-            {isDamaged ? (
+            {isDiseased ? (
               <ShieldAlert className="text-red-600 h-5 w-5 flex-shrink-0" />
             ) : (
               <Trash2 className="text-red-600 h-5 w-5 flex-shrink-0" />
             )}
-            <h3 className="font-medium text-red-700">
-              {isDamaged ? "Unsafe - Disease Detected" : "Potentially Unsafe Produce"}
-            </h3>
+            <h3 className="font-medium text-red-700">{severity}</h3>
           </div>
           <p className="mb-3 text-sm text-red-600">
-            {isDamaged 
-              ? "This produce shows signs of disease or damage and should not be consumed."
-              : "This produce appears to be past its prime and may not be safe for consumption."}
+            {isDiseased 
+              ? "This produce shows signs of disease or damage and may not be safe for consumption."
+              : "This produce appears to be past its prime and reduced in quality."}
           </p>
           
           <div className="flex justify-between items-center mb-2">
@@ -112,14 +119,14 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
               Freshness Analysis
             </h3>
             <span className="font-bold text-red-800">
-              {freshness}
+              {isDiseased ? `${adjustedFreshness}%` : freshness}
             </span>
           </div>
           
           <div className="w-full bg-white/80 rounded-full h-2.5">
             <div 
               className="h-2.5 rounded-full bg-red-600"
-              style={{ width: `${freshnessPercentage}%` }}
+              style={{ width: `${adjustedFreshness}%` }}
             ></div>
           </div>
         </div>
@@ -139,18 +146,18 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
   // Standard display for acceptable freshness ranges
   return (
     <div className="space-y-4">
-      <div className={`rounded-lg p-4 ${getStatusBackground(freshnessPercentage)}`}>
+      <div className={`rounded-lg p-4 ${getStatusBackground(adjustedFreshness)}`}>
         <div className="flex justify-between items-center mb-2">
-          <h3 className={`font-medium ${getStatusColor(freshnessPercentage)} flex items-center`}>
-            <span className={`p-1 rounded-full mr-2 ${freshnessPercentage >= 75 ? 'bg-green-50/80' : 'bg-amber-50/80'}`}>
-              {getStatusIcon(freshnessPercentage)}
+          <h3 className={`font-medium ${getStatusColor(adjustedFreshness)} flex items-center`}>
+            <span className={`p-1 rounded-full mr-2 ${adjustedFreshness >= 75 ? 'bg-green-50/80' : 'bg-amber-50/80'}`}>
+              {getStatusIcon(adjustedFreshness)}
             </span>
             Freshness Analysis
           </h3>
-          <span className={`font-bold ${getStatusColor(freshnessPercentage)} flex items-center`}>
+          <span className={`font-bold ${getStatusColor(adjustedFreshness)} flex items-center`}>
             {freshness}
             <span className="ml-1.5 text-xs font-medium px-1.5 py-0.5 rounded-full bg-white/60">
-              {getStatusLabel(freshnessPercentage)}
+              {getStatusLabel(adjustedFreshness)}
             </span>
           </span>
         </div>
@@ -158,13 +165,13 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
         <div className="w-full bg-white rounded-full h-2.5">
           <div 
             className={`h-2.5 rounded-full ${
-              freshnessPercentage >= 90 ? "bg-green-500" : 
-              freshnessPercentage >= 75 ? "bg-amber-500" : 
-              freshnessPercentage >= 50 ? "bg-orange-500" : 
-              freshnessPercentage >= 30 ? "bg-red-500" :
+              adjustedFreshness >= 90 ? "bg-green-500" : 
+              adjustedFreshness >= 75 ? "bg-amber-500" : 
+              adjustedFreshness >= 50 ? "bg-orange-500" : 
+              adjustedFreshness >= 30 ? "bg-red-500" :
               "bg-red-800"
             }`}
-            style={{ width: `${freshnessPercentage}%` }}
+            style={{ width: `${adjustedFreshness}%` }}
           ></div>
         </div>
       </div>
@@ -174,22 +181,22 @@ const AnalysisResults = ({ freshness, ripeness, isCorrectProduce, details }: Ana
           <DetailItem 
             title="Color" 
             value={details.color} 
-            warning={freshnessPercentage < 60} 
+            warning={adjustedFreshness < 60} 
           />
           <DetailItem 
             title="Texture" 
             value={details.texture} 
-            warning={freshnessPercentage < 60} 
+            warning={adjustedFreshness < 60} 
           />
           <DetailItem 
             title="Surface Spotting" 
             value={details.spotting} 
-            warning={freshnessPercentage < 60} 
+            warning={adjustedFreshness < 60} 
           />
           <DetailItem 
             title="Firmness" 
             value={details.firmness} 
-            warning={freshnessPercentage < 60} 
+            warning={adjustedFreshness < 60} 
           />
         </div>
       )}
