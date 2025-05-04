@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { Instagram } from "lucide-react";
+import TikTokIcon from "../icons/TikTokIcon";
 
 const Footer = () => {
   return (
@@ -58,13 +59,22 @@ const Footer = () => {
               Twitter
             </Link>
             <a 
-              href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm" 
+              href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Fm" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="text-indigo-200 hover:text-fruit-orange transition-colors flex items-center gap-1"
             >
               <Instagram className="h-5 w-5" />
               Instagram
+            </a>
+            <a 
+              href="https://www.tiktok.com/@verifruitofficial?_t=ZS-8w5M53NVjGb&_r=1" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="text-indigo-200 hover:text-vegetable-green transition-colors flex items-center gap-1"
+            >
+              <TikTokIcon className="h-5 w-5" />
+              TikTok
             </a>
             <Link to="/" className="text-indigo-200 hover:text-vegetable-green transition-colors">
               LinkedIn

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Camera, LogOut, Menu, User, X, Instagram } from "lucide-react";
+import TikTokIcon from "../icons/TikTokIcon";
 
 const Navbar = () => {
   // מצב האם המשתמש גלל מטה (לשינוי עיצוב הנאבבר)
@@ -118,13 +119,22 @@ const Navbar = () => {
               {/* קישורים לרשתות חברתיות בתפריט הנייד */}
               <div className="flex items-center gap-4 mt-4">
                 <a
-                  href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm"
+                  href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Fm"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:text-fruit-orange transition-colors"
                   aria-label="Instagram"
                 >
                   <Instagram className="h-6 w-6" />
+                </a>
+                <a
+                  href="https://www.tiktok.com/@verifruitofficial?_t=ZS-8w5M53NVjGb&_r=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-vegetable-green transition-colors"
+                  aria-label="TikTok"
+                >
+                  <TikTokIcon className="h-6 w-6" />
                 </a>
               </div>
               
@@ -214,13 +224,22 @@ const Navbar = () => {
         {/* אזור הפרופיל וקישורים לרשתות חברתיות - מוצג רק במסכים בינוניים ומעלה */}
         <div className="hidden md:flex items-center gap-4">
           <a
-            href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Zm"
+            href="https://www.instagram.com/verifruit_?igsh=YWE3dHEyeWNhN3Fm"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:text-fruit-orange transition-colors"
             aria-label="Instagram"
           >
             <Instagram className="h-6 w-6" />
+          </a>
+          <a
+            href="https://www.tiktok.com/@verifruitofficial?_t=ZS-8w5M53NVjGb&_r=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:text-vegetable-green transition-colors"
+            aria-label="TikTok"
+          >
+            <TikTokIcon className="h-6 w-6" />
           </a>
           {currentUser ? (
             // תפריט נפתח למשתמש מחובר
