@@ -1,6 +1,6 @@
 
 import { Link } from "react-router-dom";
-import { Instagram } from "lucide-react";
+import { Instagram, Youtube } from "lucide-react";
 import TikTokIcon from "../icons/TikTokIcon";
 
 const Footer = () => {
@@ -75,6 +75,15 @@ const Footer = () => {
             >
               <TikTokIcon className="h-5 w-5" />
               TikTok
+            </a>
+            <a 
+              href="https://youtu.be/Mt7D_LdzJYs" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="text-indigo-200 hover:text-fruit-red transition-colors flex items-center gap-1"
+            >
+              <Youtube className="h-5 w-5" />
+              YouTube
             </a>
             <Link to="/" className="text-indigo-200 hover:text-vegetable-green transition-colors">
               LinkedIn

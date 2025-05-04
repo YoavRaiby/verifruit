@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Camera, LogOut, Menu, User, X, Instagram } from "lucide-react";
+import { Camera, LogOut, Menu, User, X, Instagram, Youtube } from "lucide-react";
 import TikTokIcon from "../icons/TikTokIcon";
 
 const Navbar = () => {
@@ -136,6 +136,15 @@ const Navbar = () => {
                 >
                   <TikTokIcon className="h-6 w-6" />
                 </a>
+                <a
+                  href="https://youtu.be/Mt7D_LdzJYs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:text-fruit-red transition-colors"
+                  aria-label="YouTube"
+                >
+                  <Youtube className="h-6 w-6" />
+                </a>
               </div>
               
               {/* חלק תחתון של התפריט הנייד - התחברות/התנתקות */}
@@ -240,6 +249,15 @@ const Navbar = () => {
             aria-label="TikTok"
           >
             <TikTokIcon className="h-6 w-6" />
+          </a>
+          <a
+            href="https://youtu.be/Mt7D_LdzJYs"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:text-fruit-red transition-colors"
+            aria-label="YouTube"
+          >
+            <Youtube className="h-6 w-6" />
           </a>
           {currentUser ? (
             // תפריט נפתח למשתמש מחובר
