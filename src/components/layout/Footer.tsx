@@ -9,7 +9,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2">
-              <span className="text-fruit-yellow font-semibold text-2xl">VeriFruit</span>
+              <img 
+                src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+                alt="VeriFruit Logo" 
+                className="h-10 w-auto brightness-150 filter" 
+              />
             </Link>
             <p className="mt-4 text-indigo-200 text-sm">
               AI-powered freshness detection for fruits and vegetables.
@@ -84,4 +88,3 @@ const FooterLink = ({ to, children }: { to: string; children: React.ReactNode })
 );
 
 export default Footer;
-

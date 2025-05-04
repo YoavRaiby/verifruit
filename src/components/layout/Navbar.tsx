@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Camera, Leaf, LogOut, Menu, User, X, Instagram } from "lucide-react";
+import { Camera, LogOut, Menu, User, X, Instagram } from "lucide-react";
 
 const Navbar = () => {
   // מצב האם המשתמש גלל מטה (לשינוי עיצוב הנאבבר)
@@ -55,10 +55,11 @@ const Navbar = () => {
       <div className="container mx-auto px-4 flex items-center justify-between">
         {/* לוגו עם קישור לדף הבית */}
         <Link to="/" className="flex items-center gap-2 group">
-          <span className="text-primary font-semibold text-2xl flex items-center">
-            <Leaf className="h-5 w-5 mr-1 group-hover:rotate-12 transition-transform duration-300" />
-            VeriFruit
-          </span>
+          <img 
+            src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+            alt="VeriFruit Logo" 
+            className="h-10 w-auto transition-transform duration-300 group-hover:scale-105" 
+          />
         </Link>
         
         {/* כפתור פתיחת תפריט בגרסה הניידת */}
@@ -80,6 +81,15 @@ const Navbar = () => {
         }`}>
           <div className="pt-20 p-6 h-full">
             <div className="flex flex-col space-y-4">
+              {/* לוגו גדול בתפריט הנייד */}
+              <div className="flex justify-center mb-6">
+                <img 
+                  src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+                  alt="VeriFruit Logo" 
+                  className="h-12 w-auto" 
+                />
+              </div>
+              
               {/* קישורי ניווט בתפריט הנייד */}
               <MobileNavLink 
                 to="/" 
