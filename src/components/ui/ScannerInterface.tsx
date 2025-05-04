@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -444,9 +445,7 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
-      avocado: "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png", // Using local version instead of unsplash
-      "avocado-sample-1": "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png",
-      "avocado-sample-2": "/lovable-uploads/55d38922-2712-4cee-b869-a652d462cd94.png",
+      avocado: "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png",
       apple: "/lovable-uploads/a190e573-61b6-4293-bef5-29bd1a6dfce1.png",
       banana: "/lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png",
       tomato: "/lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png",
@@ -455,28 +454,6 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     };
     
     return imageMap[slug] || imageMap.default;
-  };
-
-  const handleTestSampleImage = (sampleType: string) => {
-    if (!selectedProduce) {
-      toast({
-        title: "Please select a produce type",
-        description: "Select a fruit or vegetable before testing sample images",
-        duration: 3000,
-      });
-      return;
-    }
-    
-    const sampleImage = getProduceImage(sampleType);
-    
-    setImagePreview(sampleImage);
-    startScanning();
-    
-    toast({
-      title: "Test sample loaded",
-      description: "Analyzing sample image",
-      duration: 3000,
-    });
   };
 
   const toggleDebugMode = () => {
@@ -711,38 +688,6 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
                 Take Photo
               </Button>
             </div>
-            
-            {selectedProduce === 'avocado' && (
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <div className="text-xs sm:text-sm text-muted-foreground mb-2">Test with sample images:</div>
-                <div className="flex flex-wrap gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
-                    onClick={() => handleTestSampleImage("avocado-sample-1")}
-                  >
-                    Sample 1 (Green)
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
-                    onClick={() => handleTestSampleImage("avocado-sample-2")}
-                  >
-                    Sample 2 (Diseased)
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="h-7 px-2 text-xs border-amber-500/30 text-amber-700"
-                    onClick={handleActivateDemoMode}
-                  >
-                    Demo
-                  </Button>
-                </div>
-              </div>
-            )}
             
             <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100 flex flex-col items-center justify-center">
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">

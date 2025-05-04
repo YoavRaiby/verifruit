@@ -27,47 +27,7 @@ export class ProduceQualityService {
       if (produceType === 'avocado') {
         console.info('Using AvocadoAnalysisService for analysis');
         
-        // Check if this is a sample image
-        const isSampleImage = imageUrl.includes('avocado') && 
-                             (imageUrl.includes('sample') || 
-                              imageUrl.includes('lovable-uploads'));
-        
-        // Use predefined results for specific sample images
-        if (isSampleImage) {
-          if (imageUrl.includes('sample-1') || imageUrl.includes('750f9172')) {
-            // Sample 1 - Green avocado (not yet ripe)
-            return {
-              freshness: "96%",
-              ripeness: "Not Yet Ripe",
-              estimate: "Will be ready in 3-5 days",
-              tips: "Store at room temperature until ripe",
-              details: {
-                color: "Bright green, uniform color",
-                texture: "Smooth and firm",
-                spotting: "No concerning spots detected",
-                firmness: "Very firm to touch"
-              },
-              isCorrectProduce: true
-            };
-          } else if (imageUrl.includes('sample-2') || imageUrl.includes('55d38922')) {
-            // Sample 2 - Severely damaged/diseased avocado (completely different from sample 1)
-            return {
-              freshness: "35%",
-              ripeness: "Damaged",
-              estimate: "Not suitable for consumption",
-              tips: "This avocado appears damaged and should be discarded",
-              details: {
-                color: "Dark with extensive black/brown patches",
-                texture: "Severely damaged with soft diseased spots",
-                spotting: "Significant black spotting, clear signs of disease",
-                firmness: "Mushy areas and inconsistent texture"
-              },
-              isCorrectProduce: true
-            };
-          }
-        }
-        
-        // For other avocado images, use the improved analysis service with a fallback
+        // For avocado images, use the improved analysis service with a fallback
         const result = await AvocadoAnalysisService.analyzeAvocado(
           imageUrl, 
           options.useSafeMode === true
