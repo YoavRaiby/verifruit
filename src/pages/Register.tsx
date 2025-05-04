@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
@@ -7,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import FruitAnimation from "@/components/ui/FruitAnimation";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, WifiOff } from "lucide-react";
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -16,7 +17,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState({ score: 0, message: "" });
-  const { signUp, signInWithGoogle, validatePassword, validateEmail } = useAuth();
+  const { signUp, signInWithGoogle, validatePassword, validateEmail, networkError } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -138,6 +139,28 @@ const Register = () => {
       setIsLoading(false);
     }
   };
+
+  if (networkError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+        <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md text-center">
+          <div className="flex justify-center mb-4">
+            <WifiOff className="h-12 w-12 text-red-500" />
+          </div>
+          <h2 className="text-2xl font-bold mb-2">Network Error</h2>
+          <p className="text-gray-600 mb-6">
+            Unable to connect to the authentication service. Please check your internet connection and try again.
+          </p>
+          <Button 
+            onClick={() => window.location.reload()} 
+            className="w-full"
+          >
+            Try Again
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
