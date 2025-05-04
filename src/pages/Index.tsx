@@ -106,13 +106,14 @@ const Index = () => {
             </div>
             
             <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
-              <div className="aspect-w-16 aspect-h-9 w-full">
+              <div className="relative w-full pt-[56.25%]">
                 <iframe 
-                  className="w-full h-full"
                   src="https://www.youtube.com/embed/Mt7D_LdzJYs" 
                   title="VeriFruit Promotional Video"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  className="absolute top-0 left-0 w-full h-full"
                   allowFullScreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  style={{ border: 0 }}
                 ></iframe>
               </div>
             </div>
