@@ -35,7 +35,6 @@ export default defineConfig(({ mode }) => ({
       'react-router-dom',
       '@tanstack/react-query',
       'lucide-react',
-      'uuid',
     ],
   },
   build: {

@@ -242,8 +242,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       const constraints = {
         video: {
           facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
         }
       };
       
@@ -253,9 +253,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.style.display = 'block';
         
-        // Make sure video element is fully visible and properly styled
+        videoRef.current.style.display = 'block';
         videoRef.current.style.width = '100%';
         videoRef.current.style.height = '100%';
         videoRef.current.style.objectFit = 'cover';
@@ -313,48 +312,23 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         const video = videoRef.current;
         const canvas = canvasRef.current;
         
-        // Set canvas dimensions to match video dimensions for proper capture
-        const videoWidth = video.videoWidth || video.offsetWidth;
-        const videoHeight = video.videoHeight || video.offsetHeight;
-        
-        canvas.width = videoWidth;
-        canvas.height = videoHeight;
-        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
         const ctx = canvas.getContext('2d');
         
         if (ctx) {
-          // Clear canvas before drawing to prevent artifacts
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          // Draw the video frame to the canvas
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
           
-          // Convert canvas to data URL with high quality
-          const imageDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+          setImagePreview(imageDataUrl);
+          startScanning();
+          stopCamera();
           
-          // Ensure we have valid data before proceeding
-          if (imageDataUrl && imageDataUrl.length > 100) {
-            console.log('Image captured successfully, size:', imageDataUrl.length);
-            
-            // Stop the camera before showing the preview
-            stopCamera();
-            
-            // Set the preview with a slight delay to ensure proper rendering
-            setTimeout(() => {
-              setImagePreview(imageDataUrl);
-              startScanning();
-              
-              toast({
-                title: "Photo captured",
-                description: "Beginning analysis of your produce",
-                duration: 3000,
-              });
-            }, 300); // Increased delay to ensure rendering completes
-          } else {
-            throw new Error('Invalid image data captured');
-          }
-        } else {
-          throw new Error('Could not get canvas context');
+          toast({
+            title: "Photo captured",
+            description: "Beginning analysis of your produce",
+            duration: 3000,
+          });
         }
       } catch (error) {
         console.error('Error capturing image:', error);
@@ -431,7 +405,6 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     return produce?.name || "Unknown Produce";
   };
   
-  // Updated getProduceImage function to ensure images are properly loaded
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
       avocado: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80",
@@ -510,20 +483,15 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             </div>
           )}
           
-          {/* Video element for camera feed */}
           <video 
             ref={videoRef}
             autoPlay
             playsInline
             muted
-            style={{ display: 'none' }} 
             className="absolute inset-0 w-full h-full object-cover z-10"
           />
-          
-          {/* Hidden canvas for image capture */}
           <canvas ref={canvasRef} className="hidden" />
           
-          {/* Camera controls overlay */}
           {cameraActive && !imagePreview && (
             <>
               <div className="absolute bottom-4 left-0 right-0 flex justify-center z-20">
@@ -544,26 +512,14 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
             </>
           )}
           
-          {/* Image preview */}
           {imagePreview && !cameraActive && (
             <img 
               src={imagePreview} 
               alt="Produce preview" 
               className="w-full h-full object-cover animate-scale-in z-10"
-              onError={() => {
-                console.error("Image failed to load:", imagePreview);
-                setImagePreview(null);
-                toast({
-                  title: "Image error",
-                  description: "Could not display the captured image. Please try again.",
-                  variant: "destructive",
-                  duration: 3000,
-                });
-              }}
             />
           )}
           
-          {/* Scanning overlay */}
           {isScanning && (
             <div className="absolute inset-0 bg-indigo-900/60 backdrop-blur-sm flex flex-col items-center justify-center z-30">
               <div className="w-24 h-24 sm:w-32 sm:h-32 relative">
