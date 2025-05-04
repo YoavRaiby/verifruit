@@ -39,6 +39,7 @@ const queryClient = createQueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    {/* Added children prop */}
     <TooltipProvider>
       <AuthProvider>
         <Toaster />
