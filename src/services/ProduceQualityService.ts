@@ -50,17 +50,17 @@ export class ProduceQualityService {
               isCorrectProduce: true
             };
           } else if (imageUrl.includes('sample-2') || imageUrl.includes('55d38922')) {
-            // Sample 2 - Overripe/Diseased avocado (significantly different)
+            // Sample 2 - Severely damaged/diseased avocado (completely different from sample 1)
             return {
-              freshness: "45%",
-              ripeness: "Overripe",
-              estimate: "Best used immediately",
-              tips: "Check thoroughly before consuming, best for guacamole",
+              freshness: "35%",
+              ripeness: "Damaged",
+              estimate: "Not suitable for consumption",
+              tips: "This avocado appears damaged and should be discarded",
               details: {
-                color: "Dark with brown patches and black spots",
-                texture: "Rough with significant imperfections",
-                spotting: "Extensive spotting, possible disease indicators",
-                firmness: "Very soft with mushy areas"
+                color: "Dark with extensive black/brown patches",
+                texture: "Severely damaged with soft diseased spots",
+                spotting: "Significant black spotting, clear signs of disease",
+                firmness: "Mushy areas and inconsistent texture"
               },
               isCorrectProduce: true
             };
