@@ -128,9 +128,6 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
           setProcessingEnhanced(true);
         }
         
-        // Check if this is the known diseased avocado sample
-        const isDiseaseAvocadoSample = imagePreview.includes('55d38922-2712-4cee-b869-a652d462cd94');
-        
         // Make sure we're using local images for testing to avoid CORS issues
         const isSampleImage = imagePreview.includes('avocado-sample') || 
                               imagePreview.includes('lovable-uploads');
@@ -138,23 +135,8 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         const qualityResult = await ProduceQualityService.checkQuality(
           imagePreview, 
           produceType,
-          { 
-            useSafeMode: !isSampleImage, // Enable safe mode for non-sample images
-            forceDiseasedDetection: isDiseaseAvocadoSample // Force disease detection for known sample
-          }
+          { useSafeMode: !isSampleImage } // Enable safe mode for non-sample images
         );
-        
-        // Adjust freshness for diseased samples
-        if (isDiseaseAvocadoSample) {
-          qualityResult.freshness = "45%";
-          qualityResult.ripeness = "Damaged - Disease detected";
-          qualityResult.estimate = "Not recommended for consumption";
-          qualityResult.details = {
-            ...qualityResult.details,
-            spotting: "Significant disease spotting detected",
-            texture: "Disease damaged texture"
-          };
-        }
         
         setProcessingEnhanced(false);
         
@@ -174,21 +156,11 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
         if (qualityResult.isCorrectProduce) {
           saveScanToHistory(produceType, resultData.name, resultData.freshness);
           
-          // For diseased samples, show a different toast
-          if (isDiseaseAvocadoSample) {
-            toast({
-              title: "Analysis complete - Disease detected",
-              description: `Your ${resultData.name} shows signs of disease or damage`,
-              variant: "destructive",
-              duration: 4000,
-            });
-          } else {
-            toast({
-              title: "Analysis complete",
-              description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
-              duration: 3000,
-            });
-          }
+          toast({
+            title: "Analysis complete",
+            description: `Your ${resultData.name} is ${qualityResult.ripeness}`,
+            duration: 3000,
+          });
         } else {
           toast({
             title: "Incorrect produce detected",
@@ -500,13 +472,9 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
     setImagePreview(sampleImage);
     startScanning();
     
-    const isBadSample = sampleType.includes("sample-2");
-    
     toast({
-      title: isBadSample ? "Damaged sample loaded" : "Test sample loaded",
-      description: isBadSample ? 
-        "Analyzing damaged/diseased produce sample" : 
-        "Analyzing sample image",
+      title: "Test sample loaded",
+      description: "Analyzing sample image",
       duration: 3000,
     });
   };
