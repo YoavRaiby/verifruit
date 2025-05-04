@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import FruitAnimation from "@/components/ui/FruitAnimation";
@@ -83,43 +82,6 @@ const Index = () => {
                     <div key={i} className="h-6 md:h-8 w-20 md:w-24 rounded-md bg-muted animate-pulse"></div>
                   ))}
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        
-        {/* Promotional Video Section */}
-        <section className="py-12 md:py-16 px-4 md:px-8 bg-primary/5">
-          <div className="container mx-auto">
-            <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
-              <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium">
-                Watch Our Video
-              </span>
-              
-              <h2 className="text-2xl md:text-3xl font-bold mt-4 mb-2">
-                See VeriFruit in Action
-              </h2>
-              
-              <p className="text-sm md:text-base text-muted-foreground">
-                Discover how our technology transforms the way you choose your produce
-              </p>
-            </div>
-            
-            <div className="aspect-video max-w-4xl mx-auto rounded-xl overflow-hidden shadow-xl">
-              <div className="relative w-full h-0 pb-[56.25%]">
-                <iframe 
-                  className="absolute top-0 left-0 w-full h-full" 
-                  width="560" 
-                  height="315" 
-                  src="https://www.youtube.com/embed/Mt7D_LdzJYs?si=Y1Pkl0wRKvhjzZ_1&amp;origin=https://5688c1ef-7766-4ad2-ae4f-06d4085de41b.lovableproject.com"
-                  title="YouTube video player" 
-                  frameBorder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                  referrerPolicy="strict-origin-when-cross-origin" 
-                  allowFullScreen
-                  loading="lazy"
-                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
-                ></iframe>
               </div>
             </div>
           </div>
