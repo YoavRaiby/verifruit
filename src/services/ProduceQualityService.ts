@@ -17,6 +17,7 @@ export interface QualityCheckResult {
 
 interface QualityCheckOptions {
   useSafeMode?: boolean;
+  forceDiseasedDetection?: boolean;
 }
 
 export class ProduceQualityService {
@@ -49,7 +50,7 @@ export class ProduceQualityService {
               },
               isCorrectProduce: true
             };
-          } else if (imageUrl.includes('sample-2') || imageUrl.includes('55d38922')) {
+          } else if (imageUrl.includes('sample-2') || imageUrl.includes('55d38922') || options.forceDiseasedDetection) {
             // Sample 2 - Severely damaged/diseased avocado (completely different from sample 1)
             return {
               freshness: "35%",
