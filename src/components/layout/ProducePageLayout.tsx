@@ -26,7 +26,7 @@ const ProducePageLayout = ({ children, title, category }: ProducePageLayoutProps
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-6 sm:mb-8">
             <Button
               variant="ghost" 
-              onClick={() => navigate(-1 as any)}
+              onClick={() => navigate(-1)}
               className="group p-2 self-start hover:bg-primary/10 mobile-tap-target"
               aria-label="Go back"
             >
