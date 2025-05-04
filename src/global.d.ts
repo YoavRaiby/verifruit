@@ -1,16 +1,15 @@
 
 // Global TypeScript declarations
-/// <reference types="react" />
-/// <reference types="react-dom" />
-/// <reference types="react-router-dom" />
-/// <reference types="@tanstack/react-query" />
+import 'react';
+import 'react-dom';
+import 'react-router-dom';
+import '@tanstack/react-query';
 
 declare global {
   // Add any global type declarations here
   namespace React {
-    // Proper definition for ReactNode that includes JSX.Element
+    // Proper definition for ReactNode
     type ReactNode = 
-      | JSX.Element
       | React.ReactElement
       | string
       | number
@@ -18,8 +17,7 @@ declare global {
       | null
       | undefined
       | React.ReactNodeArray
-      | React.ReactPortal
-      | React.ReactFragment;
+      | React.ReactPortal;
     
     type ReactNodeArray = Array<React.ReactNode>;
     
@@ -59,29 +57,11 @@ declare global {
     interface RefObject<T> {
       readonly current: T | null;
     }
-
-    interface ReactFragment {
-      [key: string]: ReactNode;
-    }
   }
   
   // Add any other global interfaces, types, or values here
   interface Window {
     scanAdded: CustomEvent;
-  }
-
-  // Add this for JSX namespace
-  namespace JSX {
-    interface Element extends React.ReactElement<any, any> { }
-    interface IntrinsicElements {
-      [elemName: string]: any;
-    }
-    interface ElementAttributesProperty {
-      props: {};
-    }
-    interface ElementChildrenAttribute {
-      children: {};
-    }
   }
 }
 
@@ -119,13 +99,8 @@ declare module 'lucide-react' {
   export const ArrowLeft: React.FC<IconProps>;
   export const ArrowRight: React.FC<IconProps>;
   export const ChevronDown: React.FC<IconProps>;
-  export const ChevronRight: React.FC<IconProps>;
-  export const ChevronLeft: React.FC<IconProps>;
   export const Circle: React.FC<IconProps>;
   export const Search: React.FC<IconProps>;
-  export const MoreHorizontal: React.FC<IconProps>;
-  export const Clock: React.FC<IconProps>;
-  export const Trash2: React.FC<IconProps>;
 
   interface IconProps {
     color?: string;
@@ -178,60 +153,7 @@ declare module "cmdk" {
     children?: React.ReactNode;
     [key: string]: any;
   }
-  
-  export const Command: React.FC<{
-    children: React.ReactNode;
-    [key: string]: any;
-  }>;
-  
-  export namespace Command {
-    export const Input: React.FC<any>;
-    export const List: React.FC<any>;
-    export const Empty: React.FC<any>;
-    export const Group: React.FC<any>;
-    export const Item: React.FC<any>;
-    export const Separator: React.FC<any>;
-    export const Dialog: React.FC<CommandDialogProps>;
-  }
-}
-
-declare module 'react-router-dom' {
-  export function BrowserRouter(props: { children: React.ReactNode }): JSX.Element;
-  export function Routes(props: { children: React.ReactNode }): JSX.Element;
-  export function Route(props: { path: string; element: React.ReactNode }): JSX.Element;
-  export function Navigate(props: { to: string }): JSX.Element;
-  export function Link(props: { 
-    to: string; 
-    children: React.ReactNode; 
-    className?: string; 
-    [key: string]: any;
-  }): JSX.Element;
-  export function useNavigate(): (path: string | number) => void;
-  export function useLocation(): { pathname: string; search: string; hash: string; state: any };
-  export function useParams<T = {}>(): T;
-}
-
-declare module '@tanstack/react-query' {
-  export interface QueryClientConfig {}
-  export class QueryClient {
-    constructor(config?: QueryClientConfig);
-  }
-  export function QueryClientProvider(props: {
-    client: QueryClient;
-    children: React.ReactNode;
-  }): JSX.Element;
-  export function useQuery(options: {
-    queryKey: unknown[];
-    queryFn: () => Promise<any>;
-    [key: string]: any;
-  }): {
-    data: any;
-    isLoading: boolean;
-    error: any;
-    [key: string]: any;
-  };
 }
 
 // Ensure this is treated as a module
 export {};
-

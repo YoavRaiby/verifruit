@@ -55,4 +55,3 @@ const ProducePageLayout = ({ children, title, category }: ProducePageLayoutProps
 };
 
 export default ProducePageLayout;
-
