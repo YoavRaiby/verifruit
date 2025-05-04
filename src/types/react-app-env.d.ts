@@ -26,9 +26,34 @@ declare namespace React {
     | null
     | undefined;
   
+  interface ReactFragment {
+    [key: string]: ReactNode;
+  }
+  
+  interface ReactPortal extends ReactElement {
+    key: Key | null;
+    children: ReactNode;
+  }
+  
   // Add missing ChangeEvent type
   interface ChangeEvent<T = Element> extends SyntheticEvent<T> {
     target: EventTarget & T;
+  }
+  
+  // Add missing SyntheticEvent type
+  interface SyntheticEvent<T = Element> {
+    bubbles: boolean;
+    cancelable: boolean;
+    currentTarget: EventTarget & T;
+    defaultPrevented: boolean;
+    eventPhase: number;
+    isTrusted: boolean;
+    nativeEvent: Event;
+    preventDefault(): void;
+    stopPropagation(): void;
+    target: EventTarget & T;
+    timeStamp: number;
+    type: string;
   }
 }
 
@@ -88,6 +113,7 @@ declare module 'react-router-dom' {
   export function useParams<T = {}>(): T;
 }
 
+// Lucide React declarations
 declare module 'lucide-react' {
   interface IconProps {
     color?: string;
@@ -134,6 +160,9 @@ declare module 'lucide-react' {
   export const Clock: React.FC<IconProps>;
   export const Trash2: React.FC<IconProps>;
   export const MoreHorizontal: React.FC<IconProps>;
+  export const Dot: React.FC<IconProps>;
+  export const GripVertical: React.FC<IconProps>;
+  export const Eye: React.FC<IconProps>;
 }
 
 declare module 'uuid' {
@@ -170,6 +199,11 @@ declare module 'cmdk' {
     export const Separator: React.FC<any>;
     export const Dialog: React.FC<any>;
   }
+  
+  export interface CommandDialogProps {
+    children?: React.ReactNode;
+    [key: string]: any;
+  }
 }
 
 declare module 'react-day-picker' {
@@ -203,6 +237,10 @@ declare module 'recharts' {
   export const Cell: React.FC<any>;
   export const BarChart: React.FC<any>;
   export const Bar: React.FC<any>;
+  
+  export interface LegendProps {
+    [key: string]: any;
+  }
 }
 
 declare module 'vaul' {

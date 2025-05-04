@@ -8,14 +8,54 @@ import '@tanstack/react-query';
 declare global {
   // Add any global type declarations here
   namespace React {
-    interface ReactNode {}
+    // Proper definition for ReactNode
+    type ReactNode = 
+      | React.ReactElement
+      | string
+      | number
+      | boolean
+      | null
+      | undefined
+      | React.ReactNodeArray
+      | React.ReactPortal;
+    
+    type ReactNodeArray = Array<React.ReactNode>;
+    
+    interface ReactElement<P = any, T extends string | JSXElementConstructor<any> = string | JSXElementConstructor<any>> {
+      type: T;
+      props: P;
+      key: Key | null;
+    }
+    
+    type JSXElementConstructor<P> = (props: P) => ReactElement<any, any> | null;
+    type Key = string | number;
+    
+    interface SyntheticEvent<T = Element> {
+      target: EventTarget & T;
+    }
+    
     interface ChangeEvent<T = Element> extends SyntheticEvent<T> {
       target: EventTarget & T;
     }
+    
     interface ComponentProps<T extends keyof JSX.IntrinsicElements | React.JSXElementConstructor<any>> {
       children?: React.ReactNode;
       key?: React.Key;
       [key: string]: any;
+    }
+    
+    interface RefAttributes<T> extends Attributes {
+      ref?: Ref<T>;
+    }
+    
+    interface Attributes {
+      key?: Key;
+    }
+    
+    type Ref<T> = ((instance: T | null) => void) | RefObject<T> | null;
+    
+    interface RefObject<T> {
+      readonly current: T | null;
     }
   }
   
@@ -60,6 +100,7 @@ declare module 'lucide-react' {
   export const ArrowRight: React.FC<IconProps>;
   export const ChevronDown: React.FC<IconProps>;
   export const Circle: React.FC<IconProps>;
+  export const Search: React.FC<IconProps>;
 
   interface IconProps {
     color?: string;
