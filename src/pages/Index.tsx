@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import FruitAnimation from "@/components/ui/FruitAnimation";
@@ -105,15 +106,16 @@ const Index = () => {
             </div>
             
             <div className="max-w-4xl mx-auto overflow-hidden rounded-xl shadow-lg">
-              <div className="relative w-full">
-                <video 
-                  className="w-full h-auto" 
-                  controls 
-                  poster="/placeholder.svg"
-                >
-                  <source src="/your-video-file.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
+              <div className="relative w-full pt-[56.25%]">
+                <iframe 
+                  className="absolute inset-0 w-full h-full"
+                  src="https://www.youtube.com/embed/Mt7D_LdzJYs?si=Y1Pkl0wRKvhjzZ_1" 
+                  title="YouTube video player" 
+                  frameBorder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                  referrerPolicy="strict-origin-when-cross-origin" 
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
           </div>
