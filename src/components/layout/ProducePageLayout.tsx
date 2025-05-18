@@ -38,7 +38,7 @@ const ProducePageLayout = ({ children, title, category }: ProducePageLayoutProps
               
               <Link 
                 to="/guides" 
-                className="text-xs sm:text-sm text-primary hover:underline mt-2 sm:mt-0"
+                className="text-sm text-primary hover:underline mt-2 sm:mt-0"
               >
                 Back to all {category}
               </Link>
