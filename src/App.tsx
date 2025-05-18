@@ -7,6 +7,7 @@ import { createQueryClient } from "@/lib/query-client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PrivateRoute from "@/components/auth/PrivateRoute";
+import React from "react";
 
 // Pages
 import Index from "./pages/Index";
