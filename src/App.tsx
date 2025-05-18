@@ -39,11 +39,12 @@ const queryClient = createQueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    {/* Fix: Wrap everything in appropriate provider hierarchy */}
     <TooltipProvider>
       <AuthProvider>
-        <Toaster />
-        <Sonner />
         <BrowserRouter>
+          <Toaster />
+          <Sonner />
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<Index />} />

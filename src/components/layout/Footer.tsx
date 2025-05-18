@@ -14,10 +14,11 @@ const Footer = () => {
           <div className="col-span-2 sm:col-span-1">
             <Link to="/" className="flex items-center gap-2">
               <img 
-                src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+                src="/favicon.ico" 
                 alt="VeriFruit Logo" 
                 className="h-8 sm:h-10 w-auto brightness-150 filter" 
               />
+              <span>VeriFruit</span>
             </Link>
             <p className="mt-3 sm:mt-4 text-indigo-200 text-xs sm:text-sm">
               AI-powered freshness detection for fruits and vegetables.
