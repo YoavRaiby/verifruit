@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import ProducePageLayout from "@/components/layout/ProducePageLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { BarChart, LineChart, PieChart } from "lucide-react";
+import { BarChart, LineChart, PieChart, Settings, User, History, ChevronLeft, ChevronRight, Camera, LogOut } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 
@@ -176,52 +176,61 @@ const Profile = () => {
 
   return (
     <ProducePageLayout title="הפרופיל שלי" category="fruits">
-      <div className="max-w-6xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <Tabs defaultValue="profile" onValueChange={setActiveTab} dir="rtl" className="w-full">
           <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-8">
             {/* Profile Card - Always visible */}
-            <Card className="w-full md:w-80 lg:w-96 md:sticky md:top-24 h-fit">
-              <CardHeader className="text-center">
-                <div className="flex justify-center mb-4">
-                  <Avatar className="h-24 w-24 border-4 border-primary/10">
+            <Card className="w-full md:w-80 lg:w-96 md:sticky md:top-24 h-fit border-2 border-primary/10 shadow-lg">
+              <CardHeader className="text-center relative pb-2">
+                <div className="flex justify-center mb-6">
+                  <Avatar className="h-28 w-28 border-4 border-primary/10 ring-4 ring-background shadow-xl">
                     <AvatarImage src={currentUser?.photoURL || ""} alt={currentUser?.displayName || "משתמש"} />
-                    <AvatarFallback className="text-xl bg-primary text-primary-foreground">
+                    <AvatarFallback className="text-2xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
                       {getInitials()}
                     </AvatarFallback>
                   </Avatar>
                 </div>
-                <CardTitle>{currentUser?.displayName || "משתמש"}</CardTitle>
-                <CardDescription className="mt-1">{currentUser?.email}</CardDescription>
+                <div className="absolute -top-2 -left-2">
+                  <Badge variant="outline" className="bg-background border-primary/20 text-xs font-normal px-2 py-1">
+                    משתמש רשום
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl">{currentUser?.displayName || "משתמש"}</CardTitle>
+                <CardDescription className="mt-1 text-sm">{currentUser?.email}</CardDescription>
               </CardHeader>
-              <CardContent className="text-center space-y-4">
-                <div className="flex justify-center gap-4">
+              <Separator className="mx-6 opacity-50" />
+              <CardContent className="text-center space-y-4 pt-4">
+                <div className="flex justify-center gap-6">
                   <div className="text-center">
                     <p className="text-2xl font-bold">{statistics.totalScans}</p>
-                    <p className="text-sm text-muted-foreground">סריקות</p>
+                    <p className="text-xs text-muted-foreground">סריקות</p>
                   </div>
                   <Separator orientation="vertical" className="h-12" />
                   <div className="text-center">
                     <p className="text-2xl font-bold">{statistics.scansByCategory.fruits}</p>
-                    <p className="text-sm text-muted-foreground">פירות</p>
+                    <p className="text-xs text-muted-foreground">פירות</p>
                   </div>
                   <Separator orientation="vertical" className="h-12" />
                   <div className="text-center">
                     <p className="text-2xl font-bold">{statistics.scansByCategory.vegetables}</p>
-                    <p className="text-sm text-muted-foreground">ירקות</p>
+                    <p className="text-xs text-muted-foreground">ירקות</p>
                   </div>
                 </div>
                 
                 {statistics.totalScans > 0 && (
-                  <div className="bg-primary/5 p-4 rounded-lg">
-                    <p className="text-sm font-medium mb-2">סטטיסטיקה מהירה</p>
-                    <div className="flex flex-col gap-2 text-sm">
-                      <div className="flex justify-between">
+                  <div className="bg-primary/5 p-4 rounded-lg border border-primary/10">
+                    <p className="text-sm font-medium mb-3 flex items-center gap-2">
+                      <PieChart className="h-4 w-4 text-primary" />
+                      סטטיסטיקה מהירה
+                    </p>
+                    <div className="flex flex-col gap-3 text-sm">
+                      <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">טריות ממוצעת:</span>
-                        <span className="font-medium">{statistics.averageFreshness}</span>
+                        <span className="font-medium bg-primary/10 px-2 py-0.5 rounded-md text-primary">{statistics.averageFreshness}</span>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">נסרק הכי הרבה:</span>
-                        <span className="font-medium">{statistics.mostScannedProduce}</span>
+                        <span className="font-medium bg-primary/10 px-2 py-0.5 rounded-md text-primary">{statistics.mostScannedProduce}</span>
                       </div>
                     </div>
                   </div>
@@ -229,16 +238,25 @@ const Profile = () => {
                 
                 <p className="text-sm text-muted-foreground pt-2 border-t border-border/40">
                   חבר מאז: {currentUser?.metadata?.creationTime 
-                    ? new Date(currentUser.metadata.creationTime).toLocaleDateString()
+                    ? new Date(currentUser.metadata.creationTime).toLocaleDateString('he-IL')
                     : "לא ידוע"}
                 </p>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="flex flex-col gap-2">
                 <Button
-                  variant="destructive"
-                  className="w-full"
+                  variant="default"
+                  className="w-full gap-2 bg-gradient-to-r from-primary to-primary/80 hover:opacity-90"
+                  onClick={() => navigate("/scan")}
+                >
+                  <Camera className="h-4 w-4" />
+                  סריקה חדשה
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive gap-2"
                   onClick={handleSignOut}
                 >
+                  <LogOut className="h-4 w-4" />
                   התנתק
                 </Button>
               </CardFooter>
@@ -246,56 +264,68 @@ const Profile = () => {
 
             {/* Main Content Area */}
             <div className="flex-1">
-              <TabsList className="w-full justify-start space-x-2 mb-6 bg-transparent h-auto p-0">
+              <TabsList className="w-full justify-start rounded-xl overflow-hidden border mb-6 p-1 bg-muted/40">
                 <TabsTrigger 
                   value="profile" 
-                  className={`px-5 py-2.5 rounded-md ${activeTab === 'profile' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-muted/80'}`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg ${activeTab === 'profile' ? 
+                    'bg-primary text-primary-foreground shadow-md data-[state=active]:bg-primary' : 
+                    'bg-transparent hover:bg-muted data-[state=active]:bg-transparent'}`}
                 >
+                  <User className="h-4 w-4" />
                   פרופיל
                 </TabsTrigger>
                 <TabsTrigger 
                   value="activity" 
-                  className={`px-5 py-2.5 rounded-md ${activeTab === 'activity' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-muted/80'}`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg ${activeTab === 'activity' ? 
+                    'bg-primary text-primary-foreground shadow-md data-[state=active]:bg-primary' : 
+                    'bg-transparent hover:bg-muted data-[state=active]:bg-transparent'}`}
                 >
+                  <History className="h-4 w-4" />
                   פעילות אחרונה
                 </TabsTrigger>
                 <TabsTrigger 
                   value="statistics" 
-                  className={`px-5 py-2.5 rounded-md ${activeTab === 'statistics' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-muted/80'}`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg ${activeTab === 'statistics' ? 
+                    'bg-primary text-primary-foreground shadow-md data-[state=active]:bg-primary' : 
+                    'bg-transparent hover:bg-muted data-[state=active]:bg-transparent'}`}
                 >
+                  <BarChart className="h-4 w-4" />
                   סטטיסטיקות
                 </TabsTrigger>
               </TabsList>
 
               {/* Profile Tab */}
-              <TabsContent value="profile" className="space-y-6 mt-2">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>עריכת פרופיל</CardTitle>
-                    <CardDescription>
+              <TabsContent value="profile" className="space-y-6 mt-2 focus-visible:outline-none focus-visible:ring-0 data-[state=active]:animate-in">
+                <Card className="border-2 border-muted overflow-hidden shadow-md">
+                  <CardHeader className="bg-muted/30">
+                    <CardTitle className="flex items-center gap-2 text-right">
+                      <User className="h-5 w-5 text-primary" />
+                      עריכת פרופיל
+                    </CardTitle>
+                    <CardDescription className="text-right">
                       עדכן את המידע האישי שלך
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleUpdateProfile} className="space-y-4">
+                  <CardContent className="pt-6">
+                    <form onSubmit={handleUpdateProfile} className="space-y-4 text-right">
                       <div className="space-y-2">
-                        <Label htmlFor="displayName">שם תצוגה</Label>
+                        <Label htmlFor="displayName" className="text-right block">שם תצוגה</Label>
                         <Input
                           id="displayName"
                           value={displayName}
                           onChange={(e) => setDisplayName(e.target.value)}
-                          className="text-right"
+                          className="text-right focus-visible:ring-primary"
                           dir="rtl"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="email">אימייל</Label>
+                        <Label htmlFor="email" className="text-right block">אימייל</Label>
                         <Input
                           id="email"
                           value={currentUser?.email || ""}
                           disabled
-                          className="bg-gray-50 text-right"
+                          className="bg-muted/50 text-right"
                           dir="rtl"
                         />
                         <p className="text-xs text-muted-foreground text-right">
@@ -303,7 +333,11 @@ const Profile = () => {
                         </p>
                       </div>
 
-                      <Button type="submit" disabled={isLoading} className="w-full mt-4">
+                      <Button 
+                        type="submit" 
+                        disabled={isLoading} 
+                        className="w-full mt-4 bg-gradient-to-r from-primary to-primary/80 hover:opacity-90"
+                      >
                         {isLoading ? (
                           <span className="flex items-center gap-2">
                             <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
@@ -317,30 +351,33 @@ const Profile = () => {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle>העדפות אישיות</CardTitle>
-                    <CardDescription>
+                <Card className="border-2 border-muted overflow-hidden shadow-md">
+                  <CardHeader className="bg-muted/30">
+                    <CardTitle className="flex items-center gap-2 text-right">
+                      <Settings className="h-5 w-5 text-primary" />
+                      העדפות אישיות
+                    </CardTitle>
+                    <CardDescription className="text-right">
                       התאם את החוויה שלך באפליקציה
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>קטגוריה מועדפת</Label>
-                      <div className="flex gap-2 mt-2">
-                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4">פירות</Badge>
-                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4">ירקות</Badge>
+                  <CardContent className="space-y-6 pt-6">
+                    <div className="space-y-3">
+                      <Label className="text-right block">קטגוריה מועדפת</Label>
+                      <div className="flex gap-2 mt-2 justify-end">
+                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4 transition-colors">פירות</Badge>
+                        <Badge variant="secondary" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4 border-2 border-primary/20 transition-colors">ירקות</Badge>
                       </div>
                     </div>
                     
-                    <Separator />
+                    <Separator className="my-2" />
                     
-                    <div className="space-y-2">
-                      <Label>מצב סריקה</Label>
-                      <div className="flex gap-2 mt-2">
-                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4">מהיר</Badge>
-                        <Badge variant="secondary" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4">רגיל</Badge>
-                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4">מדויק</Badge>
+                    <div className="space-y-3">
+                      <Label className="text-right block">מצב סריקה</Label>
+                      <div className="flex flex-wrap gap-2 mt-2 justify-end">
+                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4 transition-colors">מהיר</Badge>
+                        <Badge variant="secondary" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4 border-2 border-primary/20 transition-colors">רגיל</Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-primary/10 py-1.5 px-4 transition-colors">מדויק</Badge>
                       </div>
                     </div>
                   </CardContent>
@@ -348,12 +385,15 @@ const Profile = () => {
               </TabsContent>
 
               {/* Activity Tab */}
-              <TabsContent value="activity" className="mt-2">
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                      <CardTitle>פעילות אחרונה</CardTitle>
-                      <CardDescription>
+              <TabsContent value="activity" className="mt-2 focus-visible:outline-none focus-visible:ring-0 data-[state=active]:animate-in">
+                <Card className="border-2 border-muted overflow-hidden shadow-md">
+                  <CardHeader className="bg-muted/30 flex flex-row items-center justify-between">
+                    <div className="text-right w-full">
+                      <CardTitle className="flex items-center gap-2 justify-end">
+                        <History className="h-5 w-5 text-primary" />
+                        פעילות אחרונה
+                      </CardTitle>
+                      <CardDescription className="text-right">
                         הסריקות האחרונות שביצעת
                       </CardDescription>
                     </div>
@@ -368,17 +408,27 @@ const Profile = () => {
                       </Button>
                     )}
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-6">
                     {recentScans.length === 0 ? (
-                      <div className="text-center py-8">
+                      <div className="text-center py-12 bg-muted/5 rounded-lg border border-dashed border-muted">
+                        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted/20 flex items-center justify-center">
+                          <History className="h-8 w-8 text-muted-foreground/50" />
+                        </div>
                         <p className="text-muted-foreground mb-2">אין פעילות אחרונה</p>
                         <p className="text-sm">סרוק פריטים כדי לראות אותם כאן</p>
+                        <Button 
+                          variant="link" 
+                          onClick={() => navigate('/scan')} 
+                          className="mt-2 text-primary"
+                        >
+                          לסריקה חדשה
+                        </Button>
                       </div>
                     ) : (
-                      <div className="space-y-4 w-full">
+                      <div className="space-y-3 w-full">
                         {recentScans.map((scan, index) => (
-                          <div key={scan.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-accent transition-colors">
-                            <div className="h-12 w-12 rounded-md overflow-hidden">
+                          <div key={scan.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-accent transition-colors border border-border/50">
+                            <div className="h-16 w-16 rounded-md overflow-hidden shadow-md">
                               <img 
                                 src={scan.imageUrl} 
                                 alt={scan.name} 
@@ -387,22 +437,32 @@ const Profile = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-                                <p className="font-medium truncate">{scan.name}</p>
+                                <p className="font-medium truncate text-right">{scan.name}</p>
                                 <p className="text-xs text-muted-foreground">
                                   לפני {getTimeAgo(scan.timestamp)}
                                 </p>
                               </div>
-                              <div className="flex items-center mt-1 text-sm">
-                                <span className={`inline-block h-2 w-2 rounded-full mr-2 ${
+                              <div className="flex items-center mt-1 text-sm justify-end">
+                                <span className="font-medium ml-1">{scan.freshness}</span>
+                                <span className="text-muted-foreground mr-1 ml-2">טריות:</span>
+                                <span className={`inline-block h-2 w-2 rounded-full ${
                                   parseInt(scan.freshness) > 80 ? 'bg-green-500' : 
                                   parseInt(scan.freshness) > 50 ? 'bg-amber-500' : 'bg-red-500'
                                 }`}></span>
-                                <span className="text-muted-foreground">טריות:</span>
-                                <span className="font-medium ml-1">{scan.freshness}</span>
                               </div>
                             </div>
                           </div>
                         ))}
+                        
+                        {recentScans.length > 5 && (
+                          <div className="flex justify-center pt-4">
+                            <Button variant="outline" size="sm" className="gap-1">
+                              <ChevronLeft className="h-4 w-4" />
+                              הצג עוד
+                              <ChevronRight className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </CardContent>
@@ -410,79 +470,92 @@ const Profile = () => {
               </TabsContent>
 
               {/* Statistics Tab */}
-              <TabsContent value="statistics" className="mt-2">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>סטטיסטיקות סריקה</CardTitle>
-                    <CardDescription>
+              <TabsContent value="statistics" className="mt-2 focus-visible:outline-none focus-visible:ring-0 data-[state=active]:animate-in">
+                <Card className="border-2 border-muted overflow-hidden shadow-md">
+                  <CardHeader className="bg-muted/30">
+                    <CardTitle className="flex items-center gap-2 text-right">
+                      <BarChart className="h-5 w-5 text-primary" />
+                      סטטיסטיקות סריקה
+                    </CardTitle>
+                    <CardDescription className="text-right">
                       נתונים מפורטים על הסריקות שלך
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-6">
                     {statistics.totalScans === 0 ? (
-                      <div className="text-center py-8">
+                      <div className="text-center py-12 bg-muted/5 rounded-lg border border-dashed border-muted">
+                        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted/20 flex items-center justify-center">
+                          <BarChart className="h-8 w-8 text-muted-foreground/50" />
+                        </div>
                         <p className="text-muted-foreground mb-2">אין מספיק נתונים</p>
                         <p className="text-sm">סרוק פריטים כדי לקבל סטטיסטיקות מפורטות</p>
+                        <Button 
+                          variant="link" 
+                          onClick={() => navigate('/scan')} 
+                          className="mt-2 text-primary"
+                        >
+                          לסריקה חדשה
+                        </Button>
                       </div>
                     ) : (
                       <div className="space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div className="bg-muted/50 rounded-lg p-4 text-center">
+                          <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-5 text-center border border-primary/10 shadow-sm">
                             <BarChart className="h-8 w-8 mx-auto mb-2 text-primary" />
                             <h3 className="text-xl font-bold">{statistics.totalScans}</h3>
                             <p className="text-sm text-muted-foreground">סה"כ סריקות</p>
                           </div>
-                          <div className="bg-muted/50 rounded-lg p-4 text-center">
+                          <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-5 text-center border border-primary/10 shadow-sm">
                             <PieChart className="h-8 w-8 mx-auto mb-2 text-primary" />
                             <h3 className="text-xl font-bold">{statistics.averageFreshness}</h3>
                             <p className="text-sm text-muted-foreground">טריות ממוצעת</p>
                           </div>
-                          <div className="bg-muted/50 rounded-lg p-4 text-center">
+                          <div className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl p-5 text-center border border-primary/10 shadow-sm">
                             <LineChart className="h-8 w-8 mx-auto mb-2 text-primary" />
                             <h3 className="text-xl font-bold">{statistics.mostScannedProduce}</h3>
                             <p className="text-sm text-muted-foreground">נסרק לעיתים קרובות</p>
                           </div>
                         </div>
                         
-                        <div>
-                          <h3 className="text-lg font-medium mb-3">התפלגות לפי קטגוריה</h3>
-                          <div className="h-8 w-full bg-muted rounded-full overflow-hidden">
+                        <div className="bg-muted/5 p-5 rounded-lg border border-muted">
+                          <h3 className="text-lg font-medium mb-3 text-right">התפלגות לפי קטגוריה</h3>
+                          <div className="h-8 w-full bg-muted rounded-full overflow-hidden shadow-inner">
                             {statistics.scansByCategory.fruits + statistics.scansByCategory.vegetables > 0 && (
                               <div 
-                                className="h-full bg-primary rounded-full"
+                                className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full"
                                 style={{ 
                                   width: `${(statistics.scansByCategory.fruits / (statistics.scansByCategory.fruits + statistics.scansByCategory.vegetables)) * 100}%` 
                                 }}
                               ></div>
                             )}
                           </div>
-                          <div className="flex justify-between mt-2 text-sm">
+                          <div className="flex justify-between mt-3 text-sm">
                             <div className="flex items-center">
-                              <span className="h-3 w-3 bg-primary rounded-full inline-block mr-2"></span>
-                              <span>פירות ({statistics.scansByCategory.fruits})</span>
+                              <span className="h-3 w-3 bg-muted-foreground rounded-full inline-block ml-2"></span>
+                              <span>ירקות ({statistics.scansByCategory.vegetables})</span>
                             </div>
                             <div className="flex items-center">
-                              <span className="h-3 w-3 bg-muted-foreground rounded-full inline-block mr-2"></span>
-                              <span>ירקות ({statistics.scansByCategory.vegetables})</span>
+                              <span className="h-3 w-3 bg-primary rounded-full inline-block ml-2"></span>
+                              <span>פירות ({statistics.scansByCategory.fruits})</span>
                             </div>
                           </div>
                         </div>
                         
-                        <div>
-                          <h3 className="text-lg font-medium mb-3">פעילות אחרונה</h3>
-                          <div className="space-y-2">
+                        <div className="bg-muted/5 p-5 rounded-lg border border-muted">
+                          <h3 className="text-lg font-medium mb-3 text-right">פעילות אחרונה</h3>
+                          <div className="space-y-2 text-right">
                             {recentScans.slice(0, 5).map((scan, idx) => (
                               <div key={idx} className="flex justify-between items-center py-2 border-b border-border/40 last:border-0">
-                                <span className="font-medium">{scan.name}</span>
                                 <div className="flex items-center">
                                   <span 
-                                    className={`inline-block h-2 w-2 rounded-full mr-2 ${
+                                    className={`inline-block h-3 w-3 rounded-full ml-2 ${
                                       parseInt(scan.freshness) > 80 ? 'bg-green-500' : 
                                       parseInt(scan.freshness) > 50 ? 'bg-amber-500' : 'bg-red-500'
                                     }`}
                                   ></span>
-                                  <span className="text-sm">{scan.freshness}</span>
+                                  <span className="text-sm font-medium">{scan.freshness}</span>
                                 </div>
+                                <span className="font-medium">{scan.name}</span>
                               </div>
                             ))}
                           </div>
