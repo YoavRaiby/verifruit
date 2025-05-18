@@ -1,9 +1,24 @@
 
 #!/bin/bash
-echo "Installing dependencies..."
+
+# Install dependencies
 npm install
 
-echo "Installing additional dev dependencies..."
-npm install -D @types/react @types/react-dom @types/node typescript @vitejs/plugin-react-swc vite
+# Create .npmrc if it doesn't exist
+if [ ! -f .npmrc ]; then
+  echo "# .npmrc file" > .npmrc
+  echo "legacy-peer-deps=true" >> .npmrc
+fi
 
-echo "Script completed successfully. You can now run the project with 'npm run dev'"
+# Create .env if it doesn't exist
+if [ ! -f .env ]; then
+  echo "# Environment variables" > .env
+  echo "VITE_FIREBASE_API_KEY=your-api-key" >> .env
+  echo "VITE_FIREBASE_AUTH_DOMAIN=your-auth-domain" >> .env
+  echo "VITE_FIREBASE_PROJECT_ID=your-project-id" >> .env
+  echo "VITE_FIREBASE_STORAGE_BUCKET=your-storage-bucket" >> .env
+  echo "VITE_FIREBASE_MESSAGING_SENDER_ID=your-messaging-sender-id" >> .env
+  echo "VITE_FIREBASE_APP_ID=your-app-id" >> .env
+fi
+
+echo "Setup complete. Run 'npm run dev' to start the development server."
