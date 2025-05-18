@@ -1,40 +1,18 @@
 
 // Global TypeScript declarations
 import 'react';
-import 'react-dom';
-import 'react-router-dom';
-import '@tanstack/react-query';
 
 declare global {
-  // Add any global type declarations here
   namespace React {
-    // Make sure ReactNode includes React.ReactElement properly
-    type ReactNode = 
-      | React.ReactElement<any, any>
-      | string
-      | number
-      | boolean
-      | null
-      | undefined
-      | React.ReactNodeArray
-      | React.ReactPortal;
-    
-    type ReactNodeArray = Array<React.ReactNode>;
-    
-    interface ReactElement<P = any, T extends string | JSXElementConstructor<any> = string | JSXElementConstructor<any>> {
-      type: T;
-      props: P;
-      key: Key | null;
+    // Explicitly extend React's ReactNode type definition to handle JSX.Element properly
+    // This ensures all Element types are compatible with ReactNode
+    interface ReactElement {
+      type: any;
+      props: any;
+      key: any | null;
     }
-    
-    type JSXElementConstructor<P> = (props: P) => ReactElement<any, any> | null;
-    type Key = string | number;
   }
-  
-  namespace JSX {
-    interface Element extends React.ReactElement<any, any> {}
-  }
-  
+
   // Add any other global interfaces, types, or values here
   interface Window {
     scanAdded: CustomEvent;
@@ -47,13 +25,14 @@ declare module 'react-router-dom' {
     children?: React.ReactNode;
     to: string;
     className?: string;
+    onClick?: () => void;
     [key: string]: any;
   }
   
   // Add RouteProps definition
   export interface RouteProps {
     path?: string;
-    element?: React.ReactNode;
+    element?: React.ReactElement;
     children?: React.ReactNode;
     [key: string]: any;
   }
