@@ -98,6 +98,7 @@ const Footer = () => {
   );
 };
 
+// Fix FooterLink component to explicitly handle children prop
 const FooterLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
   <li>
     <Link 
