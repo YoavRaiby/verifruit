@@ -74,11 +74,6 @@ const VegetableAnimation = () => {
     }
   }, [loadedImages]);
 
-  // Log to verify animation is working
-  useEffect(() => {
-    console.log('VegetableAnimation mounted, isLoaded:', isLoaded);
-  }, [isLoaded]);
-
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       {vegetables.map((vegetable) => (

@@ -7,7 +7,6 @@ import { createQueryClient } from "@/lib/query-client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PrivateRoute from "@/components/auth/PrivateRoute";
-import React from "react";
 
 // Pages
 import Index from "./pages/Index";
@@ -42,6 +41,8 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
+        <Toaster />
+        <Sonner />
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
@@ -179,8 +180,6 @@ const App = () => (
             
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <Toaster />
-          <Sonner />
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>

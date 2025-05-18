@@ -74,11 +74,6 @@ const FruitAnimation = () => {
     }
   }, [loadedImages]);
 
-  // Log to verify animation is working
-  useEffect(() => {
-    console.log('FruitAnimation mounted, isLoaded:', isLoaded);
-  }, [isLoaded]);
-
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       {fruits.map((fruit) => (
