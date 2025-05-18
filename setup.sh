@@ -8,6 +8,9 @@ npm install
 if [ ! -f .npmrc ]; then
   echo "# .npmrc file" > .npmrc
   echo "legacy-peer-deps=true" >> .npmrc
+  echo "auto-install-peers=true" >> .npmrc
+  echo "strict-peer-dependencies=false" >> .npmrc
+  echo "shamefully-hoist=true" >> .npmrc
 fi
 
 # Create .env if it doesn't exist

@@ -9,6 +9,8 @@ declare global {
     children: React.ReactNode;
     redirectTo?: string;
   }
+  
+  // Add any other global interfaces
 }
 
 // Ensure this is treated as a module
