@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createQueryClient } from "@/lib/query-client";
-import { BrowserRouter, Routes, Route, RouteProps } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PrivateRoute from "@/components/auth/PrivateRoute";
 import React from "react";
@@ -38,11 +38,6 @@ import BellPepper from "./pages/vegetables/BellPepper";
 
 const queryClient = createQueryClient();
 
-// Helper wrapper component to fix type issues
-const SafeRoute = (props: RouteProps & { element: React.ReactNode }) => {
-  return <Route {...props} />;
-};
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -52,14 +47,14 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
-            <SafeRoute path="/" element={<Index />} />
-            <SafeRoute path="/login" element={<Login />} />
-            <SafeRoute path="/register" element={<Register />} />
-            <SafeRoute path="/forgot-password" element={<ForgotPassword />} />
-            <SafeRoute path="/about" element={<AboutUs />} />
+            <Route path="/" element={<Index />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/about" element={<AboutUs />} />
             
             {/* Protected routes */}
-            <SafeRoute 
+            <Route 
               path="/scan" 
               element={
                 <PrivateRoute>
@@ -67,7 +62,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/guides" 
               element={
                 <PrivateRoute>
@@ -75,7 +70,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/profile" 
               element={
                 <PrivateRoute>
@@ -85,7 +80,7 @@ const App = () => (
             />
             
             {/* Fruit routes */}
-            <SafeRoute 
+            <Route 
               path="/fruits/avocado" 
               element={
                 <PrivateRoute>
@@ -93,7 +88,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/apple" 
               element={
                 <PrivateRoute>
@@ -101,7 +96,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/banana" 
               element={
                 <PrivateRoute>
@@ -109,7 +104,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/strawberry" 
               element={
                 <PrivateRoute>
@@ -117,7 +112,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/mango" 
               element={
                 <PrivateRoute>
@@ -125,7 +120,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/pineapple" 
               element={
                 <PrivateRoute>
@@ -133,7 +128,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/kiwi" 
               element={
                 <PrivateRoute>
@@ -141,7 +136,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/fruits/grape" 
               element={
                 <PrivateRoute>
@@ -151,7 +146,7 @@ const App = () => (
             />
             
             {/* Vegetable routes */}
-            <SafeRoute 
+            <Route 
               path="/vegetables/tomato" 
               element={
                 <PrivateRoute>
@@ -159,7 +154,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/vegetables/carrot" 
               element={
                 <PrivateRoute>
@@ -167,7 +162,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/vegetables/broccoli" 
               element={
                 <PrivateRoute>
@@ -175,7 +170,7 @@ const App = () => (
                 </PrivateRoute>
               } 
             />
-            <SafeRoute 
+            <Route 
               path="/vegetables/bell-pepper" 
               element={
                 <PrivateRoute>
@@ -184,7 +179,7 @@ const App = () => (
               } 
             />
             
-            <SafeRoute path="*" element={<NotFound />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>
