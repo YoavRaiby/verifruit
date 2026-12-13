@@ -1,43 +1,50 @@
+# 🥑 VeriFruit
 
-# VeriFruit Project
+**Scan it. Trust it. Eat it.**
 
-## Project info
+VeriFruit is a web app that estimates how fresh and ripe a fruit or vegetable is from a single photo. It was built as part of our Practical Engineer final project in Communication Systems at Kinneret College (2025) and presented at a project showcase.
 
-AI-powered freshness detection for fruits and vegetables.
+## ✨ Features
 
-## How can I edit this code?
+- **Photo scan:** upload or take a picture and get a ripeness verdict, a freshness estimate and tips
+- **In-browser AI for avocados:** MobileNet image classification (TensorFlow.js) combined with color-hue analysis and background removal (Transformers.js segmentation), all running on the client
+- **Produce guides:** pages for 8 fruits and 4 vegetables on how to pick, store and judge ripeness
+- **User accounts:** sign up, log in and password reset with Firebase Authentication, plus a profile page
+- **Responsive UI:** built with Tailwind CSS and shadcn/ui
 
-**Work with the codebase**
+> Real image analysis currently covers avocados. The other produce types use demo results while their models are in progress.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes.
+## 🧰 Tech stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+React · TypeScript · Vite · Tailwind CSS · shadcn/ui · React Router · TanStack Query · TensorFlow.js · MobileNet · Transformers.js · Firebase Auth
 
-Follow these steps:
+## 🚀 Run locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+git clone https://github.com/YoavRaiby/verifruit.git
+cd verifruit
+npm install
 npm run dev
 ```
 
-## What technologies are used for this project?
+## 🗂️ Project structure
 
-This project is built with:
+```
+src/
+├── components/   # layout, auth and UI components
+├── contexts/     # AuthContext
+├── lib/          # Firebase setup, produce catalog
+├── pages/        # Home, Scan, Produce guides, fruits/, vegetables/, auth pages
+├── services/     # ProduceQualityService, AvocadoAnalysisService
+└── utils/        # image processing (background removal)
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-- React Router
-- TanStack Query
+## 👥 Team
 
+- **Yoav Raiby** – Co-founder
+- **Einav Alex** – Co-founder
+- **Orel Yosef** – Product
+
+---
+
+Part of the VeriFruit final project. The same company also got a full multi-site network design: [enterprise-network-project](https://github.com/YoavRaiby/enterprise-network-project).
