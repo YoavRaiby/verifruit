@@ -4,6 +4,12 @@
 
 VeriFruit is a web app that estimates how fresh and ripe a fruit or vegetable is from a single photo. It was built as part of our Practical Engineer final project in Communication Systems at Kinneret College (2025) and presented at a project showcase.
 
+## 🎬 Promo video
+
+[![VeriFruit promo video](https://img.youtube.com/vi/wEk3H7irQew/hqdefault.jpg)](https://youtu.be/wEk3H7irQew)
+
+▶️ [Watch on YouTube](https://youtu.be/wEk3H7irQew)
+
 ## ✨ Features
 
 - **Photo scan:** upload or take a picture and get a ripeness verdict, a freshness estimate and tips
