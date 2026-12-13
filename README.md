@@ -8,7 +8,7 @@ VeriFruit is a web app that estimates how fresh and ripe a fruit or vegetable is
 
 [![VeriFruit promo video](https://img.youtube.com/vi/wEk3H7irQew/hqdefault.jpg)](https://youtu.be/wEk3H7irQew)
 
-▶️ [Watch on YouTube](https://youtu.be/wEk3H7irQew)
+▶️ [Watch on YouTube](https://youtu.be/wEk3H7irQew) · 📸 [VeriFruit on Instagram](https://www.instagram.com/verifruit_/)
 
 ## ✨ Features
 
