@@ -160,17 +160,17 @@ const AboutUs = () => {
                 {
                   name: "Orel Yosef",
                   role: "Chief Product Officer",
-                  image: "/lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png"
+                  image: `${import.meta.env.BASE_URL}lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png`
                 },
                 {
                   name: "Einav Alex",
                   role: "Co-founder & CEO",
-                  image: "/lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png"
+                  image: `${import.meta.env.BASE_URL}lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png`
                 },
                 {
                   name: "Yoav Raiby",
                   role: "Co-founder & CEO",
-                  image: "/lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png"
+                  image: `${import.meta.env.BASE_URL}lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png`
                 }
               ].map((person, i) => (
                 <div key={i} className="group">

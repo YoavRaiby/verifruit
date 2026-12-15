@@ -14,7 +14,7 @@ const Footer = () => {
           <div className="col-span-2 sm:col-span-1">
             <Link to="/" className="flex items-center gap-2">
               <img 
-                src="/favicon.ico" 
+                src={`${import.meta.env.BASE_URL}favicon.ico`} 
                 alt="VeriFruit Logo" 
                 className="h-8 sm:h-10 w-auto brightness-150 filter" 
               />

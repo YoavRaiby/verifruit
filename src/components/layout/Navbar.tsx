@@ -56,7 +56,7 @@ const Navbar = () => {
         {/* לוגו עם קישור לדף הבית */}
         <Link to="/" className="flex items-center gap-2 group">
           <img 
-            src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+            src={`${import.meta.env.BASE_URL}lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png`} 
             alt="VeriFruit Logo" 
             className="h-10 w-auto transition-transform duration-300 group-hover:scale-105" 
           />
@@ -84,7 +84,7 @@ const Navbar = () => {
               {/* לוגו גדול בתפריט הנייד */}
               <div className="flex justify-center mb-6">
                 <img 
-                  src="/lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png" 
+                  src={`${import.meta.env.BASE_URL}lovable-uploads/d810e3bb-5bcb-454d-a39c-c64f78f2cc94.png`} 
                   alt="VeriFruit Logo" 
                   className="h-12 w-auto" 
                 />

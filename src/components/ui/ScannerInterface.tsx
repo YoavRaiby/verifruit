@@ -445,12 +445,12 @@ const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfac
   
   const getProduceImage = (slug: string) => {
     const imageMap: Record<string, string> = {
-      avocado: "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png",
-      apple: "/lovable-uploads/a190e573-61b6-4293-bef5-29bd1a6dfce1.png",
-      banana: "/lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png",
-      tomato: "/lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png",
-      carrot: "/lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png",
-      default: "/lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png"
+      avocado: `${import.meta.env.BASE_URL}lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png`,
+      apple: `${import.meta.env.BASE_URL}lovable-uploads/a190e573-61b6-4293-bef5-29bd1a6dfce1.png`,
+      banana: `${import.meta.env.BASE_URL}lovable-uploads/2abd7849-31b2-4390-8f18-25b1bb593d11.png`,
+      tomato: `${import.meta.env.BASE_URL}lovable-uploads/4a5972a0-437c-4ede-bd1f-d6a89943832d.png`,
+      carrot: `${import.meta.env.BASE_URL}lovable-uploads/7482b9e5-09cc-4d65-93e3-fbe84c2f6804.png`,
+      default: `${import.meta.env.BASE_URL}lovable-uploads/750f9172-dc4e-4596-a479-dd9faa077476.png`
     };
     
     return imageMap[slug] || imageMap.default;
