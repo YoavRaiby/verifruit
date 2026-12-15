@@ -43,7 +43,12 @@ src/
 ├── pages/        # Home, Scan, Produce guides, fruits/, vegetables/, auth pages
 ├── services/     # ProduceQualityService, AvocadoAnalysisService
 └── utils/        # image processing (background removal)
+ml/               # Python training code for the avocado ripeness model
 ```
+
+## 🧠 Model training
+
+The [`ml/`](./ml) folder holds the training pipeline for the avocado ripeness classifier: transfer learning on **EfficientNetB3** with a two-phase schedule (frozen backbone, then fine-tuning), focal loss for class imbalance and heavy augmentation. See [`ml/README.md`](./ml/README.md).
 
 ## 👥 Team
 
