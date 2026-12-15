@@ -2,6 +2,8 @@
 
 **Scan it. Trust it. Eat it.**
 
+🔗 **Live demo:** https://yoavraiby.github.io/verifruit/ (deployed to GitHub Pages automatically on every push)
+
 VeriFruit is a web app that estimates how fresh and ripe a fruit or vegetable is from a single photo. It was built as part of our Practical Engineer final project in Communication Systems at Kinneret College (2025) and presented at a project showcase.
 
 ## 🎬 Promo video
