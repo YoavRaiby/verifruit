@@ -2,6 +2,7 @@
 import * as tf from '@tensorflow/tfjs';
 import * as mobilenet from '@tensorflow-models/mobilenet';
 import { removeBackground, loadImage } from '../utils/imageProcessing';
+import type { QualityCheckResult } from './ProduceQualityService';
 
 // Define interfaces
 interface AvocadoAnalysisResult {
@@ -172,7 +173,7 @@ export class AvocadoAnalysisService {
    * Analyze an avocado image and return detailed results
    * This is the public API used by the ScannerInterface
    */
-  static async analyzeAvocado(imageUrl: string, useSafeMode = false): Promise<any> {
+  static async analyzeAvocado(imageUrl: string, useSafeMode = false): Promise<QualityCheckResult> {
     console.info("Analyzing avocado using safe mode:", useSafeMode);
     
     try {
@@ -288,7 +289,7 @@ export class AvocadoAnalysisService {
   /**
    * Perform deep analysis on an image
    */
-  private static async performDeepAnalysis(imageUrl: string): Promise<any> {
+  private static async performDeepAnalysis(imageUrl: string): Promise<QualityCheckResult> {
     try {
       // Preprocess the image
       const imageData = await this.preprocessAndAnalyzeImageData(imageUrl);

@@ -56,7 +56,7 @@ export class ProduceQualityService {
     let ripeness: string;
     let estimate: string;
     let tips: string;
-    let details: any;
+    let details: QualityCheckResult["details"];
     
     // Generate mock data based on produce type
     switch (produceType) {

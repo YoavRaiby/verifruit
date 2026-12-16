@@ -10,6 +10,8 @@ import type { ScanRecord } from "./RecentScans";
 import { ProduceQualityService, QualityCheckResult } from "@/services/ProduceQualityService";
 import { AvocadoAnalysisService } from "@/services/AvocadoAnalysisService";
 
+type ScanResult = QualityCheckResult & { name: string; slug: string };
+
 interface ScannerInterfaceProps {
   selectedCategory: string;
   selectedProduce: string | null;
@@ -18,7 +20,7 @@ interface ScannerInterfaceProps {
 const ScannerInterface = ({ selectedCategory, selectedProduce }: ScannerInterfaceProps) => {
   const [isScanning, setIsScanning] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [results, setResults] = useState<any | null>(null);
+  const [results, setResults] = useState<ScanResult | null>(null);
   const [scanProgress, setScanProgress] = useState(0);
   const [cameraActive, setCameraActive] = useState(false);
   const [modelLoading, setModelLoading] = useState(false);

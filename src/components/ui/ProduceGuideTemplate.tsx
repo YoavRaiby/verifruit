@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import RipenessGuide from "@/components/ui/RipenessGuide";
 import { Camera, BookOpen, Refrigerator, ShoppingBag, BarChart3 } from "lucide-react";
+import type { QualityCheckResult } from "@/services/ProduceQualityService";
 
 export type ProduceInfo = {
   name: string;
@@ -46,7 +47,7 @@ const ProduceGuideTemplate = ({ produce, showRipenessGuide = true }: ProduceGuid
   
   const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
-  const [qualityDetails, setQualityDetails] = useState<any>(null);
+  const [qualityDetails, setQualityDetails] = useState<QualityCheckResult | null>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   

@@ -14,6 +14,11 @@ import {
 import { auth, googleProvider } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
+// Firebase rejects with FirebaseError (an Error with a code); fall back to a friendly message.
+const errorMessageOf = (error: unknown, fallback: string) =>
+  error instanceof Error && error.message ? error.message : fallback;
+
+
 type AuthContextType = {
   currentUser: User | null;
   loading: boolean;
@@ -59,9 +64,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Account Created",
         description: "Your account has been successfully created",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Sign up error:", error);
-      const errorMessage = error.message || "Failed to create account";
+      const errorMessage = errorMessageOf(error, "Failed to create account");
       toast({
         title: "Registration Failed",
         description: errorMessage,
@@ -78,9 +83,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Signed In",
         description: "You have successfully signed in",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Sign in error:", error);
-      const errorMessage = error.message || "Failed to sign in";
+      const errorMessage = errorMessageOf(error, "Failed to sign in");
       toast({
         title: "Sign In Failed",
         description: errorMessage,
@@ -97,12 +102,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Signed In",
         description: "You have successfully signed in with Google",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Google sign in error:", error);
-      let errorMessage = error.message || "Failed to sign in with Google";
+      let errorMessage = errorMessageOf(error, "Failed to sign in with Google");
       
       // Handle the common unauthorized domain error
-      if (error.code === "auth/unauthorized-domain") {
+      if ((error as { code?: string }).code === "auth/unauthorized-domain") {
         errorMessage = "This domain is not authorized for OAuth operations. Try using the email/password method instead.";
       }
       
@@ -122,9 +127,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Signed Out",
         description: "You have been successfully signed out.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Sign out error:", error);
-      const errorMessage = error.message || "Failed to sign out";
+      const errorMessage = errorMessageOf(error, "Failed to sign out");
       toast({
         title: "Sign Out Failed",
         description: errorMessage,
@@ -141,9 +146,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Password Reset Email Sent",
         description: "Check your inbox for further instructions",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Reset password error:", error);
-      const errorMessage = error.message || "Failed to send password reset email";
+      const errorMessage = errorMessageOf(error, "Failed to send password reset email");
       toast({
         title: "Password Reset Failed",
         description: errorMessage,
@@ -169,9 +174,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         title: "Profile Updated",
         description: "Your profile has been successfully updated",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Profile update error:", error);
-      const errorMessage = error.message || "Failed to update profile";
+      const errorMessage = errorMessageOf(error, "Failed to update profile");
       toast({
         title: "Profile Update Failed",
         description: errorMessage,

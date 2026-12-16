@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, LineChart, PieChart, Settings, User, History, ChevronLeft, ChevronRight, Camera, LogOut } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import type { ScanRecord } from "@/components/ui/RecentScans";
 
 const Profile = () => {
   const { currentUser, updateUserProfile, logout } = useAuth();
@@ -23,7 +24,7 @@ const Profile = () => {
   const { toast } = useToast();
 
   // Mock data for user activity and statistics
-  const [recentScans, setRecentScans] = useState<any[]>([]);
+  const [recentScans, setRecentScans] = useState<ScanRecord[]>([]);
   const [statistics, setStatistics] = useState({
     totalScans: 0,
     averageFreshness: "0%",
